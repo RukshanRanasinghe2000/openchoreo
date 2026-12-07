@@ -4,7 +4,6 @@
 package fixer_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
@@ -185,26 +184,6 @@ func TestFix_TypoAndFormattingTogether(t *testing.T) {
 	}
 	if len(res.Applied) != 3 {
 		t.Errorf("applied = %v, want 3 entries (2 typos + formatting)", appliedMessages(res))
-	}
-}
-
-// TestDiff_RendersChange verifies the dry-run preview shows the changed lines.
-func TestDiff_RendersChange(t *testing.T) {
-	before := []byte("kind: Projectf\nmetadata:\n  name: doclet\n")
-	after := []byte("kind: Project\nmetadata:\n  name: doclet\n")
-	got := fixer.Diff(before, after, "project.yaml")
-	for _, want := range []string{"--- a/project.yaml", "+++ b/project.yaml", "@@", "-kind: Projectf", "+kind: Project", " metadata:"} {
-		if !strings.Contains(got, want) {
-			t.Errorf("diff missing %q:\n%s", want, got)
-		}
-	}
-}
-
-// TestDiff_IdenticalIsEmpty verifies no diff is produced for equal content.
-func TestDiff_IdenticalIsEmpty(t *testing.T) {
-	same := []byte("kind: Project\n")
-	if got := fixer.Diff(same, same, "project.yaml"); got != "" {
-		t.Errorf("expected no diff, got:\n%s", got)
 	}
 }
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package templateconfig persists the user's selected template version so the
-// occ CLI can honor a version picked with `occ linter templates select` across runs.
+// occ CLI can honor a version picked with `occ lint --template-version` across runs.
 package templateconfig
 
 import (

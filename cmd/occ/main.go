@@ -42,10 +42,7 @@ func main() {
 		return config.ApplyContextDefaults(cmd)
 	}
 
-	// NormalizeArgs is a no-op outside `occ lint vali`, so it is safe to apply
-	// to occ's whole argument list. The linter accepts single-dash spellings of
-	// its long-only flags ('-dry-run', '-obj'), and pflag would otherwise read
-	// those as shorthand clusters and reject them.
+	// Normalize the alternate help and flag spellings supported by occ lint.
 	rootCmd.SetArgs(lint.NormalizeArgs(os.Args[1:]))
 
 	if err := rootCmd.Execute(); err != nil {

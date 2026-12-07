@@ -5,8 +5,7 @@ request. It checks resource schemas, references, and supported CEL expressions,
 can repair common typos, and can run pre-render and post-render validation.
 
 The linter is part of the `occ` executable. No separate linter or language-server
-process is needed. `occ linter` is an alias for `occ lint`; the examples below use
-the shorter spelling.
+process is needed.
 
 Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate),
 [flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation),
@@ -20,19 +19,19 @@ From a terminal where `occ` is installed:
 
 ```sh
 occ login
-occ lint vali --detect ./manifests
+occ lint
 ```
 
-Replace `./manifests` with the directory containing your OpenChoreo YAML.
-To validate only one file:
+This scans the current directory and its subdirectories. Pass a folder to scan
+it instead, or pass a file to validate it directly:
 
 ```sh
-occ lint vali ./manifests/component.yaml
+occ lint ./manifests/component.yaml
 ```
 
 Use `./occ` if the executable is in your current directory, or its absolute path
 for a custom build. On Windows, the executable is `occ.exe`. Quote paths containing
-spaces, for example `occ lint vali "./my manifests/component.yaml"`.
+spaces, for example `occ lint "./my manifests/component.yaml"`.
 
 ### Authentication
 
@@ -42,23 +41,20 @@ cannot authenticate, it stops validation and asks you to log in. It does not ope
 the login flow automatically.
 
 Use `occ login --help` for connection and login options. Existing security-disabled
-control planes follow the normal CLI policy. Help and linter version commands
-do not require a validation login.
+control planes follow the normal CLI policy. Help does not require a validation login.
 
 ## Command reference
 
 | Command | Purpose |
 | --- | --- |
-| `occ lint vali <file>` | Validate one file. |
-| `occ lint vali --batch <folder>` | Validate YAML directly inside a folder. |
-| `occ lint vali --detect <folder>` | Validate YAML in a folder and all subfolders. |
-| `occ lint validate ...` | Alias for `occ lint vali ...`, with the same flags. |
-| `occ lint version` | Print the linter's `occ` version and selected template version. |
-| `occ lint help` | Show the linter overview. |
-| `occ lint vali --help` | Show validation options. |
+| `occ lint` | Recursively validate the current directory. |
+| `occ lint <folder>` | Recursively validate the specified directory. |
+| `occ lint <file>` | Validate one file. |
+| `occ lint --batch <folder>` | Validate YAML directly inside a folder. |
+| `occ lint --recursive <folder>` | Validate YAML in a folder and all subfolders. |
+| `occ lint --help` or `occ lint help` | Show validation options. |
 
-`occ lint --help` and `occ lint -h` also show the overview. `occ lint --version`
-and `occ lint -version` also print the linter version.
+`occ lint --help`, `occ lint -h`, and `occ lint --h` also show the overview. Use `occ version` for the installed CLI version.
 
 There is no `occ lint config`, `occ lint render`, or `occ lint completion` command.
 
@@ -67,7 +63,7 @@ There is no `occ lint config`, `occ lint render`, or `occ lint completion` comma
 ### One file
 
 ```sh
-occ lint vali ./manifests/component.yaml
+occ lint ./manifests/component.yaml
 ```
 
 Multi-document YAML files using `---` are supported. Normal validation reads files
@@ -76,20 +72,20 @@ from disk; save editor changes before running the CLI.
 ### A folder without subfolders
 
 ```sh
-occ lint vali --batch ./manifests
+occ lint --batch ./manifests
 # Short form:
-occ lint vali -b ./manifests
+occ lint -b ./manifests
 ```
 
 ### A folder and all subfolders
 
 ```sh
-occ lint vali --detect ./manifests
+occ lint --recursive ./manifests
 ```
 
-Choose either `--batch` or `--detect`. A directory without one of these flags is
-a usage error. Pass one target per invocation; do not pass several files and
-expect all of them to be validated.
+Directory validation is recursive by default. Run `occ lint` or `occ lint .`
+to scan the current directory. Use `--batch` to stay at the top level. Pass one
+target per invocation.
 
 Folder discovery selects `.yaml` and `.yml` files declaring an OpenChoreo
 `apiVersion`, such as `openchoreo.dev/v1alpha1`. Other files are skipped. An empty
@@ -102,13 +98,13 @@ named file without an OpenChoreo API declaration fails validation.
 | --- | --- | --- |
 | One file | Recursively searches the containing Git repository; outside Git, lookup can extend to the filesystem root. | Uses OpenChoreo YAML directly in the file's directory. |
 | `--batch` | YAML directly in the selected directory. | Uses that same directory's selected files. |
-| `--detect` | YAML throughout the selected directory tree. | Uses that same tree's selected files. |
+| `--recursive` | YAML throughout the selected directory tree. | Uses that same tree's selected files. |
 
 A `location-not-found` warning means the name was not found in the local lookup
 scope. CLI linting does not receive the VS Code extension's cluster-resource
 feeds, so this warning alone does not prove a resource is missing from the cluster.
 
-For resources spread across directories, prefer `--detect` on a common parent that
+For resources spread across directories, prefer `--recursive` on a common parent that
 contains the Component, Workload, ComponentType, Traits, and other dependencies.
 The CLI validates the selected tree; it does not automatically limit a broad scan
 to the project currently open in VS Code.
@@ -120,10 +116,9 @@ Place flags before the path, as shown in the examples.
 | Option | Meaning |
 | --- | --- |
 | `-b`, `--batch` | Scan the folder's top level only. |
-| `--detect` | Scan the folder recursively. |
+| `-r`, `--recursive`, `-recursive` | Scan the folder recursively. |
 | `--obj` | Write one JSON report to stdout. |
 | `--fix` | Repair supported typos and formatting in place, then validate again. |
-| `--dry-run` | With `--fix`, preview changes without writing files. |
 | `--render` | Enable post-render validation. |
 | `--template-version <version>` | Select an available template version for validation and save that selection. |
 | `-p N`, `--parallel N` | Set folder-validation workers; default follows Go's available processor parallelism. |
@@ -132,16 +127,16 @@ Place flags before the path, as shown in the examples.
 | `--no-color` | Use `ERROR`, `WARN`, and `OK` instead of glyph icons. |
 | `-h`, `--help` | Show help. |
 
-The legacy spellings `-detect`, `-obj`, `-fix`, `-dry-run`, `-no-color`, and
+The single-dash long forms `-obj`, `-fix`, `-no-color`, and
 `-template-version` are also supported. Use `--render` with two dashes.
 The `NO_COLOR` environment variable also enables plain text markers.
 
 Examples:
 
 ```sh
-occ lint vali --detect --parallel 4 ./manifests
-occ lint vali --detect --quiet --no-color ./manifests
-occ lint vali --detect --verbose ./manifests
+occ lint --recursive --parallel 4 ./manifests
+occ lint --recursive --quiet --no-color ./manifests
+occ lint --recursive --verbose ./manifests
 ```
 
 ## Pre-render and post-render validation
@@ -158,7 +153,7 @@ Add `--render` to render the resource bundle and evaluate its configured
 post-render rules:
 
 ```sh
-occ lint vali --detect --render ./manifests
+occ lint --recursive --render ./manifests
 ```
 
 For example, a platform rule can reject a replica count above its allowed maximum
@@ -172,12 +167,12 @@ scan. Missing dependencies can cause rendering errors, such as
 
 For a single-file **text** invocation with `--render`, the linter uses OpenChoreo
 YAML siblings in the same directory to assemble the rendering bundle. For files
-distributed across subfolders, use `--detect` on their common parent instead.
+distributed across subfolders, use `--recursive` on their common parent instead.
 
 For **JSON reports including runtime checks**, use a folder target:
 
 ```sh
-occ lint vali --detect --render --obj ./manifests > lint-report.json
+occ lint --recursive --render --obj ./manifests > lint-report.json
 ```
 
 The current single-file `--obj` path reports document checks but does not run the
@@ -185,18 +180,11 @@ folder-level pre-render/post-render passes, even if `--render` is supplied.
 
 ## Repair common mistakes
 
-Preview repairs first:
+Apply repairs to a file or directory:
 
 ```sh
-occ lint vali --fix --dry-run ./manifests/component.yaml
-occ lint vali --detect --fix --dry-run ./manifests
-```
-
-Apply them after reviewing the proposed diff:
-
-```sh
-occ lint vali --fix ./manifests/component.yaml
-occ lint vali --detect --fix ./manifests
+occ lint --fix ./manifests/component.yaml
+occ lint --recursive --fix ./manifests
 ```
 
 `--fix` can correct unambiguous misspelled field names, resource kinds, and
@@ -213,12 +201,6 @@ parsed are reported rather than rewritten.
 Writes are atomic and preserve the file's permission mode. Review the resulting
 diff before committing. The report normally describes remaining findings after
 repairs, and text summaries count files actually rewritten.
-
-`--dry-run` requires `--fix`. It leaves files unchanged and reports their existing
-diagnostics, but the document-check exit status reflects the proposed repaired
-content. Consequently, a successful preview does not mean the file on disk is
-already valid. Bundle-level rendering checks still use files on disk; rerun
-validation after applying repairs.
 
 ## Read validation results
 
@@ -237,7 +219,7 @@ when applicable. Folder timing details are written to stderr.
 ### JSON output
 
 ```sh
-occ lint vali --detect --obj ./manifests > lint-report.json
+occ lint --recursive --obj ./manifests > lint-report.json
 ```
 
 The report contains `linter_version`, `schema_version`, and `runs`. Each run has
@@ -271,7 +253,7 @@ secrets through the runner:
 
 ```sh
 occ login --client-credentials
-occ lint vali --detect --render --obj ./manifests > lint-report.json
+occ lint --recursive --render --obj ./manifests > lint-report.json
 ```
 
 Let the validation command's nonzero status fail the job and upload the JSON report
@@ -347,7 +329,7 @@ occ apply -f ./manifests/project.yaml
 Validation errors block submission; warnings alone do not. This is a separate CLI
 command: it requires `-f` or `--file`, so `occ apply project.yaml` is not equivalent.
 It does not enable post-render checks automatically; run
-`occ lint vali --detect --render <folder>` first when those checks are needed.
+`occ lint --recursive --render <folder>` first when those checks are needed.
 
 ## Troubleshooting
 
@@ -355,11 +337,10 @@ It does not enable post-render checks automatically; run
 | --- | --- |
 | `occ` is not found | Add its directory to `PATH` or use the executable's absolute path. |
 | Authentication is required | Run `occ login` with the same executable and intended context. |
-| Folder needs `-b` or `-detect` | Use `--batch` for one directory or `--detect` for a tree. |
+| Folder needs `-b` or `-recursive` | Use `--batch` for one directory or `--recursive` for a tree. |
 | No YAML files were found | Check the path, file extensions, and OpenChoreo `apiVersion` declarations. |
 | A reference exists but is reported missing | Include its local definition in the lookup scope; CLI linting does not consume the extension's cluster feeds. |
 | Rendering cannot find a Workload or type | Scan a common parent containing the Component and its definitions/dependencies. |
 | A template version is unavailable | Use a matching `occ` binary or remove the explicit `--template-version` flag to use the configured/default version. |
-| `--dry-run` is rejected | Pair it with `--fix`; it is a repair preview, not a deployment option. |
 | JSON report is empty | Check stderr and the exit status for a failure before validation started. |
 | Results differ from VS Code | Save files and compare template versions, dependency scope, cluster feeds, and whether rendering checks were enabled. |

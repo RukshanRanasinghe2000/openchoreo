@@ -6,7 +6,7 @@ Authenticate with `occ login`, then start the server with `occ lsp --stdio`.
 Editors should launch `occ` with arguments `["lsp", "--stdio"]`.
 The standalone `openchoreo-lsp` entry point has been removed.
 
-LSP startup and `occ lint vali` (also `occ linter validate`) use the existing CLI authentication check and token refresh. Missing or unrefreshable credentials require `occ login`; login is never launched automatically. Existing security-disabled environments remain supported. Help and version commands do not require authentication.
+LSP startup and `occ lint` use the existing CLI authentication check and token refresh. Missing or unrefreshable credentials require `occ login`; login is never launched automatically. Existing security-disabled environments remain supported. Help and the root `occ version` command do not require authentication.
 
 Logs default to stderr; use `--log-level` and `--log-file` to configure them. Stdout carries only JSON-RPC messages. `--clientProcessId` remains accepted for client compatibility.
 

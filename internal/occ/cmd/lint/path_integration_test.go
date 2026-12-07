@@ -28,7 +28,7 @@ func TestCLIPathsWithSpacesUnicodeAndPercent(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(binPath, "lint", "vali", "-p", "1", file)
+		cmd := exec.Command(binPath, "lint", "-p", "1", file)
 		cmd.Dir = root
 		cmd.Env = append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "NO_COLOR=1")
 		output, err := cmd.CombinedOutput()

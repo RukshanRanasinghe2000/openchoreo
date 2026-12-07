@@ -275,7 +275,7 @@ func assertCLIValidation(t *testing.T, binary, home, text string, env map[string
 	t.Helper()
 	writeTestFile(t, filepath.Join(home, "workload.yaml"), text)
 	c := &coordinator{log: io.Discard}
-	args := []string{"lint", "vali", "-b", home, "--template-version"}
+	args := []string{"lint", "-b", home, "--template-version"}
 	result, err := c.runCommand(home, env, binary, append(slices.Clone(args), "latest")...)
 	if err == nil || !bytes.Contains(result, []byte(invalidField)) {
 		t.Fatalf("compiled linter failed to validate YAML: %s, %v", result, err)

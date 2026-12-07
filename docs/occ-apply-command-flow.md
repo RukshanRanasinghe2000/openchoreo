@@ -136,8 +136,8 @@ Important behaviours here:
 
 - **`apply` is not recursive-by-design but is recursive-by-necessity.** Given a
   file it processes one file; given a directory it `filepath.Walk`s and collects
-  every `.yaml`/`.yml` (apply.go:266-268). There is no `-b` / `-detect` flag the way
-  `occ lint vali` has — the directory *is* the flag.
+  every `.yaml`/`.yml` (apply.go:266-268). There is no `-b` / `-r` flag the way
+  `occ lint` has — the directory *is* the flag.
 - **Remote URLs are first-class.** A `http://` / `https://` path bypasses
   `os.Stat` entirely and is downloaded with `http.DefaultClient` (apply.go:280).
   The `#nosec G107` annotation is there because this is intentional.

@@ -39,8 +39,7 @@ spec:
 `
 
 // typoComponent misspells componentTyp, so it carries a fixable unknown-field
-// finding. It backs the -fix and -dry-run scenarios; -dry-run alone is a usage
-// error, which is the point of usage-dry-run-without-fix.
+// finding. It backs the -fix scenarios.
 const typoComponent = `apiVersion: openchoreo.dev/v1alpha1
 kind: Component
 metadata:

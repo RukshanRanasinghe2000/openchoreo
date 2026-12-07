@@ -36,8 +36,7 @@ import (
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
 )
 
-// linterVersion is the version the linter reports, in the -obj report's
-// linter_version field and in `occ lint version`.
+// linterVersion supplies the linter_version field in the -obj report.
 //
 // The linter ships inside occ, so it reports occ's own version rather than a
 // separate linter version: the binary contract is one binary and one version.
@@ -68,17 +67,13 @@ func init() {
 const usageText = `occ - OpenChoreo linter
 
 Usage:
-  occ linter vali <file.yaml>          validate a configuration YAML file
-  occ linter vali -b <folder>          validate YAML files directly in the folder only
-  occ linter vali -detect <folder>     validate YAML files in the folder and all subfolders
-  occ linter vali -obj <target>        print the result as a JSON report
-  occ linter schema list                  show the available template versions
-  occ linter schema select <ver>          select the template version to validate against
-  occ linter version                   print the linter version and the selected template version
-  occ linter help                      show this help (same as -h/--help)
-
-Note: 'occ lint' is a short alias for 'occ linter'. Every command starts with
-'occ linter' (or 'occ lint').
+  occ lint                             recursively validate the current directory
+  occ lint <folder>                    recursively validate the folder
+  occ lint <file.yaml>          validate a configuration YAML file
+  occ lint -b <folder>          validate YAML files directly in the folder only
+  occ lint -r <folder>     validate YAML files in the folder and all subfolders
+  occ lint -obj <target>        print the result as a JSON report
+  occ lint help                      show this help (same as -h/--h/--help)
 
 Only YAML files that declare an OpenChoreo apiVersion
 (apiVersion: openchoreo.dev/v1alpha1 or apiVersion: openchoreo.dev/...) are
@@ -89,22 +84,22 @@ Template versions:
   used for a given OpenChoreo version. The version is resolved with this
   precedence:
     1. --template-version on the validation command (also saved as current)
-    2. the version selected with 'occ linter schema select'
+    2. the saved selection from a previous validation run
     3. the latest template version
 
 Commands:
-  linter vali <file>                   validate the given YAML file and report issues
-  linter vali -b <folder>              validate all .yaml/.yml files in the given folder
+  lint <file>                   validate the given YAML file and report issues
+  lint -b <folder>              validate all .yaml/.yml files in the given folder
                                        (subfolders are NOT scanned)
-  linter vali -detect <folder>         scan every subfolder recursively using path/filepath
+  lint --recursive <folder>         scan every subfolder recursively using path/filepath
                                        and validate all .yaml/.yml files found
-  linter vali -obj <file|folder>       print the result as a JSON report:
+  lint -obj <file|folder>       print the result as a JSON report:
                                        linter_version, schema_version, runs[0].
                                        tool.driver.name "occ linter", results[]
                                        with ruleId, level, message.text, locations
                                        and, with -fix, fixes[] for the repairs made.
-                                       Combine with -b or -detect.
-  linter vali -fix <file|folder>       repair what can be repaired safely:
+                                       Combine with -b or -recursive.
+  lint -fix <file|folder>       repair what can be repaired safely:
                                          - a misspelled field, kind, or enum value
                                          - trailing whitespace, repeated blank
                                            lines, CRLF line endings, the final
@@ -118,17 +113,10 @@ Commands:
                                        suppressions are honored. The file is
                                        written atomically, then validated again
                                        so the report shows what is left to do.
-                                       Add -dry-run to preview a diff instead.
-  linter vali --template-version <v>   validate using template version <v> and save it as
+  lint --template-version <v>   validate using template version <v> and save it as
                                        the current template version (e.g. v1.2.0, v1.3.0,
                                        or latest)
-  schema list                           print every available template version with the
-                                       current one marked
-  schema select <v>                     save <v> as the current template version (e.g.
-                                       v1.2.0, v1.3.0, or latest)
-  version / --version / -version       print the linter version and the selected
-                                       template version, then exit
-  help / -h / --help                   show this help
+  help / -h / --h / --help                   show this help
 
 Resource location validation:
   All commands also report a "location-not-found" WARNING when a resource name
@@ -140,23 +128,20 @@ Resource location validation:
     <file> / -obj file      the whole repo containing the file (git root,
                             or filesystem root when not in a git repo)
     -b <folder>             only YAML files directly inside the folder
-    -detect <folder>        the folder and all of its subfolders
+    <folder> / -recursive      the folder and all of its subfolders
 
 Options:
   -b        batch mode: validate YAML files directly inside the given folder only
-  -detect   scan the folder and all subfolders recursively for YAML files
+  -r, --recursive, -recursive
+            scan the folder and all subfolders recursively for YAML files
+  -render   enable post-render validation
   -obj      output the result as a JSON report instead of text
   -fix      repair misspelled field, kind and enum values and normalize YAML
             formatting in place, then report the issues that remain
-  -dry-run  with -fix, print the proposed changes as a diff and write nothing
   -p N      validate up to N files in parallel (default: number of CPUs)
   -q        suppress progress output, print only results
   -v        print verbose/debug detail to stderr
   -no-color use plain text markers (ERROR/WARN/OK) instead of ✗/⚠/✓
-
-Other commands:
-  Every command starts with 'occ linter' (or the short alias 'occ lint'),
-  for example 'occ linter version' and 'occ linter help'.
 
 Suppression:
   Diagnostics can be suppressed with comments in the YAML file:
@@ -212,54 +197,6 @@ func safeAnalyze(path string, fn func() fileOutcome) (out fileOutcome) {
 	return fn()
 }
 
-// runSchemaList prints every available template version and marks the one
-// that validation currently uses.
-func runSchemaList() error {
-	current, err := templateconfig.Load()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: could not read template config: %v\n", err)
-	}
-	current = normalizeTemplateVersion(current)
-	if current == "" {
-		current = template.LatestVersion
-	}
-
-	versions := template.AvailableVersions()
-	fmt.Println("Available openchoreo versions:")
-	for _, v := range versions {
-		marker := "  "
-		if v == current {
-			marker = "* "
-		}
-		fmt.Printf("%s%s\n", marker, v)
-	}
-	fmt.Printf("\nCurrent template version: %s\n", current)
-	fmt.Println("Use 'occ linter schema select <version>' to change it.")
-	return nil
-}
-
-// runSchemaSelect persists a template version as the current selection.
-func runSchemaSelect(args []string) error {
-	if len(args) != 1 {
-		fmt.Fprint(os.Stderr, "Error: 'schema select' requires exactly one version argument\n\n")
-		fmt.Print(usageText)
-		return exitErrorf(2)
-	}
-	ver := normalizeTemplateVersion(args[0])
-	if ver == "" {
-		fmt.Fprintf(os.Stderr, "Error: unknown template version %q (available: %s)\n\n",
-			args[0], strings.Join(template.AvailableVersions(), ", "))
-		fmt.Print(usageText)
-		return exitErrorf(2)
-	}
-	if err := templateconfig.Save(ver); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: could not save template version: %v\n", err)
-		return exitErrorf(1)
-	}
-	fmt.Printf("Template version set to %s\n", ver)
-	return nil
-}
-
 // normalizeTemplateVersion maps a user-supplied version string to a known
 // template version, treating "" and "latest" as the latest template version.
 // It returns "" when the version is unknown.
@@ -305,10 +242,10 @@ func resolveTemplateVersion(explicit string) (version, source string) {
 	return template.LatestVersion, "default (latest)"
 }
 
-// validateFlags is the raw set of flags accepted by `occ linter vali`.
+// validateFlags is the raw set of flags accepted by `occ lint`.
 type validateFlags struct {
 	batch           bool
-	detect          bool
+	recursive       bool
 	obj             bool
 	parallel        int
 	quiet           bool
@@ -316,15 +253,12 @@ type validateFlags struct {
 	noColor         bool
 	templateVersion string
 	fix             bool
-	dryRun          bool
 	render          bool
 }
 
-// runValidate performs a validation run. Flag parsing, arity checking and the
-// -dry-run/-fix dependency check are the command's responsibility; everything
-// here is the actual work.
+// runValidate validates the target using the parsed CLI options.
 func runValidate(f validateFlags, path string) error {
-	cfg := fixConfig{enabled: f.fix, dryRun: f.dryRun, maxDistance: 3, render: f.render}
+	cfg := fixConfig{enabled: f.fix, maxDistance: 3, render: f.render}
 	if f.noColor {
 		colorOutput = false
 	}
@@ -358,19 +292,19 @@ func runValidate(f validateFlags, path string) error {
 	if !info.IsDir() {
 		scopeRoot = filepath.Dir(path)
 	}
-	if sources, e := targetschema.ReadSources(scopeRoot, info.IsDir() && f.detect); e == nil {
+	if sources, e := targetschema.ReadSources(scopeRoot, info.IsDir() && f.recursive); e == nil {
 		cfg.schemaScope = targetschema.NewScope(scopeRoot, sources)
 	}
 	if info.IsDir() {
-		if !f.batch && !f.detect {
-			fmt.Fprintf(os.Stderr, "Error: %s is a folder; use -b to validate all YAML files or -detect to scan subfolders\n\n", path)
+		if !f.batch && !f.recursive {
+			fmt.Fprintf(os.Stderr, "Error: %s is a folder; use -b to validate all YAML files or -r to scan subfolders\n\n", path)
 			fmt.Print(usageText)
 			return exitErrorf(2)
 		}
 		if f.obj {
-			return exitErrorf(validateFolderObj(path, f.detect, f.parallel, cfg))
+			return exitErrorf(validateFolderObj(path, f.recursive, f.parallel, cfg))
 		}
-		return exitErrorf(validateFolder(path, f.detect, f.parallel, f.quiet, f.verbose, cfg))
+		return exitErrorf(validateFolder(path, f.recursive, f.parallel, f.quiet, f.verbose, cfg))
 	}
 
 	data, rerr := os.ReadFile(path)
@@ -389,7 +323,7 @@ func runValidate(f validateFlags, path string) error {
 		errs, warns, wrote := validateFile(path, nil, cfg)
 		if errs > 0 {
 			fmt.Printf("Validation failed: %d error(s), %d warning(s)%s\n", errs, warns, summaryNote(cfg, countRewritten(wrote)))
-			fmt.Printf("Hint: try 'occ lint vali -fix <folder path>'\n")
+			fmt.Printf("Hint: try 'occ lint -fix <folder path>'\n")
 			return exitErrorf(1)
 		}
 		fmt.Printf("Validation passed: %d warning(s)%s\n", warns, summaryNote(cfg, countRewritten(wrote)))
@@ -434,7 +368,7 @@ func runValidate(f validateFlags, path string) error {
 	}
 	if errs > 0 {
 		fmt.Printf("Validation failed: %d error(s), %d warning(s)%s\n", errs, warns, summaryNote(cfg, countRewritten(wrote)))
-		fmt.Printf("Hint: try 'occ lint vali -fix <folder path>'\n")
+		fmt.Printf("Hint: try 'occ lint -fix <folder path>'\n")
 		return exitErrorf(1)
 	}
 	fmt.Printf("Validation passed: %d warning(s)%s\n", warns, summaryNote(cfg, countRewritten(wrote)))
@@ -442,13 +376,13 @@ func runValidate(f validateFlags, path string) error {
 }
 
 // RunValidate validates a single path and prints a human-readable report
-// to stdout (like `occ linter vali`), returning nil if clean and an error if
+// to stdout (like `occ lint`), returning nil if clean and an error if
 // validation finds issues or fails.
 func RunValidate(path string) error {
 	err, warns, wrote := validateFile(path, buildNamesForFile(path), fixConfig{})
 	if err > 0 {
 		fmt.Printf("Validation failed: %d error(s), %d warning(s)%s\n", err, warns, summaryNote(fixConfig{}, countRewritten(wrote)))
-		fmt.Printf("Hint: try 'occ lint vali -fix %s'\n", path)
+		fmt.Printf("Hint: try 'occ lint -fix %s'\n", path)
 		return ErrFindings
 	}
 	fmt.Printf("Validation passed: %d warning(s)%s\n", warns, summaryNote(fixConfig{}, countRewritten(wrote)))
@@ -545,20 +479,16 @@ type fixReport struct {
 }
 
 // fixReports converts the repairs of one file into report entries.
-func fixReports(path string, applied []fixer.Applied, dryRun bool) []fixReport {
+func fixReports(path string, applied []fixer.Applied) []fixReport {
 	if len(applied) == 0 {
 		return nil
 	}
 	out := make([]fixReport, 0, len(applied))
 	for _, a := range applied {
-		message := a.Message
-		if dryRun {
-			message = futureTense(message)
-		}
 		out = append(out, fixReport{
 			URI:     path,
 			Code:    a.Code,
-			Message: message,
+			Message: a.Message,
 			From:    a.From,
 			To:      a.To,
 			Line:    a.Line,
@@ -605,42 +535,23 @@ type sarifRegion struct {
 	StartColumn int `json:"startColumn"`
 }
 
-// fixConfig holds the -fix and -dry-run options of a validation run.
+// fixConfig holds the repair and rendering options of a validation run.
 type fixConfig struct {
 	schemaScope *targetschema.Scope
 	// enabled turns on the repair pass.
 	enabled bool
-	// dryRun computes the repairs and reports them without writing the file.
-	dryRun bool
 	// maxDistance is the largest edit distance accepted for a replacement.
 	maxDistance int
 	// render enables post-render validation.
 	render bool
 }
 
-// summaryNote qualifies a run's totals. A dry run's totals are the issues that
-// survive the proposed fixes, not the ones in the per-file report. A -fix run
-// that actually wrote says so, because the number of files it replaced on disk
-// is the one fact the per-file report alone does not convey.
+// summaryNote reports how many files were rewritten by -fix.
 func summaryNote(cfg fixConfig, rewritten int) string {
-	switch {
-	case cfg.enabled && cfg.dryRun:
-		return " (after the proposed fixes; no file was written)"
-	case cfg.enabled && rewritten > 0:
+	if cfg.enabled && rewritten > 0 {
 		return fmt.Sprintf(" (%d file(s) rewritten)", rewritten)
 	}
 	return ""
-}
-
-// futureTense rewrites a fix message for a dry run, where nothing was written.
-func futureTense(msg string) string {
-	if rest, ok := strings.CutPrefix(msg, "fixed "); ok {
-		return "would fix " + rest
-	}
-	if rest, ok := strings.CutPrefix(msg, "normalized "); ok {
-		return "would normalize " + rest
-	}
-	return msg
 }
 
 // loadResults validates YAML content and returns its per-document results. When
@@ -694,11 +605,7 @@ func diagnosticsJSON(path string, results []clivalidator.DocumentResult) []diagn
 	return out
 }
 
-// fixFile repairs a file's typos and formatting. It returns the fixed content
-// and the repairs made. When the run is a dry run the file is left untouched,
-// and original holds the content the diff is rendered against. wrote reports
-// whether the file was actually replaced on disk, which is the one fact a
-// -fix run must not leave ambiguous.
+// fixFile repairs typos and formatting and replaces the file when its content changes.
 func fixFile(path string, original []byte, cfg fixConfig) (fixed []byte, applied []fixer.Applied, skipped []string, wrote bool, err error) {
 	supp := suppress.New(original)
 	res, err := fixer.Fix(original, fixer.Options{
@@ -710,9 +617,6 @@ func fixFile(path string, original []byte, cfg fixConfig) (fixed []byte, applied
 		// A file that does not parse has no positions to repair; the parse
 		// error is reported by the validation pass that follows.
 		return original, nil, nil, false, nil
-	}
-	if cfg.dryRun {
-		return res.Data, res.Applied, res.Skipped, false, nil
 	}
 	wrote = !bytes.Equal(res.Data, original)
 	if wrote {
@@ -758,7 +662,7 @@ func validateFileObj(path string, names map[string]bool, cfg fixConfig) int {
 		printJSON([]diagnosticJSON{{File: path, Severity: valueError, Message: out.err.Error()}}, nil)
 		return 1
 	}
-	printJSON(out.diags, fixReports(out.path, out.fixes, out.dryRun))
+	printJSON(out.diags, fixReports(out.path, out.fixes))
 	if out.errs > 0 {
 		return 1
 	}
@@ -812,7 +716,7 @@ func validateFolderObj(folder string, recursive bool, workers int, cfg fixConfig
 			failed = true
 		}
 		all = append(all, out.diags...)
-		allFixes = append(allFixes, fixReports(out.path, out.fixes, out.dryRun)...)
+		allFixes = append(allFixes, fixReports(out.path, out.fixes)...)
 	}
 
 	var renderDiags []diagnosticJSON
@@ -952,11 +856,6 @@ type fileOutcome struct {
 	warns        int
 	err          error
 	isOpenChoreo bool
-	// original and fixed hold the file content before and after a -fix run.
-	// They are only set when fixing ran, and drive the -dry-run diff.
-	original []byte
-	fixed    []byte
-	dryRun   bool
 	// wrote records that this file's content was replaced on disk, so the
 	// summary can count the files a -fix run actually rewrote.
 	wrote bool
@@ -965,7 +864,7 @@ type fileOutcome struct {
 // analyzeFile reads, optionally repairs, and validates a single YAML file. It
 // performs no output; errors are reported through the outcome. When -fix ran,
 // the diagnostics describe the repaired content, so the report shows what is
-// left to do, while a dry run reports the file as it is on disk.
+// left to do.
 func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome {
 	out := fileOutcome{path: path}
 
@@ -988,7 +887,6 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 	}
 	out.isOpenChoreo = true
 
-	content := data
 	if cfg.enabled {
 		fixed, applied, skipped, wrote, ferr := fixFile(path, data, cfg)
 		if ferr != nil {
@@ -998,16 +896,11 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 		}
 		out.fixes = applied
 		out.skipped = skipped
-		out.original = data
-		out.fixed = fixed
-		out.dryRun = cfg.dryRun
 		out.wrote = wrote
-		if !cfg.dryRun {
-			content = fixed
-		}
+		data = fixed
 	}
 
-	results, err := loadResults(path, content, names, cfg.schemaScope)
+	results, err := loadResults(path, data, names, cfg.schemaScope)
 	if err != nil {
 		out.errs = 1
 		out.err = err
@@ -1016,16 +909,7 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 	out.results = results
 	out.diags = diagnosticsJSON(path, results)
 
-	// A dry run leaves the file alone, so its report describes the file as it
-	// is on disk; the exit code still reflects the state the proposed fixes
-	// would leave behind, so CI fails only on issues that survive the fix.
-	counted := results
-	if cfg.enabled && cfg.dryRun {
-		if post, perr := loadResults(path, out.fixed, names, cfg.schemaScope); perr == nil {
-			counted = post
-		}
-	}
-	for _, res := range counted {
+	for _, res := range results {
 		for _, d := range res.Diagnostics {
 			switch d.Severity {
 			case ruleengine.SeverityError:
@@ -1038,51 +922,32 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 	return out
 }
 
-// printFixReport prints what -fix did to a file: the list of repairs it made,
-// or the diff it proposes when the run is a dry run. It prints nothing when the
-// run had nothing to repair.
+// printFixReport prints applied repairs and skipped candidates for one file.
 func printFixReport(out fileOutcome, includePath bool) {
 	if len(out.fixes) == 0 && len(out.skipped) == 0 {
 		return
 	}
 
-	if out.dryRun {
-		if diff := fixer.Diff(out.original, out.fixed, out.path); diff != "" {
-			fmt.Print(diff)
-		}
-	}
-
 	if len(out.fixes) > 0 {
 		for _, f := range out.fixes {
-			msg := f.Message
-			if out.dryRun {
-				msg = futureTense(msg)
-			}
 			var line string
 			switch {
 			case includePath:
-				line = fmt.Sprintf("  %s %s: %s", okMarker(), out.path, msg)
+				line = fmt.Sprintf("  %s %s: %s", okMarker(), out.path, f.Message)
 			case f.Line > 0:
-				line = fmt.Sprintf("  %s %s (%d:%d)", okMarker(), msg, f.Line, f.Column)
+				line = fmt.Sprintf("  %s %s (%d:%d)", okMarker(), f.Message, f.Line, f.Column)
 			default:
-				line = fmt.Sprintf("  %s %s", okMarker(), msg)
+				line = fmt.Sprintf("  %s %s", okMarker(), f.Message)
 			}
 			fmt.Println(line)
 		}
-		past := "fixed"
-		if out.dryRun {
-			past = "would be fixed"
-		}
-		fmt.Printf("  %s %d issue(s) %s in %s\n", okMarker(), len(out.fixes), past, out.path)
+		fmt.Printf("  %s %d issue(s) fixed in %s\n", okMarker(), len(out.fixes), out.path)
 	}
 
 	// A candidate that was left alone is reported too, so a typo that is still
 	// in the file is never mistaken for a missed repair.
 	for _, reason := range out.skipped {
 		fmt.Printf("  %s skipped %s\n", iconFor(ruleengine.SeverityWarning), reason)
-	}
-	if out.dryRun {
-		fmt.Println("  (dry run: no file was written)")
 	}
 }
 

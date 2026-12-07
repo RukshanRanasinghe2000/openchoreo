@@ -29,10 +29,10 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, mode := range []string{"-detect", "-b"} {
+	for _, mode := range []string{"-recursive", "-b"} {
 		for _, jsonOutput := range []bool{false, true} {
 			t.Run(mode+map[bool]string{false: "/text", true: "/json"}[jsonOutput], func(t *testing.T) {
-				args := []string{"linter", "vali", mode}
+				args := []string{"lint", mode}
 				if jsonOutput {
 					args = append(args, "-obj")
 				}
@@ -57,7 +57,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 	if err := os.WriteFile(path, []byte(valid), 0600); err != nil {
 		t.Fatal(err)
 	}
-	code, stdout, stderr := runCLI(t, "linter", "vali", "-detect", dir)
+	code, stdout, stderr := runCLI(t, "lint", "-recursive", dir)
 	if code != 0 || strings.Contains(stdout, "schema-parameters-mismatch") {
 		t.Fatalf("valid sample: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
@@ -74,14 +74,14 @@ func TestReleasePreRenderCLIEndToEnd(t *testing.T) {
 	if err := os.WriteFile(file, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"single", "-detect", "-b", "json"} {
-		args := []string{"linter", "vali"}
+	for _, mode := range []string{"single", "-recursive", "-b", "json"} {
+		args := []string{"lint"}
 		target := dir
 		switch mode {
 		case "single":
 			target = file
 		case "json":
-			args = append(args, "-detect", "-obj")
+			args = append(args, "-recursive", "-obj")
 		default:
 			args = append(args, mode)
 		}

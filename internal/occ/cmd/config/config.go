@@ -266,7 +266,7 @@ const SkipContextDefaultsAnnotation = "occ.openchoreo.dev/skip-context-defaults"
 //
 // Cobra does not automatically pass annotations from parent to child commands.
 // So we check the command and its parents. This makes sure both
-// `occ lint` and `occ lint vali` skip context setup.
+// `occ lint` and its subcommands skip context setup.
 // See skipContextBootstrap.
 const SkipContextBootstrapAnnotation = "occ.openchoreo.dev/skip-context-bootstrap"
 
