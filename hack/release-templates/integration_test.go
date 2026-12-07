@@ -27,7 +27,7 @@ func TestReleaseIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	before, err := inventory(filepath.Join(c.root, "tools", "templates"))
+	before, err := inventory(filepath.Join(c.root, "tools", "language-server", "templates"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestReleaseIntegration(t *testing.T) {
 		binary = executable
 	}
 	smokeReleaseBinary(t, binary)
-	after, err := inventory(filepath.Join(c.root, "tools", "templates"))
+	after, err := inventory(filepath.Join(c.root, "tools", "language-server", "templates"))
 	if err != nil || !maps.Equal(before, after) {
 		t.Fatal("release build changed historical templates in the checkout")
 	}

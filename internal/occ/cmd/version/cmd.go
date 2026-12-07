@@ -14,7 +14,7 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
 	"github.com/openchoreo/openchoreo/internal/version"
-	"github.com/openchoreo/openchoreo/tools/templates"
+	"github.com/openchoreo/openchoreo/tools/language-server/templates"
 )
 
 // serverVersionResponse represents the server version response from the API.

@@ -48,7 +48,7 @@ func reportCELCodes(t *testing.T, out string) map[string]int {
 	return codes
 }
 func TestDemoSchemaAwareStaticCEL(t *testing.T) {
-	source := filepath.Join("..", "..", "..", "..", "tools", "lint", "targetschema", "testdata", "demo", "componenttype.yaml")
+	source := filepath.Join("..", "..", "..", "..", "tools", "language-server", "lint", "targetschema", "testdata", "demo", "componenttype.yaml")
 	data, err := os.ReadFile(source)
 	if err != nil {
 		t.Fatal(err)
@@ -113,7 +113,7 @@ func TestDemoSchemaAwareStaticCEL(t *testing.T) {
 }
 
 func TestCLICRDSchemaDiscoveryScope(t *testing.T) {
-	base := filepath.Join("..", "..", "..", "..", "tools", "lint", "targetschema", "testdata", "workspace")
+	base := filepath.Join("..", "..", "..", "..", "tools", "language-server", "lint", "targetschema", "testdata", "workspace")
 	typeData, err := os.ReadFile(filepath.Join(base, "project", "componenttype.yaml"))
 	if err != nil {
 		t.Fatal(err)

@@ -230,9 +230,9 @@ func TestSnapshotRejectsInvalidOrHistoricalAssets(t *testing.T) {
 
 func TestPreparePreservesSourceAndExcludesHistory(t *testing.T) {
 	c, path, meta := generatedFixture(t)
-	writeTestFile(t, filepath.Join(c.root, "tools", "templates", "template-v1.3.0", "old.json"), "{}")
-	writeTestFile(t, filepath.Join(c.root, "tools", "templates", "cel-envs", "1.3.0", "old.json"), "{}")
-	writeTestFile(t, filepath.Join(c.root, "tools", "templates", "embed.go"), "package templates\n")
+	writeTestFile(t, filepath.Join(c.root, "tools", "language-server", "templates", "template-v1.3.0", "old.json"), "{}")
+	writeTestFile(t, filepath.Join(c.root, "tools", "language-server", "templates", "cel-envs", "1.3.0", "old.json"), "{}")
+	writeTestFile(t, filepath.Join(c.root, "tools", "language-server", "templates", "embed.go"), "package templates\n")
 	writeTestFile(t, filepath.Join(c.root, "uncommitted.go"), "package example\n")
 	before, err := inventory(c.root)
 	if err != nil {
@@ -243,12 +243,12 @@ func TestPreparePreservesSourceAndExcludesHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, historical := range []string{"template-v1.3.0", "cel-envs/1.3.0"} {
-		target := filepath.Join(workspace, "tools", "templates", filepath.FromSlash(historical))
+		target := filepath.Join(workspace, "tools", "language-server", "templates", filepath.FromSlash(historical))
 		if _, err := os.Stat(target); !os.IsNotExist(err) {
 			t.Fatal("historical assets survived in the build workspace")
 		}
 	}
-	for _, file := range []string{filepath.Join("tools", "templates", "embed.go"), "uncommitted.go"} {
+	for _, file := range []string{filepath.Join("tools", "language-server", "templates", "embed.go"), "uncommitted.go"} {
 		if _, err := os.Stat(filepath.Join(workspace, file)); err != nil {
 			t.Fatal("source file lost:", err)
 		}
@@ -257,7 +257,7 @@ func TestPreparePreservesSourceAndExcludesHistory(t *testing.T) {
 	if err != nil || !maps.Equal(before, after) {
 		t.Fatal("preparation modified the original source")
 	}
-	embedded, err := inventory(filepath.Join(workspace, "tools", "templates"))
+	embedded, err := inventory(filepath.Join(workspace, "tools", "language-server", "templates"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,7 +268,7 @@ func TestPreparePreservesSourceAndExcludesHistory(t *testing.T) {
 	if err := c.prepare(path, workspace); err == nil {
 		t.Fatal("overwrote an existing workspace")
 	}
-	if err := c.generate(filepath.Join(c.root, "tools", "templates")); err == nil {
+	if err := c.generate(filepath.Join(c.root, "tools", "language-server", "templates")); err == nil {
 		t.Fatal("generation accepted the source template directory")
 	}
 	if err := c.prepare(path, c.root); err == nil {
@@ -292,7 +292,7 @@ func TestSnapshotPublicationRollsBack(t *testing.T) {
 
 func TestBuildUsesMakeAndCleansIsolatedWorkspace(t *testing.T) {
 	c, path, meta := generatedFixture(t)
-	writeTestFile(t, filepath.Join(c.root, "tools", "templates", "embed.go"), "package templates\n")
+	writeTestFile(t, filepath.Join(c.root, "tools", "language-server", "templates", "embed.go"), "package templates\n")
 	var buildWorkspace string
 	c.run = func(dir string, env map[string]string, name string, args ...string) ([]byte, error) {
 		switch name {

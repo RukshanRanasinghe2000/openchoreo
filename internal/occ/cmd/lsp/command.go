@@ -11,7 +11,7 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/occ/auth"
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	server "github.com/openchoreo/openchoreo/tools/lsp"
+	server "github.com/openchoreo/openchoreo/tools/language-server/lsp"
 )
 
 // NewLSPCmd runs the language server in the CLI process.

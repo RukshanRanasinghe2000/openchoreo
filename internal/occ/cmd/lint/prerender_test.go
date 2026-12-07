@@ -64,7 +64,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 }
 
 func TestReleasePreRenderCLIEndToEnd(t *testing.T) {
-	source := filepath.Join("..", "..", "..", "..", "tools", "lint", "pre-render-validator", "testdata", "releases.yaml")
+	source := filepath.Join("..", "..", "..", "..", "tools", "language-server", "lint", "pre-render-validator", "testdata", "releases.yaml")
 	dir := t.TempDir()
 	data, err := os.ReadFile(source)
 	if err != nil {
