@@ -41,7 +41,7 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
 	"github.com/openchoreo/openchoreo/internal/occ/testutil"
-	"github.com/openchoreo/openchoreo/tools/lint/templateconfig"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
 )
 
 var updateGolden = flag.Bool("update", false, "rewrite the CLI contract golden file")

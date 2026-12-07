@@ -48,4 +48,4 @@ go.work
 test/e2e/_diagnostics/*
 
 # Local post-render validation sample projects (test fixtures, not committed)
-tools/lint/testData/sample-projects/
+tools/language-server/lint/testData/sample-projects/

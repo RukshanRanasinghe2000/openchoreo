@@ -21,7 +21,7 @@ import (
 const (
 	metadataFile = "release-snapshot.json"
 	manifestFile = "template-version.json"
-	generatorDir = "tools/lang-server-utils"
+	generatorDir = "tools/language-server/lang-server-utils"
 )
 
 type snapshot struct {

@@ -23,17 +23,17 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/pathutil"
 	"github.com/openchoreo/openchoreo/internal/version"
-	clivalidator "github.com/openchoreo/openchoreo/tools/lint/cli-validator"
-	"github.com/openchoreo/openchoreo/tools/lint/fixer"
-	"github.com/openchoreo/openchoreo/tools/lint/parallel"
-	"github.com/openchoreo/openchoreo/tools/lint/parser"
-	postrendervalidator "github.com/openchoreo/openchoreo/tools/lint/post-render-validator"
-	schemavalidator "github.com/openchoreo/openchoreo/tools/lint/pre-render-validator"
-	"github.com/openchoreo/openchoreo/tools/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/lint/suppress"
-	"github.com/openchoreo/openchoreo/tools/lint/targetschema"
-	"github.com/openchoreo/openchoreo/tools/lint/templateconfig"
+	clivalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cli-validator"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/parallel"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	postrendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
+	schemavalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/suppress"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
 )
 
 // linterVersion is the version the linter reports, in the -obj report's

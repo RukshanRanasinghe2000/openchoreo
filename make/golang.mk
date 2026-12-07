@@ -50,7 +50,7 @@ define go_build
 	$(eval GO_LDFLAGS := $(GO_LDFLAGS_COMMON))
 	$(eval GO_LDFLAGS += $(GO_LDFLAGS_BUILD_DATA))
 	$(eval GO_LDFLAGS += -X $(GO_VERSION_PACKAGE).componentName=$$(COMMAND))
-	$(if $(filter occ,$(COMMAND)),$(eval GO_LDFLAGS += -X github.com/openchoreo/openchoreo/tools/lsp.buildVersion=$(RELEASE_VERSION)))
+	$(if $(filter occ,$(COMMAND)),$(eval GO_LDFLAGS += -X github.com/openchoreo/openchoreo/tools/language-server/lsp.buildVersion=$(RELEASE_VERSION)))
 	CGO_ENABLED=0 GOOS=$(OS) GOARCH=$(ARCH) \
 		$(GO) build -buildmode=exe $(GO_BUILD_FLAGS) -o $(OUTPUT_PATH)/$(COMMAND) -ldflags "$(GO_LDFLAGS)" \
 		$(MAIN_PACKAGE_PATH)

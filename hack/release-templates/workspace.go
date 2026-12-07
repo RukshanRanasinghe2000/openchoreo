@@ -82,7 +82,7 @@ func skipSource(relative string, entry fs.DirEntry) bool {
 	case ".git", "bin", "node_modules", ".cache", ".vscode", ".idea", "__pycache__":
 		return true
 	}
-	if filepath.ToSlash(filepath.Dir(relative)) == "tools/templates" {
+	if filepath.ToSlash(filepath.Dir(relative)) == "tools/language-server/templates" {
 		return entry.Name() == "cel-envs" || entry.Name() == manifestFile || strings.HasPrefix(entry.Name(), "template-v")
 	}
 	return false
@@ -111,7 +111,7 @@ func (c *coordinator) prepare(snapshotPath, workspace string) error {
 	if err := copyTree(c.root, workspace, skipSource); err != nil {
 		return err
 	}
-	destination := filepath.Join(workspace, "tools", "templates")
+	destination := filepath.Join(workspace, "tools", "language-server", "templates")
 	if err := copyTree(snapshotPath, destination, func(relative string, _ fs.DirEntry) bool {
 		return relative == metadataFile
 	}); err != nil {

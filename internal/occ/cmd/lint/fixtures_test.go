@@ -6,7 +6,7 @@ package lint_test
 // Fixtures for the CLI contract test, inherited verbatim from the toolkit so
 // the recorded behavior is comparable. The components are deliberately small:
 // the point is to exercise the dispatch, formatting and exit-code surface, not
-// to re-test the rule engine, which has its own tests in tools/lint.
+// to re-test the rule engine, which has its own tests in tools/language-server/lint.
 
 // validComponent passes validation, and is the baseline for scenarios whose
 // expected exit code is 0.

@@ -10,4 +10,4 @@ LSP startup and `occ lint vali` (also `occ linter validate`) use the existing CL
 
 Logs default to stderr; use `--log-level` and `--log-file` to configure them. Stdout carries only JSON-RPC messages. `--clientProcessId` remains accepted for client compatibility.
 
-Implementations remain separate under `tools/lsp` and `tools/lint`.
+Implementations remain separate under `tools/language-server/lsp` and `tools/language-server/lint`.

@@ -28,8 +28,8 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/occ/auth"
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	"github.com/openchoreo/openchoreo/tools/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/lint/templateconfig"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
 )
 
 // exitErrorf returns the exit error for a deliberate non-zero status, or nil
