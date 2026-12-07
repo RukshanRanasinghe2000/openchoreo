@@ -4,6 +4,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -11,6 +12,7 @@ import (
 
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/lint"
+	"github.com/openchoreo/openchoreo/internal/occ/cmdutil"
 	"github.com/openchoreo/openchoreo/internal/occ/root"
 )
 
@@ -54,6 +56,10 @@ func main() {
 		// "Error: exit status 1" to real output.
 		if code, deliberate := lint.ExitStatus(err); deliberate {
 			os.Exit(code)
+		}
+		var exitErr *cmdutil.ExitCodeError
+		if errors.As(err, &exitErr) {
+			os.Exit(exitErr.Code)
 		}
 		// Every other command relies on cobra to report its failure, so
 		// reproduce the same line on the same stream.
