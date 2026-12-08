@@ -110,7 +110,7 @@ func TestLintDirectoryDefaults(t *testing.T) {
 		{name: "short recursive", args: []string{"-r", "./validate"}, code: 1, findsNested: true},
 		{name: "long recursive", args: []string{"--recursive", "./validate"}, code: 1, findsNested: true},
 		{name: "single dash recursive", args: []string{"-recursive", "./validate"}, code: 1, findsNested: true},
-		{name: "batch stays at top level", args: []string{"--batch", "."}},
+		{name: "batch stays at top level", args: []string{"--batch", "."}, code: 1},
 		{name: "explicit recursive false", args: []string{"--recursive=false", "."}, code: 2},
 	}
 	for _, tc := range tests {

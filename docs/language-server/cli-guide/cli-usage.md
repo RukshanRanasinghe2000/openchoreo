@@ -120,7 +120,8 @@ Place options before or after the file or directory path.
 | `-o <format>`, `--output <format>` | Write `json`, `yaml`, or `text` to stdout. |
 | `--otext` | Explicitly select the default human-readable output. |
 | `--fix` | Repair supported typos and formatting in place, then validate again. |
-| `--render` | Enable post-render validation. |
+| `--render` | Enable post-render checks for a file. Folder scans run them by default. |
+| `--render=false` | Skip post-render checks for a folder. Pre-render checks still run. |
 | `--template-version <version>` | Select an available template version for validation and save that selection. |
 | `-p N`, `--parallel N` | Set folder-validation workers; default follows Go's available processor parallelism. |
 | `-q`, `--quiet` | Hide the folder progress header; findings and summaries remain. |
@@ -150,12 +151,18 @@ Pre-render checks validate concrete resource inputs and cross-resource rules
 using the definitions available in the selected files. They run by default in
 folder and single-file validation in every output format.
 
-Add `--render` to render the resource bundle and evaluate its configured
-post-render rules:
+Folder scans also render the discovered resources and evaluate their
+post-render rules by default. This applies to both recursive and batch scans,
+including bare `occ lint` in the current directory.
 
 ```sh
-occ lint --recursive --render ./manifests
+occ lint ./manifests
+occ lint -b ./manifests
 ```
+
+To run document and pre-render checks without rendering, use
+`occ lint ./manifests --render=false`. For a single file, add `--render` to run
+post-render checks.
 
 For example, a platform rule can reject a replica count above its allowed maximum
 before rendering, or a privileged container after rendering. The actual policies
@@ -173,7 +180,7 @@ distributed across subfolders, use `--recursive` on their common parent instead.
 To save render findings as a structured report:
 
 ```sh
-occ lint --recursive --render ./manifests -ojson > lint-report.json
+occ lint ./manifests -ojson > lint-report.json
 ```
 
 ## Repair common mistakes
@@ -273,7 +280,7 @@ secrets through the runner:
 
 ```sh
 occ login --client-credentials
-occ lint --recursive --render -ojson ./manifests > lint-report.json
+occ lint ./manifests -ojson > lint-report.json
 ```
 
 Let the validation command's nonzero status fail the job and upload the JSON report
@@ -356,8 +363,7 @@ occ apply -f ./manifests/project.yaml --ignore-lint
 ```
 
 Apply still requires authentication, parses the YAML, and submits it through the
-normal control-plane API. Use `occ lint --recursive --render <folder>` to run
-post-render checks before applying.
+normal control-plane API. Use `occ lint <folder>` to run post-render checks before applying.
 
 ## Troubleshooting
 

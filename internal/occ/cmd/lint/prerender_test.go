@@ -5,6 +5,7 @@ package lint_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -44,7 +45,12 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 			})
 		}
 	}
-	// A matching schema must restore a successful folder-validation exit code.
+	code, stdout, stderr := runCLI(t, "lint", "-b", "--render=false", dir)
+	if code != 1 || !strings.Contains(stdout, "schema-parameters-mismatch") || strings.Contains(stdout, "Post-render validation:") {
+		t.Fatalf("pre-render only: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+
+	// A matching schema must restore a successful pre-render validation exit code.
 	path := filepath.Join(dir, "componenttype.yaml")
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -57,7 +63,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 	if err := os.WriteFile(path, []byte(valid), 0600); err != nil {
 		t.Fatal(err)
 	}
-	code, stdout, stderr := runCLI(t, "lint", "-recursive", dir)
+	code, stdout, stderr = runCLI(t, "lint", "-recursive", "--render=false", dir)
 	if code != 0 || strings.Contains(stdout, "schema-parameters-mismatch") {
 		t.Fatalf("valid sample: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
@@ -98,5 +104,41 @@ func TestReleasePreRenderCLIEndToEnd(t *testing.T) {
 				t.Fatalf("%s missing %s: %s", mode, want, stdout)
 			}
 		}
+	}
+}
+
+func TestLintPostRenderDefaults(t *testing.T) {
+	dir, home := t.TempDir(), authenticatedHome(t)
+	t.Setenv("OPENCHOREO_TOOLKIT_CONFIG", filepath.Join(t.TempDir(), "config.json"))
+	if output, err := exec.Command("git", "init", "-q", dir).CombinedOutput(); err != nil {
+		t.Fatalf("initialize fixture: %v\n%s", err, output)
+	}
+	// The Component is valid on its own, but its ComponentType is missing.
+	writeFixture(t, dir, "component.yaml", validComponent)
+	for _, tc := range []struct {
+		name      string
+		args      []string
+		wantError bool
+	}{
+		{"current directory", nil, true},
+		{"explicit folder", []string{"."}, true},
+		{"batch", []string{"-b", "."}, true},
+		{"recursive JSON", []string{"-r", ".", "-ojson"}, true},
+		{"batch YAML", []string{"-b", ".", "-oyaml"}, true},
+		{"batch override", []string{"-b", ".", "--render=false"}, false},
+		{"recursive override", []string{"-r", ".", "--render=false"}, false},
+		{"single file", []string{"./component.yaml"}, false},
+		{"single file with render", []string{"./component.yaml", "--render"}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, stdout, stderr := runCLIAt(t, dir, home, append([]string{"lint"}, tc.args...)...)
+			wantCode := 0
+			if tc.wantError {
+				wantCode = 1
+			}
+			if code != wantCode || strings.Contains(stdout, "post-render-error") != tc.wantError {
+				t.Fatalf("exit=%d want=%d stdout=%s stderr=%s", code, wantCode, stdout, stderr)
+			}
+		})
 	}
 }

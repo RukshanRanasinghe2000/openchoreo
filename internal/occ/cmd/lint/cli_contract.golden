@@ -111,7 +111,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 Total validation time: <DUR> (<N> workers)
@@ -140,7 +149,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 Total validation time: <DUR> (<N> workers)
@@ -190,7 +208,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 Total validation time: <DUR> (<N> workers)
@@ -219,7 +246,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 DEBUG parallel: <N>
@@ -252,7 +288,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 Total validation time: <DUR> (<N> workers)
@@ -476,7 +521,16 @@ File: <FIXTURE>/valid.yaml
 Document 0: Component
   WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
 
-Validation failed: 2 file(s) with issues, 3 error(s), 2 warning(s) across 3 file(s)
+Post-render validation:
+
+  ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+  ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
+    Hint: add the missing component type or correct spec.componentType in the Component
+
+Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
 
 --- stderr ---
 Total validation time: <DUR> (<N> workers)

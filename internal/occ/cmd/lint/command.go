@@ -102,6 +102,7 @@ func NewLintCmd() *cobra.Command {
 				templateVersion: mustString(cmd, "template-version"),
 				fix:             mustBool(cmd, "fix"),
 				render:          mustBool(cmd, "render"),
+				renderSet:       cmd.Flags().Changed("render"),
 			}
 			path := "."
 			if len(args) > 0 {
@@ -126,7 +127,7 @@ func NewLintCmd() *cobra.Command {
 	fs.Bool("no-color", false, "use plain text markers instead of glyph icons")
 	fs.String("template-version", "", "template version to validate against (e.g. v1.2.0, v1.3.0, latest); also saved as the current version")
 	fs.Bool("fix", false, "repair misspelled field, kind and enum values and normalize YAML formatting")
-	fs.Bool("render", false, "enable post-render validation")
+	fs.Bool("render", false, "enable post-render validation for a file; use --render=false to skip it for a folder")
 
 	// Keep pflag's diagnostics in the shape the previous flag-based CLI used.
 	// The message and the usage block are printed here, in that order, because

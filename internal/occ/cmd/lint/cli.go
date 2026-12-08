@@ -121,7 +121,8 @@ Options:
   -b        batch mode: validate YAML files directly inside the given folder only
   -r, --recursive, -recursive
             scan the folder and all subfolders recursively for YAML files
-  -render   enable post-render validation
+  --render  enable post-render validation for a file
+            folder scans run it by default; use --render=false to skip it
   -o, --output FORMAT
             select json, yaml, or text. For example, -ojson or -o json
   -fix      repair misspelled field, kind and enum values and normalize YAML
@@ -242,11 +243,12 @@ type validateFlags struct {
 	templateVersion string
 	fix             bool
 	render          bool
+	renderSet       bool
 }
 
 // runValidate validates the target using the parsed CLI options.
 func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
-	cfg := fixConfig{enabled: f.fix, maxDistance: 3, render: f.render}
+	cfg := fixConfig{enabled: f.fix, maxDistance: 3}
 	if f.noColor {
 		colorOutput = false
 	}
@@ -293,7 +295,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 	if report.files[0].isOpenChoreo {
 		// Component rendering and pre-render checks need related sibling resources.
 		if siblings, err := parser.CollectYAMLFiles(filepath.Dir(path), false); err == nil {
-			report.collectRuntimeFindings(siblings, cfg.render)
+			report.collectRuntimeFindings(siblings, f.render)
 		}
 	}
 	return report.write(f.output, stdout, stderr)
@@ -365,15 +367,13 @@ func countRewritten(wrote bool) int {
 	return 0
 }
 
-// fixConfig holds the repair and rendering options of a validation run.
+// fixConfig holds the repair options and schema scope of a validation run.
 type fixConfig struct {
 	schemaScope *targetschema.Scope
 	// enabled turns on the repair pass.
 	enabled bool
 	// maxDistance is the largest edit distance accepted for a replacement.
 	maxDistance int
-	// render enables post-render validation.
-	render bool
 }
 
 // loadResults validates YAML content and returns its per-document results. When
@@ -629,7 +629,7 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	report.files = parallel.Run(files, f.parallel, func(path string) fileOutcome {
 		return safeAnalyze(path, func() fileOutcome { return analyzeFile(path, names, cfg) })
 	})
-	report.collectRuntimeFindings(files, cfg.render)
+	report.collectRuntimeFindings(files, !f.renderSet || f.render)
 	folder.timing.validate = time.Since(start)
 	return report
 }
