@@ -241,7 +241,7 @@ func TestNewApplyCmd_InvalidPreflightBlocksRequests(t *testing.T) {
 	}
 }
 
-func TestNewApplyCmd_ValidPreflightAppliesResource(t *testing.T) {
+func TestNewApplyCmd_ApplyAfterPreflightOrSkip(t *testing.T) {
 	home := testutil.SetupTestHome(t)
 	testutil.WriteOCConfig(t, home, config.StoredConfig{
 		CurrentContext: "test",
@@ -258,17 +258,51 @@ func TestNewApplyCmd_ValidPreflightAppliesResource(t *testing.T) {
 		return testutil.JSONResp(http.StatusNotFound, map[string]string{"error": "not found"}), nil
 	}))
 
-	dir := t.TempDir()
-	require.NoError(t, exec.Command("git", "init", "-q", dir).Run())
-	path := filepath.Join(dir, "component.yaml")
+	for _, tc := range []struct {
+		name       string
+		content    string
+		flags      []string
+		wantReport bool
+	}{
+		{"valid preflight", applyComponent, nil, true},
+		{"skip lint for a fixable typo", strings.Replace(applyComponent, "componentType:", "componentTyp:", 1), []string{"--ignore-lint"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			applied = false
+			dir := t.TempDir()
+			require.NoError(t, exec.Command("git", "init", "-q", dir).Run())
+			path := filepath.Join(dir, "component.yaml")
+			require.NoError(t, os.WriteFile(path, []byte(tc.content), 0o600))
+			cmd := NewApplyCmd(newClientFactory())
+			var preflight bytes.Buffer
+			cmd.SetOut(&preflight)
+			cmd.SetArgs(append([]string{"-f", path}, tc.flags...))
+			out := testutil.CaptureStdout(t, func() { require.NoError(t, cmd.Execute()) })
+			assert.True(t, applied)
+			if tc.wantReport {
+				assert.Contains(t, preflight.String(), "Validation passed")
+			} else {
+				assert.Empty(t, preflight.String())
+			}
+			assert.Contains(t, out, "component/cmd-component created")
+			assert.NotContains(t, preflight.String()+out, `"linter_version"`)
+		})
+	}
+}
+
+func TestNewApplyCmd_IgnoreLintStillRequiresLogin(t *testing.T) {
+	testutil.SetupTestHome(t)
+	path := filepath.Join(t.TempDir(), "component.yaml")
 	require.NoError(t, os.WriteFile(path, []byte(applyComponent), 0o600))
-	cmd := NewApplyCmd(newClientFactory())
+	cmd := NewApplyCmd(func() (client.Interface, error) {
+		t.Fatal("unauthenticated apply reached the client factory")
+		return nil, nil
+	})
 	var preflight bytes.Buffer
 	cmd.SetOut(&preflight)
-	cmd.SetArgs([]string{"-f", path})
-	out := testutil.CaptureStdout(t, func() { require.NoError(t, cmd.Execute()) })
-	assert.True(t, applied)
-	assert.Contains(t, preflight.String(), "Validation passed")
-	assert.Contains(t, out, "component/cmd-component created")
-	assert.NotContains(t, preflight.String()+out, `"linter_version"`)
+	cmd.SilenceErrors, cmd.SilenceUsage = true, true
+	cmd.SetArgs([]string{"-f", path, "--ignore-lint"})
+
+	require.ErrorContains(t, cmd.Execute(), "Authentication required")
+	assert.Empty(t, preflight.String())
 }

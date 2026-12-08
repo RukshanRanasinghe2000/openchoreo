@@ -12,6 +12,7 @@ import (
 )
 
 func NewApplyCmd(f client.NewClientFunc) *cobra.Command {
+	var ignoreLint bool
 	cmd := &cobra.Command{
 		Use:   "apply",
 		Short: "Apply OpenChoreo resources by file name",
@@ -19,10 +20,13 @@ func NewApplyCmd(f client.NewClientFunc) *cobra.Command {
 
 Examples:
   # Apply a namespace configuration
-  occ apply -f namespace.yaml`,
+  occ apply -f namespace.yaml
+
+  # Apply a file without the local lint preflight
+  occ apply -f manifest.yaml --ignore-lint`,
 		PreRunE: func(cmd *cobra.Command, args []string) error {
 			filePath, _ := cmd.Flags().GetString("file")
-			if filePath != "" {
+			if filePath != "" && !ignoreLint {
 				report := lintcmd.ValidateForApply(filePath)
 				if err := report.WriteText(cmd.OutOrStdout(), cmd.ErrOrStderr()); err != nil {
 					return err
@@ -40,5 +44,6 @@ Examples:
 		},
 	}
 	cmd.Flags().StringP("file", "f", "", "Path to the configuration file to apply (e.g., manifests/deployment.yaml)")
+	cmd.Flags().BoolVar(&ignoreLint, "ignore-lint", false, "Skip the local lint preflight before applying resources")
 	return cmd
 }

@@ -347,10 +347,17 @@ occ apply -f ./manifests/project.yaml
 
 `occ apply` validates the file before submitting resources to the control plane.
 It displays human-readable diagnostics. Validation errors exit with code 1 and
-block submission. Warnings allow apply to continue. This is a separate CLI
-command: it requires `-f` or `--file`, so `occ apply project.yaml` is not equivalent.
-It does not enable post-render checks automatically; run
-`occ lint --recursive --render <folder>` first when those checks are needed.
+block submission. Warnings allow apply to continue.
+
+Use `--ignore-lint` to skip the local lint preflight:
+
+```sh
+occ apply -f ./manifests/project.yaml --ignore-lint
+```
+
+Apply still requires authentication, parses the YAML, and submits it through the
+normal control-plane API. Use `occ lint --recursive --render <folder>` to run
+post-render checks before applying.
 
 ## Troubleshooting
 
