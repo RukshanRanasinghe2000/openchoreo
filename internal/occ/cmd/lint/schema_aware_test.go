@@ -66,7 +66,7 @@ func TestDemoSchemaAwareStaticCEL(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, mode := range []string{"single", "-b", "-recursive"} {
-				args := []string{"lint", "-obj"}
+				args := []string{"lint", "-ojson"}
 				target := file
 				if mode != "single" {
 					args = append(args, mode)
@@ -133,7 +133,7 @@ func TestCLICRDSchemaDiscoveryScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, mode := range []string{"-b", "-recursive"} {
-		code, out, stderr := runCLI(t, "lint", mode, "-obj", root)
+		code, out, stderr := runCLI(t, "lint", mode, "-ojson", root)
 		codes := reportCELCodes(t, out)
 		expected := 0
 		if mode == "-recursive" {
@@ -152,7 +152,7 @@ func TestCLICRDSchemaDiscoveryScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, mode := range []string{"-b", "-recursive"} {
-		code, out, stderr := runCLI(t, "lint", mode, "-obj", root)
+		code, out, stderr := runCLI(t, "lint", mode, "-ojson", root)
 		if code != 0 || len(reportCELCodes(t, out)) != 0 {
 			t.Fatalf("configured schema did not override CRD: %s %s", out, stderr)
 		}

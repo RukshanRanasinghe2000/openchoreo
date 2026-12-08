@@ -6,6 +6,7 @@ package lint
 // The occ lint command tree, built with cobra.
 //
 import (
+	"errors"
 	"fmt"
 	"os"
 	"regexp"
@@ -13,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/openchoreo/openchoreo/internal/occ/auth"
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
@@ -62,6 +64,7 @@ func newHelpCmd() *cobra.Command {
 // NewLintCmd builds the linter command and its help subcommand.
 func NewLintCmd() *cobra.Command {
 	requireLogin := auth.RequireLogin()
+	var output outputFormat
 	cmd := &cobra.Command{
 		Use:           "lint [file|folder]",
 		Short:         "Validate OpenChoreo resources",
@@ -91,7 +94,7 @@ func NewLintCmd() *cobra.Command {
 			f := validateFlags{
 				batch:           mustBool(cmd, "batch"),
 				recursive:       mustBool(cmd, "recursive"),
-				obj:             mustBool(cmd, "obj"),
+				output:          output.selected(),
 				parallel:        mustInt(cmd, "parallel"),
 				quiet:           mustBool(cmd, "quiet"),
 				verbose:         mustBool(cmd, "verbose"),
@@ -99,9 +102,6 @@ func NewLintCmd() *cobra.Command {
 				templateVersion: mustString(cmd, "template-version"),
 				fix:             mustBool(cmd, "fix"),
 				render:          mustBool(cmd, "render"),
-			}
-			if f.noColor {
-				colorOutput = false
 			}
 			path := "."
 			if len(args) > 0 {
@@ -112,14 +112,14 @@ func NewLintCmd() *cobra.Command {
 			if !cmd.Flags().Changed("batch") && !cmd.Flags().Changed("recursive") {
 				f.recursive = true
 			}
-			return runValidate(f, path)
+			return runValidate(f, path, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		}),
 	}
 
 	fs := cmd.Flags()
 	fs.BoolP("batch", "b", false, "batch mode: validate all YAML files under the given folder")
 	fs.BoolP("recursive", "r", false, "scan every subfolder for YAML files and validate them")
-	fs.Bool("obj", false, "print the result as a JSON report instead of text")
+	fs.VarP(&output, "output", "o", "output format: json, yaml, or text")
 	fs.IntP("parallel", "p", runtime.GOMAXPROCS(0), "number of parallel workers for folder validation (default: number of CPUs)")
 	fs.BoolP("quiet", "q", false, "suppress progress output, print only results")
 	fs.BoolP("verbose", "v", false, "print verbose/debug detail to stderr")
@@ -133,9 +133,13 @@ func NewLintCmd() *cobra.Command {
 	// the standalone binary used to print them from its top-level dispatcher and
 	// as a subtree there is no such dispatcher left to intercept the error.
 	cmd.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
+		var unknown *pflag.NotExistError
 		msg := stdlibFlagMessage(err)
-		fmt.Fprintln(os.Stderr, msg)
-		fmt.Fprint(os.Stderr, c.UsageString())
+		if errors.As(err, &unknown) && unknown.GetSpecifiedName() == "obj" {
+			msg = "The -obj and --obj flags have been removed. Use -ojson or --output json."
+		}
+		fmt.Fprintln(c.ErrOrStderr(), msg)
+		fmt.Fprint(c.ErrOrStderr(), c.UsageString())
 		return ErrUsage
 	})
 
@@ -149,6 +153,37 @@ func NewLintCmd() *cobra.Command {
 	)
 	cmd.SetHelpCommand(help)
 	return cmd
+}
+
+type outputFormat string
+
+const (
+	outputText outputFormat = "text"
+	outputJSON outputFormat = "json"
+	outputYAML outputFormat = "yaml"
+)
+
+func (f *outputFormat) selected() outputFormat {
+	if *f == "" {
+		return outputText
+	}
+	return *f
+}
+
+func (f *outputFormat) String() string { return string(f.selected()) }
+func (*outputFormat) Type() string     { return "format" }
+
+func (f *outputFormat) Set(value string) error {
+	if *f != "" {
+		return fmt.Errorf("specify the output format only once")
+	}
+	switch format := outputFormat(value); format {
+	case outputText, outputJSON, outputYAML:
+		*f = format
+		return nil
+	default:
+		return fmt.Errorf("unsupported output format %q; choose json, yaml, or text", value)
+	}
 }
 
 var (
@@ -175,6 +210,10 @@ func stdlibFlagMessage(err error) string {
 	case pflagNeedsArgLong.MatchString(msg):
 		return "flag needs an argument: -" + strings.TrimPrefix(pflagNeedsArgLong.FindStringSubmatch(msg)[1], "--")
 	case pflagInvalidValue.MatchString(msg):
+		var invalid *pflag.InvalidValueError
+		if errors.As(err, &invalid) && invalid.GetFlag().Name == "output" {
+			return msg
+		}
 		m := pflagInvalidValue.FindStringSubmatch(msg)
 		return fmt.Sprintf("invalid value %q for flag -%s: parse error", m[1], m[2])
 	}
@@ -200,7 +239,7 @@ func mustString(cmd *cobra.Command, name string) string {
 // pflag would otherwise parse them as a cluster of shorthand options.
 var singleDashLongFlags = map[string]bool{
 	"recursive":        true,
-	"obj":              true,
+	"obj":              true, // Normalize the retired flag for the migration error.
 	"fix":              true,
 	"no-color":         true,
 	"template-version": true,
@@ -220,7 +259,7 @@ func retiredLintCommandGuidance(arg string) string {
 	}
 }
 
-// NormalizeArgs accepts historical single-dash long flags and --h for occ lint.
+// NormalizeArgs accepts alternate flag spellings for occ lint.
 // Arguments after -- are literal paths, and other commands use Cobra's parsing.
 func NormalizeArgs(args []string) []string {
 	if len(args) < 2 || args[0] != "lint" {
@@ -236,10 +275,15 @@ func NormalizeArgs(args []string) []string {
 		if arg == "--" {
 			break
 		}
-		if arg == "--h" {
+		switch arg {
+		case "--h":
 			out[i+1] = "--help"
-		} else if spelling := longOnlySpelling(arg); spelling != "" {
-			out[i+1] = "--" + spelling
+		case "--otext":
+			out[i+1] = "--output=text"
+		default:
+			if spelling := longOnlySpelling(arg); spelling != "" {
+				out[i+1] = "--" + spelling
+			}
 		}
 	}
 	return out

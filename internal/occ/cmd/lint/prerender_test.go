@@ -34,7 +34,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 			t.Run(mode+map[bool]string{false: "/text", true: "/json"}[jsonOutput], func(t *testing.T) {
 				args := []string{"lint", mode}
 				if jsonOutput {
-					args = append(args, "-obj")
+					args = append(args, "-ojson")
 				}
 				args = append(args, dir)
 				code, stdout, stderr := runCLI(t, args...)
@@ -74,14 +74,17 @@ func TestReleasePreRenderCLIEndToEnd(t *testing.T) {
 	if err := os.WriteFile(file, data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"single", "-recursive", "-b", "json"} {
+	for _, mode := range []string{"single", "single-json", "single-yaml", "-recursive", "-b", "json", "yaml"} {
 		args := []string{"lint"}
 		target := dir
 		switch mode {
 		case "single":
 			target = file
-		case "json":
-			args = append(args, "-recursive", "-obj")
+		case "single-json", "single-yaml":
+			target = file
+			args = append(args, "-o", strings.TrimPrefix(mode, "single-"))
+		case "json", "yaml":
+			args = append(args, "-recursive", "-o", mode)
 		default:
 			args = append(args, mode)
 		}

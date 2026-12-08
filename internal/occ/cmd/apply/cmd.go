@@ -23,7 +23,8 @@ Examples:
 		PreRunE: func(cmd *cobra.Command, args []string) error {
 			filePath, _ := cmd.Flags().GetString("file")
 			if filePath != "" {
-				if err := lintcmd.RunValidate(filePath); err != nil {
+				report := lintcmd.ValidateForApply(filePath)
+				if err := report.WriteText(cmd.OutOrStdout(), cmd.ErrOrStderr()); err != nil {
 					return err
 				}
 			}

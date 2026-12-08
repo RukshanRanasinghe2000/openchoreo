@@ -2,6 +2,8 @@
 
 How `occ apply -f manifest.yaml` turns a YAML file into create/update calls against
 the OpenChoreo API. Every box names the **function** and the **file** that runs.
+The command validates the file first and prints readable diagnostics if validation
+fails. A validation failure exits with status 1 before contacting the API.
 
 Unlike `occ project list` / `occ project get`, `apply` is **kind-driven**: it reads
 `kind` out of your YAML, looks that kind up in a registry table, and dispatches
@@ -17,7 +19,7 @@ flowchart TD
     subgraph cli["occ process (client side)"]
         MAIN["main()<br/>cmd/occ/main.go"]
         BUILD["BuildRootCmd()<br/>internal/occ/root/root.go"]
-        PRERUN["PreRunE: auth.RequireLogin()<br/>internal/occ/auth/require_login.go"]
+        PRERUN["PreRunE: ValidateForApply → WriteText → RequireLogin<br/>internal/occ/cmd/apply/cmd.go"]
         RUNE["RunE: reads --file<br/>internal/occ/cmd/apply/cmd.go"]
         APPLY["Apply(cl, Params)<br/>internal/occ/cmd/apply/apply.go:34"]
         DISC["discoverResourceFiles()<br/>apply.go:241"]

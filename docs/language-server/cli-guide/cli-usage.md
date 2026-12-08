@@ -111,13 +111,14 @@ to the project currently open in VS Code.
 
 ## Validation options
 
-Place flags before the path, as shown in the examples.
+Place options before or after the file or directory path.
 
 | Option | Meaning |
 | --- | --- |
 | `-b`, `--batch` | Scan the folder's top level only. |
 | `-r`, `--recursive`, `-recursive` | Scan the folder recursively. |
-| `--obj` | Write one JSON report to stdout. |
+| `-o <format>`, `--output <format>` | Write `json`, `yaml`, or `text` to stdout. |
+| `--otext` | Explicitly select the default human-readable output. |
 | `--fix` | Repair supported typos and formatting in place, then validate again. |
 | `--render` | Enable post-render validation. |
 | `--template-version <version>` | Select an available template version for validation and save that selection. |
@@ -127,7 +128,7 @@ Place flags before the path, as shown in the examples.
 | `--no-color` | Use `ERROR`, `WARN`, and `OK` instead of glyph icons. |
 | `-h`, `--help` | Show help. |
 
-The single-dash long forms `-obj`, `-fix`, `-no-color`, and
+The single-dash long forms `-fix`, `-no-color`, and
 `-template-version` are also supported. Use `--render` with two dashes.
 The `NO_COLOR` environment variable also enables plain text markers.
 
@@ -147,7 +148,7 @@ supported template resources.
 
 Pre-render checks validate concrete resource inputs and cross-resource rules
 using the definitions available in the selected files. They run by default in
-folder validation and single-file text validation.
+folder and single-file validation in every output format.
 
 Add `--render` to render the resource bundle and evaluate its configured
 post-render rules:
@@ -165,18 +166,15 @@ Include the necessary Component, Workload, type, and Trait definitions in the
 scan. Missing dependencies can cause rendering errors, such as
 `no Workload for Component ... was found in the active directory`.
 
-For a single-file **text** invocation with `--render`, the linter uses OpenChoreo
+For a single-file invocation with `--render`, the linter uses OpenChoreo
 YAML siblings in the same directory to assemble the rendering bundle. For files
 distributed across subfolders, use `--recursive` on their common parent instead.
 
-For **JSON reports including runtime checks**, use a folder target:
+To save render findings as a structured report:
 
 ```sh
-occ lint --recursive --render --obj ./manifests > lint-report.json
+occ lint --recursive --render ./manifests -ojson > lint-report.json
 ```
-
-The current single-file `--obj` path reports document checks but does not run the
-folder-level pre-render/post-render passes, even if `--render` is supplied.
 
 ## Repair common mistakes
 
@@ -204,23 +202,45 @@ repairs, and text summaries count files actually rewritten.
 
 ## Read validation results
 
+Text, JSON, and YAML show the same validation findings. Choose one output
+option per invocation. The option can go before or after the target path.
+
+| Format | Equivalent options |
+| --- | --- |
+| Text (default) | `--otext`, `-otext`, `-o text`, `--output text` |
+| JSON | `-ojson`, `-o json`, `--output json` |
+| YAML | `-oyaml`, `-o yaml`, `--output yaml` |
+
 ### Text output
 
-Findings include a location, diagnostic code, and explanation. For example:
+Use `--otext` to select human-readable output explicitly:
+
+```sh
+occ lint ./manifests/component.yaml --otext
+occ lint ./manifests --otext
+```
+
+Omitting the output option also produces text. Findings include a location,
+diagnostic code, and explanation. For example:
 
 ```text
 ERROR 4:9 [name-invalid] metadata.name "MY_APP" must consist of lowercase ...
 ```
 
 This example is abbreviated. Line and column numbers are 1-based. Folder reports
-include file paths; text summaries report errors, warnings, and rewritten files
+include file paths. Text summaries report errors, warnings, and rewritten files
 when applicable. Folder timing details are written to stderr.
 
-### JSON output
+### JSON and YAML output
 
 ```sh
-occ lint --recursive --obj ./manifests > lint-report.json
+occ lint ./manifests/component.yaml -ojson
+occ lint ./manifests --output json
+occ lint -o yaml ./manifests/component.yaml
+occ lint ./manifests -oyaml
 ```
+
+Use `-ojson` in place of the retired `-obj` and `--obj` flags.
 
 The report contains `linter_version`, `schema_version`, and `runs`. Each run has
 the tool name `occ linter` and a `results` array. Each result can contain:
@@ -232,13 +252,13 @@ the tool name `occ linter` and a `results` array. Each result can contain:
 | `message.text` | Description of the problem. |
 | `locations[].physicalLocation.artifactLocation.uri` | Source-file location. |
 | `locations[].physicalLocation.region` | 1-based `startLine` and `startColumn`, when available. |
+| `suggestion` | Suggested repair and its source location, when available. |
 
-`--obj --fix` also includes `runs[0].fixes` when repairs are proposed or made.
-JSON mode aggregates folder findings into one report instead of printing one
-report per file. Logs and debug output go to stderr. Failures before validation,
-such as authentication or invalid arguments, may produce no JSON report; always
-check the exit status too. This JSON structure is SARIF-like; do not assume it is
-a complete SARIF document suitable for direct upload to every code-scanning tool.
+With `--fix`, JSON and YAML include `runs[0].fixes` when repairs are applied.
+Both formats contain the same findings and aggregate a folder's findings in one
+report. Logs and debug output go to stderr. Check the exit status for failures
+before validation, such as authentication errors or invalid arguments.
+The structured report uses a SARIF-like layout.
 
 ## Exit codes and CI
 
@@ -253,7 +273,7 @@ secrets through the runner:
 
 ```sh
 occ login --client-credentials
-occ lint --recursive --render --obj ./manifests > lint-report.json
+occ lint --recursive --render -ojson ./manifests > lint-report.json
 ```
 
 Let the validation command's nonzero status fail the job and upload the JSON report
@@ -326,7 +346,8 @@ occ apply -f ./manifests/project.yaml
 ```
 
 `occ apply` validates the file before submitting resources to the control plane.
-Validation errors block submission; warnings alone do not. This is a separate CLI
+It displays human-readable diagnostics. Validation errors exit with code 1 and
+block submission. Warnings allow apply to continue. This is a separate CLI
 command: it requires `-f` or `--file`, so `occ apply project.yaml` is not equivalent.
 It does not enable post-render checks automatically; run
 `occ lint --recursive --render <folder>` first when those checks are needed.
