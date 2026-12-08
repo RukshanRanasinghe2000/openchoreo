@@ -124,6 +124,42 @@ func TestInvalidLintOutputDoesNotWrite(t *testing.T) {
 	}
 }
 
+func TestQuietLintOutput(t *testing.T) {
+	dir, home := t.TempDir(), authenticatedHome(t)
+	t.Setenv(templateconfig.EnvConfigPath, filepath.Join(t.TempDir(), "config.json"))
+	if code, stdout, stderr := runCLIAt(t, dir, home, "lint", "-q"); code != 0 || stdout != "" || stderr != "" {
+		t.Fatalf("empty directory: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	}
+
+	writeFixture(t, dir, "valid.yaml", validComponent)
+	writeFixture(t, dir, "invalid.yaml", invalidComponent)
+	warningDir := t.TempDir()
+	writeFixture(t, warningDir, "valid.yaml", validComponent)
+	if code, stdout, stderr := runCLIAt(t, warningDir, home, "lint", "--render=false", "."); code != 0 || !strings.Contains(stdout, "[location-not-found]") {
+		t.Fatalf("expected a warning-only fixture: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	}
+	for _, format := range []string{"text", "json", "yaml"} {
+		t.Run(format, func(t *testing.T) {
+			if code, stdout, stderr := runCLIAt(t, dir, home, "lint", "--quiet", "-o", format, "./valid.yaml"); code != 0 || stdout != "" || stderr != "" {
+				t.Fatalf("clean file: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+			}
+			if code, stdout, stderr := runCLIAt(t, warningDir, home, "lint", "-q", "-v", "--render=false", "-o", format, "."); code != 0 || stdout != "" || stderr != "" {
+				t.Fatalf("warning-only directory: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+			}
+			code, stdout, stderr := runCLIAt(t, dir, home, "lint", "-q", "--render=false", "-o", format, ".")
+			if code != 1 || stderr != "" || !strings.Contains(stdout, "name-invalid") ||
+				strings.Contains(stdout, "location-not-found") || strings.Contains(stdout, "Validation failed") {
+				t.Fatalf("invalid directory: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+			}
+		})
+	}
+
+	code, stdout, stderr := runCLIAt(t, dir, home, "lint", "-q", "./invalid.yaml")
+	if code != 1 || stderr != "" || !strings.Contains(stdout, "invalid.yaml:4:3 [name-invalid]") {
+		t.Fatalf("invalid file: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	}
+}
+
 func TestStructuredOutputPreservesRepairsAndRenderSuggestions(t *testing.T) {
 	dir, home := t.TempDir(), authenticatedHome(t)
 	t.Setenv(templateconfig.EnvConfigPath, filepath.Join(t.TempDir(), "config.json"))

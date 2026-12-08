@@ -191,25 +191,9 @@ flag provided but not defined: -dry-run
 $ occ lint -recursive -q -p 1 <FIXTURE>
 exit: 1
 --- stdout ---
-File: <FIXTURE>/invalid.yaml
-
-Document 0: Component
   ERROR <FIXTURE>/invalid.yaml:4:3 [name-invalid] metadata.name "INVALID_NAME_UPPERCASE" must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character
-  WARN <FIXTURE>/invalid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
-
-File: <FIXTURE>/typo.yaml
-
-Document 0: Component
   ERROR <FIXTURE>/typo.yaml:7:3 [missing-component.spec.componentType] component.spec.componentType is required
   ERROR <FIXTURE>/typo.yaml:7:3 [unknown-field] unknown field: componentTyp
-
-File: <FIXTURE>/valid.yaml
-
-Document 0: Component
-  WARN <FIXTURE>/valid.yaml:9:11 [location-not-found] no resource with name "deployment/service" was found in the workspace
-
-Post-render validation:
-
   ERROR <FIXTURE>/invalid.yaml:7:3 [post-render-error] Component INVALID_NAME_UPPERCASE references ClusterComponentType "deployment/service", but it was not found
     Hint: add the missing component type or correct spec.componentType in the Component
   ERROR <FIXTURE>/typo.yaml [post-render-error] Component my-app references ComponentType "", but it was not found
@@ -217,11 +201,7 @@ Post-render validation:
   ERROR <FIXTURE>/valid.yaml:7:3 [post-render-error] Component my-app references ClusterComponentType "deployment/service", but it was not found
     Hint: add the missing component type or correct spec.componentType in the Component
 
-Validation failed: 3 file(s) with issues, 6 error(s), 2 warning(s) across 3 file(s)
-
 --- stderr ---
-Total validation time: <DUR> (<N> workers)
-[scan <DUR> | index <DUR> | validate <DUR> | print <DUR>]
 
 ### lint-verbose
 $ occ lint -recursive -v -p 1 <FIXTURE>

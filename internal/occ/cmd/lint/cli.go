@@ -128,7 +128,8 @@ Options:
   -fix      repair misspelled field, kind and enum values and normalize YAML
             formatting in place, then report the issues that remain
   -p N      validate up to N files in parallel (default: number of CPUs)
-  -q        suppress progress output, print only results
+  -q, --quiet
+            print only errors; no output if there are none
   -v        print verbose/debug detail to stderr
   -no-color use plain text markers (ERROR/WARN/OK) instead of ✗/⚠/✓
 
@@ -206,22 +207,22 @@ func normalizeTemplateVersion(v string) string {
 // then the persisted selection, then the latest template version. When an
 // explicit version is given it is also persisted as the current selection.
 // It returns the resolved version and a short source description.
-func resolveTemplateVersion(explicit string) (version, source string) {
+func resolveTemplateVersion(explicit string, quiet bool, stderr io.Writer) (version, source string) {
 	if explicit != "" {
 		ver := normalizeTemplateVersion(explicit)
 		if ver == "" {
-			fmt.Fprintf(os.Stderr, "Error: unknown template version %q (available: %s)\n",
+			fmt.Fprintf(stderr, "Error: unknown template version %q (available: %s)\n",
 				explicit, strings.Join(template.AvailableVersions(), ", "))
 			return "", ""
 		}
-		if err := templateconfig.Save(ver); err != nil {
-			fmt.Fprintf(os.Stderr, "Warning: could not save template version: %v\n", err)
+		if err := templateconfig.Save(ver); err != nil && !quiet {
+			fmt.Fprintf(stderr, "Warning: could not save template version: %v\n", err)
 		}
 		return ver, "command line"
 	}
 	persisted, err := templateconfig.Load()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: could not read template config: %v\n", err)
+	if err != nil && !quiet {
+		fmt.Fprintf(stderr, "Warning: could not read template config: %v\n", err)
 	}
 	if persisted != "" {
 		if ver := normalizeTemplateVersion(persisted); ver != "" {
@@ -253,7 +254,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 		colorOutput = false
 	}
 
-	resolvedVersion, versionSource := resolveTemplateVersion(f.templateVersion)
+	resolvedVersion, versionSource := resolveTemplateVersion(f.templateVersion, f.quiet, stderr)
 	if resolvedVersion == "" {
 		return ErrUsage
 	}
@@ -262,7 +263,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 		return ErrFindings
 	}
 
-	if f.verbose {
+	if f.verbose && !f.quiet {
 		fmt.Fprintf(stderr, "DEBUG parallel: %d\n", f.parallel)
 		fmt.Fprintf(stderr, "DEBUG path: %s\n", path)
 		fmt.Fprintf(stderr, "DEBUG template-version: %s (%s)\n", resolvedVersion, versionSource)
@@ -272,7 +273,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 	if err != nil {
 		report := newValidationReport(path)
 		report.problem = failedFile(path, "file-read-error", err.Error()).problem
-		return report.write(f.output, stdout, stderr)
+		return report.write(f.output, f.quiet, stdout, stderr)
 	}
 	if info.IsDir() && !f.batch && !f.recursive {
 		fmt.Fprintf(stderr, "Error: %s is a folder; use -b to validate all YAML files or -r to scan subfolders\n\n", path)
@@ -288,7 +289,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 		cfg.schemaScope = targetschema.NewScope(scopeRoot, sources)
 	}
 	if info.IsDir() {
-		return collectFolderReport(path, f, cfg).write(f.output, stdout, stderr)
+		return collectFolderReport(path, f, cfg).write(f.output, f.quiet, stdout, stderr)
 	}
 
 	report := collectFileReport(path, cfg)
@@ -298,7 +299,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 			report.collectRuntimeFindings(siblings, f.render)
 		}
 	}
-	return report.write(f.output, stdout, stderr)
+	return report.write(f.output, f.quiet, stdout, stderr)
 }
 
 // ValidateForApply runs the single-file document preflight used by occ apply.
@@ -606,7 +607,7 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 // collectFolderReport discovers and validates the selected files in stable order.
 func collectFolderReport(path string, f validateFlags, cfg fixConfig) ValidationReport {
 	report := newValidationReport(path)
-	folder := &folderReport{started: time.Now(), workers: f.parallel, quiet: f.quiet, verbose: f.verbose}
+	folder := &folderReport{started: time.Now(), workers: f.parallel, verbose: f.verbose}
 	report.folder = folder
 	files, err := parser.CollectYAMLFiles(path, f.recursive)
 	if err != nil {

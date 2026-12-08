@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"sigs.k8s.io/yaml"
@@ -268,7 +269,6 @@ type folderReport struct {
 	timing        phaseTiming
 	workers       int
 	resourceNames int
-	quiet         bool
 	verbose       bool
 }
 
@@ -325,9 +325,8 @@ func (r ValidationReport) totals() reportTotals {
 	return totals
 }
 
-func (r ValidationReport) structured() sarifLog {
+func (r ValidationReport) findings() []diagnosticJSON {
 	var findings []diagnosticJSON
-	var fixes []fixReport
 	if r.problem != nil {
 		findings = append(findings, *r.problem)
 	}
@@ -336,19 +335,44 @@ func (r ValidationReport) structured() sarifLog {
 			findings = append(findings, *file.problem)
 		}
 		findings = append(findings, diagnosticsJSON(file.path, file.results)...)
-		fixes = append(fixes, fixReports(file.path, file.fixes)...)
 	}
 	findings = append(findings, r.preRender...)
 	findings = append(findings, r.postRender...)
-	return buildSARIF(findings, fixes, r.schemaVersion)
+	return findings
 }
 
-func (r ValidationReport) write(format outputFormat, stdout, stderr io.Writer) error {
-	if format == outputText {
+func (r ValidationReport) write(format outputFormat, quiet bool, stdout, stderr io.Writer) error {
+	if !quiet && format == outputText {
 		return r.WriteText(stdout, stderr)
 	}
 
-	data, err := json.MarshalIndent(r.structured(), "", "  ")
+	hasErrors := r.totals().errors > 0
+	if quiet && !hasErrors {
+		return nil
+	}
+
+	findings := r.findings()
+	var fixes []fixReport
+	if quiet {
+		findings = slices.DeleteFunc(findings, func(finding diagnosticJSON) bool {
+			return finding.Severity != valueError
+		})
+		if format == outputText {
+			if r.problem != nil {
+				stdout = stderr
+			}
+			for _, finding := range findings {
+				printDiagnostic(stdout, finding, true)
+			}
+			return ErrFindings
+		}
+	} else {
+		for _, file := range r.files {
+			fixes = append(fixes, fixReports(file.path, file.fixes)...)
+		}
+	}
+
+	data, err := json.MarshalIndent(buildSARIF(findings, fixes, r.schemaVersion), "", "  ")
 	if err == nil && format == outputYAML {
 		data, err = yaml.JSONToYAML(data)
 	}
@@ -361,7 +385,7 @@ func (r ValidationReport) write(format outputFormat, stdout, stderr io.Writer) e
 	if _, err = stdout.Write(data); err != nil {
 		return fmt.Errorf("writing %s validation report: %w", format, err)
 	}
-	if r.totals().errors > 0 {
+	if hasErrors {
 		return ErrFindings
 	}
 	return nil
@@ -384,9 +408,7 @@ func (r ValidationReport) WriteText(stdout, stderr io.Writer) error {
 		if folder.verbose {
 			fmt.Fprintf(stderr, "indexed %d resource name(s) in %s\n", folder.resourceNames, r.target)
 		}
-		if !folder.quiet {
-			fmt.Fprintf(stdout, "Validating %d YAML file(s) in %s\n\n", len(r.files), r.target)
-		}
+		fmt.Fprintf(stdout, "Validating %d YAML file(s) in %s\n\n", len(r.files), r.target)
 	}
 
 	for _, file := range r.files {
