@@ -26,12 +26,12 @@ This scans the current directory and its subdirectories. Pass a folder to scan
 it instead, or pass a file to validate it directly:
 
 ```sh
-occ lint ./manifests/component.yaml
+occ lint ./directory/component.yaml
 ```
 
 Use `./occ` if the executable is in your current directory, or its absolute path
 for a custom build. On Windows, the executable is `occ.exe`. Quote paths containing
-spaces, for example `occ lint "./my manifests/component.yaml"`.
+spaces, for example `occ lint "./my directory/component.yaml"`.
 
 ### Authentication
 
@@ -63,7 +63,7 @@ There is no `occ lint config`, `occ lint render`, or `occ lint completion` comma
 ### One file
 
 ```sh
-occ lint ./manifests/component.yaml
+occ lint ./directory/component.yaml
 ```
 
 Multi-document YAML files using `---` are supported. Normal validation reads files
@@ -72,15 +72,15 @@ from disk; save editor changes before running the CLI.
 ### A folder without subfolders
 
 ```sh
-occ lint --batch ./manifests
+occ lint --batch ./directory
 # Short form:
-occ lint -b ./manifests
+occ lint -b ./directory
 ```
 
 ### A folder and all subfolders
 
 ```sh
-occ lint --recursive ./manifests
+occ lint --recursive ./directory
 ```
 
 Directory validation is recursive by default. Run `occ lint` or `occ lint .`
@@ -136,9 +136,9 @@ The `NO_COLOR` environment variable also enables plain text markers.
 Examples:
 
 ```sh
-occ lint --recursive --parallel 4 ./manifests
-occ lint --recursive --quiet --no-color ./manifests
-occ lint --recursive --verbose ./manifests
+occ lint --recursive --parallel 4 ./directory
+occ lint --recursive --quiet --no-color ./directory
+occ lint --recursive --verbose ./directory
 ```
 
 ## Pre-render and post-render validation
@@ -156,12 +156,12 @@ post-render rules by default. This applies to both recursive and batch scans,
 including bare `occ lint` in the current directory.
 
 ```sh
-occ lint ./manifests
-occ lint -b ./manifests
+occ lint ./directory
+occ lint -b ./directory
 ```
 
 To run document and pre-render checks without rendering, use
-`occ lint ./manifests --render=false`. For a single file, add `--render` to run
+`occ lint ./directory --render=false`. For a single file, add `--render` to run
 post-render checks.
 
 For example, a platform rule can reject a replica count above its allowed maximum
@@ -180,7 +180,7 @@ distributed across subfolders, use `--recursive` on their common parent instead.
 To save render findings as a structured report:
 
 ```sh
-occ lint ./manifests -ojson > lint-report.json
+occ lint ./directory -ojson > lint-report.json
 ```
 
 ## Repair common mistakes
@@ -188,8 +188,8 @@ occ lint ./manifests -ojson > lint-report.json
 Apply repairs to a file or directory:
 
 ```sh
-occ lint --fix ./manifests/component.yaml
-occ lint --recursive --fix ./manifests
+occ lint --fix ./directory/component.yaml
+occ lint --recursive --fix ./directory
 ```
 
 `--fix` can correct unambiguous misspelled field names, resource kinds, and
@@ -223,8 +223,8 @@ option per invocation. The option can go before or after the target path.
 Use `--otext` to select human-readable output explicitly:
 
 ```sh
-occ lint ./manifests/component.yaml --otext
-occ lint ./manifests --otext
+occ lint ./directory/component.yaml --otext
+occ lint ./directory --otext
 ```
 
 Omitting the output option also produces text. Findings include a location,
@@ -241,10 +241,10 @@ when applicable. Folder timing details are written to stderr.
 ### JSON and YAML output
 
 ```sh
-occ lint ./manifests/component.yaml -ojson
-occ lint ./manifests --output json
-occ lint -o yaml ./manifests/component.yaml
-occ lint ./manifests -oyaml
+occ lint ./directory/component.yaml -ojson
+occ lint ./directory --output json
+occ lint -o yaml ./directory/component.yaml
+occ lint ./directory -oyaml
 ```
 
 Use `-ojson` in place of the retired `-obj` and `--obj` flags.
@@ -280,7 +280,7 @@ secrets through the runner:
 
 ```sh
 occ login --client-credentials
-occ lint ./manifests -ojson > lint-report.json
+occ lint ./directory -ojson > lint-report.json
 ```
 
 Let the validation command's nonzero status fail the job and upload the JSON report
@@ -349,7 +349,7 @@ on the resource and rule involved.
 ## Validation before applying resources
 
 ```sh
-occ apply -f ./manifests/project.yaml
+occ apply -f ./directory/project.yaml
 ```
 
 `occ apply` validates the file before submitting resources to the control plane.
@@ -359,7 +359,7 @@ block submission. Warnings allow apply to continue.
 Use `--ignore-lint` to skip the local lint preflight:
 
 ```sh
-occ apply -f ./manifests/project.yaml --ignore-lint
+occ apply -f ./directory/project.yaml --ignore-lint
 ```
 
 Apply still requires authentication, parses the YAML, and submits it through the
