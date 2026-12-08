@@ -65,8 +65,8 @@ func TestDemoSchemaAwareStaticCEL(t *testing.T) {
 			if err := os.WriteFile(file, []byte(text), 0600); err != nil {
 				t.Fatal(err)
 			}
-			for _, mode := range []string{"single", "-b", "-detect"} {
-				args := []string{"linter", "vali", "-obj"}
+			for _, mode := range []string{"single", "-b", "-recursive"} {
+				args := []string{"lint", "-ojson"}
 				target := file
 				if mode != "single" {
 					args = append(args, mode)
@@ -132,11 +132,11 @@ func TestCLICRDSchemaDiscoveryScope(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "platform", "widget-crd.yaml"), crdData, 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"-b", "-detect"} {
-		code, out, stderr := runCLI(t, "linter", "vali", mode, "-obj", root)
+	for _, mode := range []string{"-b", "-recursive"} {
+		code, out, stderr := runCLI(t, "lint", mode, "-ojson", root)
 		codes := reportCELCodes(t, out)
 		expected := 0
-		if mode == "-detect" {
+		if mode == "-recursive" {
 			expected = 1
 		}
 		if code != expected || codes["cel-type-error"] != expected {
@@ -151,8 +151,8 @@ func TestCLICRDSchemaDiscoveryScope(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, ".openchoreo-lint.yaml"), []byte("version: 1\nkubernetesSchemaVersion: '1.36.4'\nschemaCatalogs: [catalog.json]\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []string{"-b", "-detect"} {
-		code, out, stderr := runCLI(t, "linter", "vali", mode, "-obj", root)
+	for _, mode := range []string{"-b", "-recursive"} {
+		code, out, stderr := runCLI(t, "lint", mode, "-ojson", root)
 		if code != 0 || len(reportCELCodes(t, out)) != 0 {
 			t.Fatalf("configured schema did not override CRD: %s %s", out, stderr)
 		}

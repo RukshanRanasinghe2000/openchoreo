@@ -23,7 +23,7 @@ func TestCLIOutputMarkers(t *testing.T) {
 		{name: "flag_plain", flag: true, marker: "OK No issues found"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			args := []string{"linter", "vali", "-p", "1"}
+			args := []string{"lint", "-p", "1"}
 			if tc.flag {
 				args = append(args, "--no-color")
 			}

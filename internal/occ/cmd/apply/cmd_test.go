@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -17,6 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
+	lintcmd "github.com/openchoreo/openchoreo/internal/occ/cmd/lint"
 	"github.com/openchoreo/openchoreo/internal/occ/resources/client"
 	"github.com/openchoreo/openchoreo/internal/occ/testutil"
 )
@@ -179,4 +181,128 @@ metadata:
 		require.NoError(t, err)
 	})
 	assert.Contains(t, out, "namespace/upd-ns configured")
+}
+
+const applyComponent = `apiVersion: openchoreo.dev/v1alpha1
+kind: Component
+metadata:
+  name: cmd-component
+  namespace: default
+spec:
+  componentType:
+    kind: ClusterComponentType
+    name: deployment/service
+  owner:
+    projectName: default
+`
+
+func TestNewApplyCmd_InvalidPreflightBlocksRequests(t *testing.T) {
+	testutil.SetupTestHome(t)
+	testutil.SetTransport(t, testutil.RoundTripFunc(func(req *http.Request) (*http.Response, error) {
+		t.Fatalf("failed preflight attempted an HTTP request: %s", req.URL.Path)
+		return nil, nil
+	}))
+
+	for _, tc := range []struct {
+		name    string
+		content string
+		want    string
+	}{
+		{"schema finding", strings.Replace(applyComponent, "cmd-component", "INVALID", 1), "4:3 [name-invalid]"},
+		{"parse failure", "apiVersion: openchoreo.dev/v1alpha1\nkind: Component\nspec: [\n", "[yaml-parse-error]"},
+		{"missing file", "", "[file-read-error]"},
+		{"missing API version", "kind: Component\nmetadata:\n  name: example\n", "[not-openchoreo]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			require.NoError(t, exec.Command("git", "init", "-q", dir).Run())
+			path := filepath.Join(dir, "component.yaml")
+			if tc.content != "" {
+				require.NoError(t, os.WriteFile(path, []byte(tc.content), 0o600))
+			}
+			cmd := NewApplyCmd(func() (client.Interface, error) {
+				t.Fatal("failed preflight reached the client factory")
+				return nil, nil
+			})
+			var out, stderr bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&stderr)
+			cmd.SilenceErrors, cmd.SilenceUsage = true, true
+			cmd.SetArgs([]string{"-f", path})
+
+			status, deliberate := lintcmd.ExitStatus(cmd.Execute())
+			require.True(t, deliberate)
+			assert.Equal(t, 1, status)
+			assert.Contains(t, out.String(), "File: "+path)
+			assert.Contains(t, out.String(), tc.want)
+			assert.Contains(t, out.String(), "Validation failed")
+			assert.NotContains(t, out.String()+stderr.String(), `"linter_version"`)
+		})
+	}
+}
+
+func TestNewApplyCmd_ApplyAfterPreflightOrSkip(t *testing.T) {
+	home := testutil.SetupTestHome(t)
+	testutil.WriteOCConfig(t, home, config.StoredConfig{
+		CurrentContext: "test",
+		ControlPlanes:  []config.ControlPlane{{Name: "cp", URL: "http://mock-api"}},
+		Credentials:    []config.Credential{{Name: "cred", Token: testutil.NonExpiredJWT}},
+		Contexts:       []config.Context{{Name: "test", ControlPlane: "cp", Credentials: "cred"}},
+	})
+	var applied bool
+	testutil.SetTransport(t, testutil.RoundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.Method == http.MethodPost && strings.HasSuffix(req.URL.Path, "/namespaces/default/components") {
+			applied = true
+			return testutil.JSONResp(http.StatusCreated, map[string]any{"metadata": map[string]string{"name": "cmd-component"}}), nil
+		}
+		return testutil.JSONResp(http.StatusNotFound, map[string]string{"error": "not found"}), nil
+	}))
+
+	for _, tc := range []struct {
+		name       string
+		content    string
+		flags      []string
+		wantReport bool
+	}{
+		{"valid preflight", applyComponent, nil, true},
+		{"skip lint for a fixable typo", strings.Replace(applyComponent, "componentType:", "componentTyp:", 1), []string{"--ignore-lint"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			applied = false
+			dir := t.TempDir()
+			require.NoError(t, exec.Command("git", "init", "-q", dir).Run())
+			path := filepath.Join(dir, "component.yaml")
+			require.NoError(t, os.WriteFile(path, []byte(tc.content), 0o600))
+			cmd := NewApplyCmd(newClientFactory())
+			var preflight bytes.Buffer
+			cmd.SetOut(&preflight)
+			cmd.SetArgs(append([]string{"-f", path}, tc.flags...))
+			out := testutil.CaptureStdout(t, func() { require.NoError(t, cmd.Execute()) })
+			assert.True(t, applied)
+			if tc.wantReport {
+				assert.Contains(t, preflight.String(), "Validation passed")
+			} else {
+				assert.Empty(t, preflight.String())
+			}
+			assert.Contains(t, out, "component/cmd-component created")
+			assert.NotContains(t, preflight.String()+out, `"linter_version"`)
+		})
+	}
+}
+
+func TestNewApplyCmd_IgnoreLintStillRequiresLogin(t *testing.T) {
+	testutil.SetupTestHome(t)
+	path := filepath.Join(t.TempDir(), "component.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(applyComponent), 0o600))
+	cmd := NewApplyCmd(func() (client.Interface, error) {
+		t.Fatal("unauthenticated apply reached the client factory")
+		return nil, nil
+	})
+	var preflight bytes.Buffer
+	cmd.SetOut(&preflight)
+	cmd.SilenceErrors, cmd.SilenceUsage = true, true
+	cmd.SetArgs([]string{"-f", path, "--ignore-lint"})
+
+	require.ErrorContains(t, cmd.Execute(), "Authentication required")
+	assert.Empty(t, preflight.String())
 }

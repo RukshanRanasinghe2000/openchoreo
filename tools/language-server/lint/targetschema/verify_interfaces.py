@@ -61,7 +61,7 @@ class Client:
 
 
 def cli(binary, root):
-    result = subprocess.run([binary, 'linter', 'vali', '-obj', '-detect', str(root)], capture_output=True, text=True)
+    result = subprocess.run([binary, 'lint', '-obj', '-recursive', str(root)], capture_output=True, text=True)
     # Existing CLI permits presentation text around its JSON payload.
     raw = result.stdout
     start = raw.find('{')

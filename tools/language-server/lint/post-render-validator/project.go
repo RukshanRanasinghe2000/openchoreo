@@ -119,7 +119,7 @@ type selectedProject struct {
 // prefers the Component in the active file, resolves a Component from the
 // active Workload/Trait/ReleaseBinding/etc. when the relationship is unique,
 // and reports a clear error when the selection is ambiguous. Files are limited
-// to the active file's directory, matching `occ linter vali -b`.
+// to the active file's directory, matching `occ lint -b`.
 func ValidateProject(ctx context.Context, files []string, activeFile string) []Finding {
 	activePath := absolutePath(activeFile)
 	activeDoc, activeDocs, err := loadActiveDocument(activePath)

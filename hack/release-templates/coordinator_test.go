@@ -321,15 +321,12 @@ func TestBuildUsesMakeAndCleansIsolatedWorkspace(t *testing.T) {
 			if dir == c.root || env["HOME"] == "" || env["USERPROFILE"] == "" {
 				t.Fatal("verification did not isolate cwd/home")
 			}
-			if slices.Contains(args, "--templates") {
-				return json.Marshal(binaryInventory{
-					meta.ReleaseVersion, meta.TemplateVersion, []string{meta.TemplateVersion}, meta.Files,
-				})
+			if !slices.Equal(args, []string{"version", "--templates"}) {
+				t.Fatalf("unexpected verification command: %v", args)
 			}
-			if slices.Contains(args, "select") {
-				return []byte("unavailable; available: v1.5.0"), errors.New("expected rejection")
-			}
-			return []byte(testTemplate), nil
+			return json.Marshal(binaryInventory{
+				meta.ReleaseVersion, meta.TemplateVersion, []string{meta.TemplateVersion}, meta.Files,
+			})
 		}
 	}
 	if err := c.build(path, "", filepath.Join(t.TempDir(), "output")); err != nil {

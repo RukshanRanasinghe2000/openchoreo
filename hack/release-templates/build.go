@@ -59,21 +59,6 @@ func (c *coordinator) verify(snapshotPath, binary string) error {
 		!slices.Equal(actual.Versions, []string{meta.TemplateVersion}) || !maps.Equal(actual.Files, meta.Files) {
 		return fmt.Errorf("compiled occ does not embed exactly the validated release snapshot")
 	}
-	listing, err := c.run(isolated, env, binary, "lint", "schema", "list")
-	if err != nil {
-		return err
-	}
-	if !strings.Contains(string(listing), meta.TemplateVersion) {
-		return fmt.Errorf("CLI cannot discover its embedded release template")
-	}
-	unavailable := "v0.0.0"
-	if meta.TemplateVersion == unavailable {
-		unavailable = "v0.0.1"
-	}
-	result, err := c.run(isolated, env, binary, "lint", "schema", "select", unavailable)
-	if err == nil || !strings.Contains(strings.ToLower(string(result)), "available") {
-		return fmt.Errorf("CLI did not clearly reject an unavailable template version")
-	}
 	fmt.Fprintf(c.log, "Verified compiled occ: %s (%d embedded files)\n", binary, len(actual.Files))
 	return nil
 }

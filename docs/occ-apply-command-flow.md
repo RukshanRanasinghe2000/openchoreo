@@ -2,6 +2,9 @@
 
 How `occ apply -f manifest.yaml` turns a YAML file into create/update calls against
 the OpenChoreo API. Every box names the **function** and the **file** that runs.
+The command runs the local lint preflight and prints readable diagnostics on
+failure. A lint failure exits with status 1 before contacting the API. Pass
+`--ignore-lint` to skip the preflight and continue through login and apply.
 
 Unlike `occ project list` / `occ project get`, `apply` is **kind-driven**: it reads
 `kind` out of your YAML, looks that kind up in a registry table, and dispatches
@@ -17,7 +20,7 @@ flowchart TD
     subgraph cli["occ process (client side)"]
         MAIN["main()<br/>cmd/occ/main.go"]
         BUILD["BuildRootCmd()<br/>internal/occ/root/root.go"]
-        PRERUN["PreRunE: auth.RequireLogin()<br/>internal/occ/auth/require_login.go"]
+        PRERUN["PreRunE: lint unless --ignore-lint → RequireLogin<br/>internal/occ/cmd/apply/cmd.go"]
         RUNE["RunE: reads --file<br/>internal/occ/cmd/apply/cmd.go"]
         APPLY["Apply(cl, Params)<br/>internal/occ/cmd/apply/apply.go:34"]
         DISC["discoverResourceFiles()<br/>apply.go:241"]
@@ -64,11 +67,14 @@ sequenceDiagram
     SH->>M: occ apply -f manifests/app.yaml
     M->>R: BuildRootCmd()
     R->>AC: apply.NewApplyCmd(f)
-    AC->>AC: register -f/--file string flag
+    AC->>AC: register -f/--file and --ignore-lint
     AC-->>R: cobra.Command "apply"
     R-->>M: rootCmd
     Note over M: rootCmd.Execute()
     M->>AU: PersistentPreRunE → EnsureContext / ApplyContextDefaults
+    opt lint preflight enabled
+        M->>AC: ValidateForApply → WriteText
+    end
     M->>AU: PreRunE → RequireLogin()
     AU->>AU: IsLoggedIn() / RefreshToken()
     AU->>NC: RunE → f()
@@ -81,7 +87,7 @@ sequenceDiagram
 |---|---|---|
 | `main()` | `cmd/occ/main.go:17` | builds root, installs `PersistentPreRunE` |
 | `BuildRootCmd()` | `internal/occ/root/root.go:56` | registers `apply.NewApplyCmd(f)` |
-| `apply.NewApplyCmd()` | `internal/occ/cmd/apply/cmd.go:13` | defines `apply`, `-f/--file`, `PreRunE`, `RunE` |
+| `apply.NewApplyCmd()` | `internal/occ/cmd/apply/cmd.go:13` | defines `apply`, `-f/--file`, `--ignore-lint`, `PreRunE`, `RunE` |
 | `auth.RequireLogin()` | `internal/occ/auth/require_login.go:31` | login gate |
 | `client.NewClient()` | `internal/occ/resources/client/openapi_client.go:47` | builds the generated client + bearer token |
 | `(*Client).GetClient()` | `internal/occ/resources/client/openapi_client.go:92` | unwraps to `*gen.ClientWithResponses` |
@@ -136,8 +142,8 @@ Important behaviours here:
 
 - **`apply` is not recursive-by-design but is recursive-by-necessity.** Given a
   file it processes one file; given a directory it `filepath.Walk`s and collects
-  every `.yaml`/`.yml` (apply.go:266-268). There is no `-b` / `-detect` flag the way
-  `occ lint vali` has — the directory *is* the flag.
+  every `.yaml`/`.yml` (apply.go:266-268). There is no `-b` / `-r` flag the way
+  `occ lint` has — the directory *is* the flag.
 - **Remote URLs are first-class.** A `http://` / `https://` path bypasses
   `os.Stat` entirely and is downloaded with `http.DefaultClient` (apply.go:280).
   The `#nosec G107` annotation is there because this is intentional.
