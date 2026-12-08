@@ -107,7 +107,7 @@ func NewLintCmd() *cobra.Command {
 			path := "."
 			if len(args) > 0 {
 				path = args[0]
-			} else if cmd.Flags().NFlag() > 0 {
+			} else if count := cmd.Flags().NFlag(); count > 0 && !(count == 1 && f.quiet) {
 				return legacyError("Error: missing file or folder path")
 			}
 			if !cmd.Flags().Changed("batch") && !cmd.Flags().Changed("recursive") {
@@ -122,7 +122,7 @@ func NewLintCmd() *cobra.Command {
 	fs.BoolP("recursive", "r", false, "scan every subfolder for YAML files and validate them")
 	fs.VarP(&output, "output", "o", "output format: json, yaml, or text")
 	fs.IntP("parallel", "p", runtime.GOMAXPROCS(0), "number of parallel workers for folder validation (default: number of CPUs)")
-	fs.BoolP("quiet", "q", false, "suppress progress output, print only results")
+	fs.BoolP("quiet", "q", false, "print only errors; no output if there are none")
 	fs.BoolP("verbose", "v", false, "print verbose/debug detail to stderr")
 	fs.Bool("no-color", false, "use plain text markers instead of glyph icons")
 	fs.String("template-version", "", "template version to validate against (e.g. v1.2.0, v1.3.0, latest); also saved as the current version")

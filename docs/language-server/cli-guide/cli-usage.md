@@ -124,7 +124,7 @@ Place options before or after the file or directory path.
 | `--render=false` | Skip post-render checks for a folder. Pre-render checks still run. |
 | `--template-version <version>` | Select an available template version for validation and save that selection. |
 | `-p N`, `--parallel N` | Set folder-validation workers; default follows Go's available processor parallelism. |
-| `-q`, `--quiet` | Hide the folder progress header; findings and summaries remain. |
+| `-q`, `--quiet` | Print only errors in the selected output format. Successful scans, including warning-only scans, produce no output. |
 | `-v`, `--verbose` | Write debug details such as path, worker count, and template selection to stderr. |
 | `--no-color` | Use `ERROR`, `WARN`, and `OK` instead of glyph icons. |
 | `-h`, `--help` | Show help. |
@@ -137,7 +137,8 @@ Examples:
 
 ```sh
 occ lint --recursive --parallel 4 ./directory
-occ lint --recursive --quiet --no-color ./directory
+occ lint -q
+occ lint --quiet --no-color ./directory
 occ lint --recursive --verbose ./directory
 ```
 
@@ -286,7 +287,7 @@ occ lint ./directory -ojson > lint-report.json
 Let the validation command's nonzero status fail the job and upload the JSON report
 even when validation fails. For shell steps with several commands, use the CI
 runner's fail-on-error behavior. Do not add `|| true` if linting should gate the
-change. Use JSON mode for automation; `--quiet` alone does not produce JSON.
+change. Use `-q -ojson` to generate a JSON report only when errors are found.
 
 ## Suppress a document diagnostic
 
