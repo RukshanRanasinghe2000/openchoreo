@@ -45,7 +45,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 			})
 		}
 	}
-	code, stdout, stderr := runCLI(t, "lint", "-b", "--render=false", dir)
+	code, stdout, stderr := runCLI(t, "lint", "-b", "--run-render-validation=skip", dir)
 	if code != 1 || !strings.Contains(stdout, "schema-parameters-mismatch") || strings.Contains(stdout, "Post-render validation:") {
 		t.Fatalf("pre-render only: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
@@ -63,7 +63,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 	if err := os.WriteFile(path, []byte(valid), 0600); err != nil {
 		t.Fatal(err)
 	}
-	code, stdout, stderr = runCLI(t, "lint", "-recursive", "--render=false", dir)
+	code, stdout, stderr = runCLI(t, "lint", "-recursive", "-rv=skip", dir)
 	if code != 0 || strings.Contains(stdout, "schema-parameters-mismatch") {
 		t.Fatalf("valid sample: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
@@ -125,8 +125,8 @@ func TestLintPostRenderDefaults(t *testing.T) {
 		{"batch", []string{"-b", "."}, true},
 		{"recursive JSON", []string{"-r", ".", "-ojson"}, true},
 		{"batch YAML", []string{"-b", ".", "-oyaml"}, true},
-		{"batch override", []string{"-b", ".", "--render=false"}, false},
-		{"recursive override", []string{"-r", ".", "--render=false"}, false},
+		{"batch override", []string{"-b", ".", "--run-render-validation=skip"}, false},
+		{"recursive override", []string{"-r", ".", "-rv=skip"}, false},
 		{"single file", []string{"./component.yaml"}, false},
 		{"single file with render", []string{"./component.yaml", "--render"}, true},
 	} {
@@ -138,6 +138,27 @@ func TestLintPostRenderDefaults(t *testing.T) {
 			}
 			if code != wantCode || strings.Contains(stdout, "post-render-error") != tc.wantError {
 				t.Fatalf("exit=%d want=%d stdout=%s stderr=%s", code, wantCode, stdout, stderr)
+			}
+		})
+	}
+}
+
+func TestLintRejectsInvalidRenderOptions(t *testing.T) {
+	for _, tc := range []struct {
+		flags []string
+		want  string
+	}{
+		{[]string{"--render=false"}, "has been replaced by --run-render-validation=skip"},
+		{[]string{"--run-render-validation=unknown"}, "unsupported render validation mode"},
+		{[]string{"-rv="}, "unsupported render validation mode"},
+		{[]string{"-rv"}, "flag needs an argument"},
+		{[]string{"--render", "-rv=skip"}, "cannot be used together"},
+	} {
+		t.Run(strings.Join(tc.flags, " "), func(t *testing.T) {
+			args := append([]string{"lint", "."}, tc.flags...)
+			code, stdout, stderr := runCLIAt(t, t.TempDir(), t.TempDir(), args...)
+			if code != 2 || !strings.Contains(stderr, tc.want) {
+				t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 			}
 		})
 	}

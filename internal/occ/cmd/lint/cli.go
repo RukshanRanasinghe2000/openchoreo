@@ -122,7 +122,8 @@ Options:
   -r, --recursive, -recursive
             scan the folder and all subfolders recursively for YAML files
   --render  enable post-render validation for a file
-            folder scans run it by default; use --render=false to skip it
+  --run-render-validation=skip, -rv=skip
+            skip post-render validation, which runs by default for folders
   -o, --output FORMAT
             select json, yaml, or text. For example, -ojson or -o json
   -fix      repair misspelled field, kind and enum values and normalize YAML
@@ -244,7 +245,7 @@ type validateFlags struct {
 	templateVersion string
 	fix             bool
 	render          bool
-	renderSet       bool
+	skipRender      bool
 }
 
 // runValidate validates the target using the parsed CLI options.
@@ -630,7 +631,7 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	report.files = parallel.Run(files, f.parallel, func(path string) fileOutcome {
 		return safeAnalyze(path, func() fileOutcome { return analyzeFile(path, names, cfg) })
 	})
-	report.collectRuntimeFindings(files, !f.renderSet || f.render)
+	report.collectRuntimeFindings(files, !f.skipRender)
 	folder.timing.validate = time.Since(start)
 	return report
 }

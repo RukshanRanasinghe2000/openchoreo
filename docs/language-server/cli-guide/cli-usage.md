@@ -121,8 +121,7 @@ Place options before or after the file or directory path.
 | `--otext` | Explicitly select the default human-readable output. |
 | `--fix` | Repair supported typos and formatting in place, then validate again. |
 | `--render` | Enable post-render checks for a file. Folder scans run them by default. |
-| `--render=false` | Skip post-render checks for a folder. Pre-render checks still run. |
-| `--template-version <version>` | Select an available template version for validation and save that selection. |
+| `--run-render-validation=skip`, `-rv=skip` | Skip post-render checks. Pre-render checks still run. |
 | `-p N`, `--parallel N` | Set folder-validation workers; default follows Go's available processor parallelism. |
 | `-q`, `--quiet` | Print only errors in the selected output format. Successful scans, including warning-only scans, produce no output. |
 | `-v`, `--verbose` | Write debug details such as path, worker count, and template selection to stderr. |
@@ -162,7 +161,8 @@ occ lint -b ./directory
 ```
 
 To run document and pre-render checks without rendering, use
-`occ lint ./directory --render=false`. For a single file, add `--render` to run
+`occ lint ./directory --run-render-validation=skip` or
+`occ lint ./directory -rv=skip`. For a single file, add `--render` to run
 post-render checks.
 
 For example, a platform rule can reject a replica count above its allowed maximum
