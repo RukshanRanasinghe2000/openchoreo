@@ -81,7 +81,7 @@ func validateSources(ctx context.Context, sources []postRenderSource) []Finding 
 			out = append(out, errorFinding(grouped.errPath, grouped.err)...)
 			continue
 		}
-		diags, err := ValidateBundle(ctx, grouped.bundle)
+		diags, err := validateBundle(ctx, grouped.bundle, true)
 		if err != nil {
 			out = append(out, errorFinding(grouped.fallback, err)...)
 			continue

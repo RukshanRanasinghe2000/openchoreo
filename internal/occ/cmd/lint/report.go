@@ -25,16 +25,17 @@ import (
 // diagnosticJSON is the internal machine-readable form of a single validation
 // issue, converted into the report structure before printing.
 type diagnosticJSON struct {
-	File             string `json:"file"`
-	Severity         string `json:"severity"`
-	Code             string `json:"code"`
-	Line             int    `json:"line"`
-	Column           int    `json:"column"`
-	Message          string `json:"message"`
-	Suggestion       *sarifSuggestion
-	RuleLocation     *parser.SourceLocation
-	AffectedLocation *parser.SourceLocation
-	BuiltinRule      bool
+	File              string `json:"file"`
+	Severity          string `json:"severity"`
+	Code              string `json:"code"`
+	Line              int    `json:"line"`
+	Column            int    `json:"column"`
+	Message           string `json:"message"`
+	Suggestion        *sarifSuggestion
+	RuleLocation      *parser.SourceLocation
+	AffectedLocation  *parser.SourceLocation
+	componentLocation *parser.SourceLocation
+	BuiltinRule       bool
 }
 
 // sarifLog is the top-level structured report object.
@@ -263,8 +264,7 @@ func failedFile(path, code, message string) fileOutcome {
 func (r *ValidationReport) collectRuntimeFindings(files []string, render bool) {
 	r.preRender = runPreRenderValidation(files)
 	if render {
-		r.postRender = runPostRenderValidation(files)
-		r.preRender = distinctRuntimeFindings(r.preRender, r.postRender)
+		r.postRender = withoutReportedPreRenderErrors(runPostRenderValidation(files), r.preRender)
 	}
 }
 

@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"time"
 
@@ -239,7 +240,7 @@ type validateFlags struct {
 
 // runValidate validates the target using the parsed CLI options.
 func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
-	cfg := fixConfig{enabled: f.fix, maxDistance: 3}
+	cfg := fixConfig{enabled: f.fix, maxDistance: fixer.DefaultMaxDistance}
 
 	resolvedVersion, versionSource := resolveTemplateVersion(f.templateVersion, f.quiet, stderr)
 	if resolvedVersion == "" {
@@ -338,13 +339,14 @@ func runPreRenderValidation(files []string) []diagnosticJSON {
 	out := make([]diagnosticJSON, 0, len(findings))
 	for _, f := range findings {
 		out = append(out, diagnosticJSON{
-			File:         f.Path,
-			Severity:     string(f.Severity),
-			Code:         f.Code,
-			Line:         f.Line,
-			Column:       f.Column,
-			Message:      f.Message,
-			RuleLocation: f.RuleLocation,
+			File:              f.Path,
+			Severity:          string(f.Severity),
+			Code:              f.Code,
+			Line:              f.Line,
+			Column:            f.Column,
+			Message:           f.Message,
+			RuleLocation:      f.RuleLocation,
+			componentLocation: f.ComponentLocation,
 		})
 	}
 	return out
@@ -413,10 +415,17 @@ func diagnosticsJSON(path string, results []clivalidator.DocumentResult) []diagn
 }
 
 func ruleDiagnostic(path string, d ruleengine.Diagnostic) diagnosticJSON {
-	return diagnosticJSON{
+	finding := diagnosticJSON{
 		File: path, Severity: severityName(d.Severity), Code: d.Code,
 		Line: d.Range.Start.Line, Column: d.Range.Start.Column, Message: d.Message,
 	}
+	if d.SuggestedReplacement != "" {
+		finding.Suggestion = &sarifSuggestion{
+			Message:  sarifMessage{Text: fmt.Sprintf("Did you mean %q?", d.SuggestedReplacement)},
+			Location: sourceLocation(path, finding.Line, finding.Column),
+		}
+	}
+	return finding
 }
 
 // fixFile repairs typos and formatting and replaces the file when its content changes.
@@ -626,23 +635,42 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	return report
 }
 
-// Preserve pipeline errors and omit only new runtime findings already represented
-// by that same resource's rendering failure.
-func distinctRuntimeFindings(findings, rendered []diagnosticJSON) []diagnosticJSON {
-	out := make([]diagnosticJSON, 0, len(findings))
-	for _, f := range findings {
-		duplicate := false
-		if f.Code == "pre-render-validation-failed" {
-			for _, prior := range rendered {
-				if prior.File == f.File && prior.Code == "post-render-error" && strings.Contains(prior.Message, f.Message) {
-					duplicate = true
-					break
-				}
+// Keep pre-render diagnostics where they point to the offending input. Drop
+// renderer copies only when the Component, rule location, and failure match.
+func withoutReportedPreRenderErrors(rendered, preRender []diagnosticJSON) []diagnosticJSON {
+	reported := make(map[renderRuleFailure]bool)
+	for _, finding := range preRender {
+		if finding.Code == "pre-render-validation-failed" {
+			if key, ok := renderFailureKey(finding, finding.componentLocation); ok {
+				reported[key] = true
 			}
 		}
-		if !duplicate {
-			out = append(out, f)
-		}
 	}
-	return out
+	return slices.DeleteFunc(rendered, func(finding diagnosticJSON) bool {
+		if finding.Code != "post-render-error" {
+			return false
+		}
+		key, ok := renderFailureKey(finding, finding.AffectedLocation)
+		return ok && reported[key]
+	})
+}
+
+type renderRuleFailure struct {
+	component parser.SourceLocation
+	rule      parser.SourceLocation
+	detail    string
+}
+
+func renderFailureKey(finding diagnosticJSON, component *parser.SourceLocation) (renderRuleFailure, bool) {
+	if finding.RuleLocation == nil || component == nil {
+		return renderRuleFailure{}, false
+	}
+	// Pre-render checks evaluate one rule at a time, so their rule index is
+	// always zero. The rule location identifies its index in the definition.
+	_, indexAndDetail, ok := strings.Cut(finding.Message, "rule[")
+	if !ok {
+		return renderRuleFailure{}, false
+	}
+	_, detail, ok := strings.Cut(indexAndDetail, "] ")
+	return renderRuleFailure{component: *component, rule: *finding.RuleLocation, detail: detail}, ok
 }

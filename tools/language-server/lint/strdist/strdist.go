@@ -7,6 +7,9 @@ package strdist
 
 import "strings"
 
+// DefaultMaxDistance is the maximum edit distance for typo corrections.
+const DefaultMaxDistance = 3
+
 // Distance returns the Levenshtein edit distance between a and b: the number
 // of single-character insertions, deletions or substitutions needed to turn one
 // into the other. Comparison is case-insensitive, since YAML field names and

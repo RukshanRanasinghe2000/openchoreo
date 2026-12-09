@@ -53,23 +53,20 @@ func locateBundleFinding(d ruleengine.Diagnostic, sources []postRenderSource, fa
 // The renderer may stop on a pre-render rule before it can generate resources.
 // Its validation error identifies the declaring definition and the rule index.
 func renderErrorRuleLocation(message string, sources []postRenderSource) *parser.SourceLocation {
+	ref, ruleError, ok := preRenderRuleError(message)
+	if !ok {
+		return nil
+	}
 	var source *postRenderSource
-	var ruleError string
-	if rest, ok := strings.CutPrefix(message, "component type validation failed: "); ok {
+	if ref == "" {
 		source = findSource(sources, func(s postRenderSource) bool {
 			return s.doc.Kind == valueComponentType || s.doc.Kind == valueClusterComponentType
 		})
-		ruleError = rest
-	} else if trait, ok := strings.CutPrefix(message, "trait "); ok {
-		ref, rest, ok := strings.Cut(trait, " validation failed: ")
-		if !ok {
-			return nil
-		}
+	} else {
 		source = findSource(sources, func(s postRenderSource) bool {
 			return (s.doc.Kind == valueTrait || s.doc.Kind == valueClusterTrait) &&
 				s.doc.Metadata.Namespace+"/"+s.doc.Metadata.Name == ref
 		})
-		ruleError = rest
 	}
 	if source == nil {
 		return nil
@@ -94,14 +91,27 @@ func renderErrorRuleLocation(message string, sources []postRenderSource) *parser
 	if rules == nil || rules.Kind != yaml.SequenceNode {
 		return nil
 	}
-	node := rules
-	if index, ok := strings.CutPrefix(ruleError, "rule["); ok && !strings.Contains(ruleError, "\n") {
-		index, _, _ = strings.Cut(index, "]")
-		if i, err := strconv.Atoi(index); err == nil && i >= 0 && i < len(rules.Content) {
-			node = rules.Content[i]
+	index, _, _ := strings.Cut(strings.TrimPrefix(ruleError, "rule["), "]")
+	if i, err := strconv.Atoi(index); err == nil && i >= 0 && i < len(rules.Content) {
+		entry := rules.Content[i]
+		for j := 0; j+1 < len(entry.Content); j += 2 {
+			if entry.Content[j].Value == "rule" {
+				return &parser.SourceLocation{Path: source.file, Position: position(entry.Content[j+1])}
+			}
 		}
 	}
-	return &parser.SourceLocation{Path: source.file, Position: position(node)}
+	return &parser.SourceLocation{Path: source.file, Position: position(rules)}
+}
+
+func preRenderRuleError(message string) (ref, detail string, ok bool) {
+	if rest, found := strings.CutPrefix(message, "component type validation failed: "); found {
+		return "", rest, strings.HasPrefix(rest, "rule[")
+	}
+	if rest, found := strings.CutPrefix(message, "trait "); found {
+		ref, detail, ok = strings.Cut(rest, " validation failed: ")
+		return ref, detail, ok && strings.HasPrefix(detail, "rule[")
+	}
+	return "", "", false
 }
 
 // resolvePostRenderDiagnostic finds the source file and position a post-render

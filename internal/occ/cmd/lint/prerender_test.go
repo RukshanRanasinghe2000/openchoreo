@@ -204,9 +204,27 @@ func TestLintRenderShowsRuleAndAffectedSources(t *testing.T) {
 		t.Fatalf("pre-render: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
 	code, stdout, stderr = runCLIAt(t, dir, home, "lint", ".")
-	if code != 1 || !strings.Contains(stdout, "POST-RENDER VALIDATION") ||
-		!strings.Contains(stdout, "Affected Component: component.yaml:1") {
-		t.Fatalf("render aborted by a rule: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	if code != 1 || !strings.Contains(stdout, "PRE-RENDER VALIDATION") ||
+		strings.Contains(stdout, "POST-RENDER VALIDATION") ||
+		strings.Count(stdout, "Service port is too low") != 1 ||
+		!strings.Contains(stdout, "1 error(s)") {
+		t.Fatalf("duplicate pre-render rule: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+
+	// The full renderer can evaluate metadata, which the local pre-render
+	// validator leaves to the renderer. Keep that rule from the joined error.
+	writeFixture(t, dir, "componenttype.yaml", string(data)+rules+`    - rule: '${parameters.replicas > 1}'
+      message: deployment has too few replicas
+    - rule: '${metadata.name == "another-component"}'
+      message: component name is unavailable
+`)
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", ".", "-ojson")
+	if code != 1 || strings.Count(stdout, `"ruleId": "pre-render-validation-failed"`) != 2 ||
+		strings.Count(stdout, `"ruleId": "post-render-error"`) != 1 ||
+		strings.Count(stdout, "service port is too low") != 1 ||
+		strings.Count(stdout, "deployment has too few replicas") != 1 ||
+		!strings.Contains(stdout, "component name is unavailable") {
+		t.Fatalf("partially duplicated render failure: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
 
 	rules = `  postRenderValidations:

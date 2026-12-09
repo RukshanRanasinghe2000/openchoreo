@@ -155,7 +155,7 @@ func evaluateRulesAt(ctx context.Context, r Resource, source ruleDefinition, val
 	engine := template.NewEngineWithOptions(template.WithCELExtensions(pipelinecontext.CELExtensions()...))
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	parser, _ := cel.NewEnv()
+	celParser, _ := cel.NewEnv()
 	var findings []Finding
 	for _, entry := range rules.Content {
 		rule := scalar(nodeAt(entry, "rule"))
@@ -163,7 +163,7 @@ func evaluateRulesAt(ctx context.Context, r Resource, source ruleDefinition, val
 		if !strings.HasPrefix(expr, "${") || !strings.HasSuffix(expr, "}") {
 			continue
 		}
-		ast, issues := parser.Parse(expr[2 : len(expr)-1])
+		ast, issues := celParser.Parse(expr[2 : len(expr)-1])
 		if issues != nil && issues.Err() != nil {
 			continue
 		}
@@ -193,6 +193,9 @@ func evaluateRulesAt(ctx context.Context, r Resource, source ruleDefinition, val
 			}
 			finding := nodeFinding(input, target, "pre-render-validation-failed", err.Error())
 			finding.RuleLocation = ruleSourceLocation(source.path, nodeAt(entry, "rule"))
+			if r.Document.Kind == "Component" {
+				finding.ComponentLocation = &parser.SourceLocation{Path: r.Path, Position: r.Document.Range.Start}
+			}
 			findings = append(findings, finding)
 		}
 	}

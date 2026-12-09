@@ -9,7 +9,9 @@ package postrendervalidator
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/openchoreo/openchoreo/internal/pipeline/component"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
@@ -20,6 +22,10 @@ import (
 // declared post-render validations that failed, the errors the rendering
 // itself produced, and the built-in policy rules.
 func ValidateBundle(ctx context.Context, b *Bundle) (ruleengine.Diagnostics, error) {
+	return validateBundle(ctx, b, false)
+}
+
+func validateBundle(ctx context.Context, b *Bundle, splitRuleErrors bool) (ruleengine.Diagnostics, error) {
 	var diags ruleengine.Diagnostics
 
 	out, failures, err := RenderBundle(ctx, b)
@@ -31,11 +37,17 @@ func ValidateBundle(ctx context.Context, b *Bundle) (ruleengine.Diagnostics, err
 		})
 	}
 	if err != nil {
-		diags = append(diags, ruleengine.Diagnostic{
-			Severity: ruleengine.SeverityError,
-			Code:     "post-render-error",
-			Message:  err.Error(),
-		})
+		messages := []string{err.Error()}
+		if splitRuleErrors {
+			messages = renderFailureMessages(err)
+		}
+		for _, message := range messages {
+			diags = append(diags, ruleengine.Diagnostic{
+				Severity: ruleengine.SeverityError,
+				Code:     "post-render-error",
+				Message:  message,
+			})
+		}
 		return diags, nil
 	}
 	if out == nil {
@@ -45,6 +57,30 @@ func ValidateBundle(ctx context.Context, b *Bundle) (ruleengine.Diagnostics, err
 		diags = append(diags, r.Evaluate(out.Resources)...)
 	}
 	return diags, nil
+}
+
+// Report each joined pre-render rule error separately so a duplicate can be
+// removed without losing other rules that blocked the same render.
+func renderFailureMessages(err error) []string {
+	message := err.Error()
+	if _, _, ok := preRenderRuleError(message); !ok {
+		return []string{message}
+	}
+	wrapped := errors.Unwrap(err)
+	joined, ok := wrapped.(interface{ Unwrap() []error })
+	if !ok {
+		return []string{message}
+	}
+	prefix, ok := strings.CutSuffix(message, wrapped.Error())
+	if !ok {
+		return []string{message}
+	}
+	failures := joined.Unwrap()
+	messages := make([]string, 0, len(failures))
+	for _, failure := range failures {
+		messages = append(messages, prefix+failure.Error())
+	}
+	return messages
 }
 
 // formatFailure describes one declared post-render failure. The label names

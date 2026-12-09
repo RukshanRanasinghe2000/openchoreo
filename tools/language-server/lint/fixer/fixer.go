@@ -13,11 +13,12 @@ import (
 	"strings"
 
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
 )
 
 // DefaultMaxDistance is the largest edit distance a candidate name may have
 // from the misspelled token and still be used as the replacement.
-const DefaultMaxDistance = 3
+const DefaultMaxDistance = strdist.DefaultMaxDistance
 
 // maxPasses bounds the repair loop. Repairing a kind changes the schema the
 // document is checked against, which can expose further typos, so the fixer
