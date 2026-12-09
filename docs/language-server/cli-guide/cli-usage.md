@@ -1,17 +1,8 @@
 # OpenChoreo linter CLI guide
 
-Use `occ lint` to check OpenChoreo YAML before applying it or submitting a pull
-request. It checks resource schemas, references, and supported CEL expressions,
-can repair common typos, and can run pre-render and post-render validation.
-
-The linter is part of the `occ` executable. No separate linter or language-server
-process is needed.
-
-Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate),
-[flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation),
-[repairs](#repair-common-mistakes),
-[output](#read-validation-results), [CI](#exit-codes-and-ci),
-[suppressions](#suppress-a-document-diagnostic), or [troubleshooting](#troubleshooting).
+Use `occ lint` to check OpenChoreo YAML before applying it or submitting a pull request. It checks resource schemas, references, and supported CEL expressions, can repair common typos, and can run pre-render and post-render validation.
+The linter is part of the `occ` executable. No separate linter or language-server process is needed.
+Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate), [flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation), [repairs](#repair-common-mistakes), [output](#read-validation-results), [CI](#exit-codes-and-ci), [suppressions](#suppress-a-document-diagnostic), or [troubleshooting](#troubleshooting).
 
 ## Quick start
 
@@ -22,26 +13,19 @@ occ login
 occ lint
 ```
 
-This scans the current directory and its subdirectories. Pass a folder to scan
-it instead, or pass a file to validate it directly:
+This scans the current directory and its subdirectories. Pass a folder to scan it instead, or pass a file to validate it directly:
 
 ```sh
 occ lint ./directory/component.yaml
 ```
 
-Use `./occ` if the executable is in your current directory, or its absolute path
-for a custom build. On Windows, the executable is `occ.exe`. Quote paths containing
-spaces, for example `occ lint "./my directory/component.yaml"`.
+Use `./occ` if the executable is in your current directory, or its absolute path for a custom build. On Windows, the executable is `occ.exe`. Quote paths containing spaces, for example `occ lint "./my directory/component.yaml"`.
 
 ### Authentication
 
-Validation requires the existing CLI authentication. Run `occ login` first when
-security is enabled. The CLI refreshes expired credentials when possible; if it
-cannot authenticate, it stops validation and asks you to log in. It does not open
-the login flow automatically.
+Validation requires the existing CLI authentication. Run `occ login` first when security is enabled. The CLI refreshes expired credentials when possible; if it cannot authenticate, it stops validation and asks you to log in. It does not open the login flow automatically.
 
-Use `occ login --help` for connection and login options. Existing security-disabled
-control planes follow the normal CLI policy. Help does not require a validation login.
+Use `occ login --help` for connection and login options. Existing security-disabled control planes follow the normal CLI policy. Help does not require a validation login.
 
 ## Command reference
 
@@ -55,7 +39,6 @@ control planes follow the normal CLI policy. Help does not require a validation 
 | `occ lint --help` or `occ lint help` | Show validation options. |
 
 `occ lint --help`, `occ lint -h`, and `occ lint --h` also show the overview. Use `occ version` for the installed CLI version.
-
 There is no `occ lint config`, `occ lint render`, or `occ lint completion` command.
 
 ## Choose what to validate
@@ -66,8 +49,7 @@ There is no `occ lint config`, `occ lint render`, or `occ lint completion` comma
 occ lint ./directory/component.yaml
 ```
 
-Multi-document YAML files using `---` are supported. Normal validation reads files
-from disk; save editor changes before running the CLI.
+Multi-document YAML files using `---` are supported. Normal validation reads files from disk; save editor changes before running the CLI.
 
 ### A folder without subfolders
 
@@ -83,14 +65,9 @@ occ lint -b ./directory
 occ lint --recursive ./directory
 ```
 
-Directory validation is recursive by default. Run `occ lint` or `occ lint .`
-to scan the current directory. Use `--batch` to stay at the top level. Pass one
-target per invocation.
+Directory validation is recursive by default. Run `occ lint` or `occ lint .` to scan the current directory. Use `--batch` to stay at the top level. Pass one target per invocation.
 
-Folder discovery selects `.yaml` and `.yml` files declaring an OpenChoreo
-`apiVersion`, such as `openchoreo.dev/v1alpha1`. Other files are skipped. An empty
-scan succeeds, so check your target path if you expected findings. An explicitly
-named file without an OpenChoreo API declaration fails validation.
+Folder discovery selects `.yaml` and `.yml` files declaring an OpenChoreo `apiVersion`, such as `openchoreo.dev/v1alpha1`. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without an OpenChoreo API declaration fails validation.
 
 ### Reference and dependency scope
 
@@ -100,14 +77,9 @@ named file without an OpenChoreo API declaration fails validation.
 | `--batch` | YAML directly in the selected directory. | Uses that same directory's selected files. |
 | `--recursive` | YAML throughout the selected directory tree. | Uses that same tree's selected files. |
 
-A `location-not-found` warning means the name was not found in the local lookup
-scope. CLI linting does not receive the VS Code extension's cluster-resource
-feeds, so this warning alone does not prove a resource is missing from the cluster.
+A `location-not-found` warning means the name was not found in the local lookup scope. CLI linting does not receive the VS Code extension's cluster-resource feeds, so this warning alone does not prove a resource is missing from the cluster.
 
-For resources spread across directories, prefer `--recursive` on a common parent that
-contains the Component, Workload, ComponentType, Traits, and other dependencies.
-The CLI validates the selected tree; it does not automatically limit a broad scan
-to the project currently open in VS Code.
+For resources spread across directories, prefer `--recursive` on a common parent that contains the Component, Workload, ComponentType, Traits, and other dependencies. The CLI validates the selected tree; it does not automatically limit a broad scan to the project currently open in VS Code.
 
 ## Validation options
 
@@ -128,8 +100,7 @@ Place options before or after the file or directory path.
 | `--no-color` | Accepted for compatibility. Text output uses plain severity labels by default. |
 | `-h`, `--help` | Show help. |
 
-The single-dash long forms `-fix`, `-no-color`, and
-`-template-version` are also supported. Use `--render` with two dashes.
+The single-dash long forms `-fix`, `-no-color`, and `-template-version` are also supported. Use `--render` with two dashes.
 
 Examples:
 
@@ -142,40 +113,24 @@ occ lint --recursive --verbose ./directory
 
 ## Pre-render and post-render validation
 
-Document checks include required fields, types, unknown fields, supported
-references, literal value checks, and CEL expression syntax/type checks in
-supported template resources.
+Document checks include required fields, types, unknown fields, supported references, literal value checks, and CEL expression syntax/type checks in supported template resources.
 
-Pre-render checks validate concrete resource inputs and cross-resource rules
-using the definitions available in the selected files. They run by default in
-folder and single-file validation in every output format.
+Pre-render checks validate concrete resource inputs and cross-resource rules using the definitions available in the selected files. They run by default in folder and single-file validation in every output format.
 
-Folder scans also render the discovered resources and evaluate their
-post-render rules by default. This applies to both recursive and batch scans,
-including bare `occ lint` in the current directory.
+Folder scans also render the discovered resources and evaluate their post-render rules by default. This applies to both recursive and batch scans, including bare `occ lint` in the current directory.
 
 ```sh
 occ lint ./directory
 occ lint -b ./directory
 ```
 
-To run document and pre-render checks without rendering, use
-`occ lint ./directory --run-render-validation=skip` or
-`occ lint ./directory -rv=skip`. For a single file, add `--render` to run
-post-render checks.
+To run document and pre-render checks without rendering, use `occ lint ./directory --run-render-validation=skip` or `occ lint ./directory -rv=skip`. For a single file, add `--render` to run post-render checks.
 
-For example, a platform rule can reject a replica count above its allowed maximum
-before rendering, or a privileged container after rendering. The actual policies
-depend on the resource definitions; these examples are not universal defaults.
-Rendering validation checks the generated resources; it does not apply them.
+For example, a platform rule can reject a replica count above its allowed maximum before rendering, or a privileged container after rendering. The actual policies depend on the resource definitions; these examples are not universal defaults. Rendering validation checks the generated resources; it does not apply them.
 
-Include the necessary Component, Workload, type, and Trait definitions in the
-scan. Missing dependencies can cause rendering errors, such as
-`no Workload for Component ... was found in the active directory`.
+Include the necessary Component, Workload, type, and Trait definitions in the scan. Missing dependencies can cause rendering errors, such as `no Workload for Component ... was found in the active directory`.
 
-For a single-file invocation with `--render`, the linter uses OpenChoreo
-YAML siblings in the same directory to assemble the rendering bundle. For files
-distributed across subfolders, use `--recursive` on their common parent instead.
+For a single-file invocation with `--render`, the linter uses OpenChoreo YAML siblings in the same directory to assemble the rendering bundle. For files distributed across subfolders, use `--recursive` on their common parent instead.
 
 To save render findings as a structured report:
 
@@ -192,25 +147,15 @@ occ lint --fix ./directory/component.yaml
 occ lint --recursive --fix ./directory
 ```
 
-`--fix` can correct unambiguous misspelled field names, resource kinds, and
-schema-defined enum values. It also removes trailing whitespace, normalizes CRLF
-line endings to LF, collapses repeated blank lines, and normalizes the final
-newline while protecting block-scalar content.
+`--fix` can correct unambiguous misspelled field names, resource kinds, and schema-defined enum values. It also removes trailing whitespace, normalizes CRLF line endings to LF, collapses repeated blank lines, and normalizes the final newline while protecting block-scalar content.
 
-For example, `componentTyp` can be corrected to `componentType` when that is the
-only suitable schema field. Repairs do not invent missing values, convert every
-incorrect data type, or fix rendering policies. Ambiguous candidates and edits
-that would overwrite an existing field are left unchanged. Files that cannot be
-parsed are reported rather than rewritten.
+For example, `componentTyp` can be corrected to `componentType` when that is the only suitable schema field. Repairs do not invent missing values, convert every incorrect data type, or fix rendering policies. Ambiguous candidates and edits that would overwrite an existing field are left unchanged. Files that cannot be parsed are reported rather than rewritten.
 
-Writes are atomic and preserve the file's permission mode. Review the resulting
-diff before committing. The report normally describes remaining findings after
-repairs, and text summaries count files actually rewritten.
+Writes are atomic and preserve the file's permission mode. Review the resulting diff before committing. The report normally describes remaining findings after repairs, and text summaries count files actually rewritten.
 
 ## Read validation results
 
-Text, JSON, and YAML show the same validation findings. Choose one output
-option per invocation. The option can go before or after the target path.
+Text, JSON, and YAML show the same validation findings. Choose one output option per invocation. The option can go before or after the target path.
 
 | Format | Equivalent options |
 | --- | --- |
@@ -227,9 +172,7 @@ occ lint ./directory/component.yaml --otext
 occ lint ./directory --otext
 ```
 
-Text output groups findings by validation phase. It shows the file name and
-1-based line number when available. YAML findings fit on one line, while
-pre-render and post-render findings put messages and hints below the location.
+Text output groups findings by validation phase. It shows the file name and 1-based line number when available. YAML findings fit on one line, while pre-render and post-render findings put messages and hints below the location.
 
 ```text
 YAML VALIDATION
@@ -249,15 +192,9 @@ POST-RENDER VALIDATION
         Hint: Specify a version tag or image digest.
 ```
 
-Only phases with findings are displayed. Use `--verbose` to see full paths,
-column numbers, diagnostic codes, and detailed messages. Text summaries report
-errors, warnings, and rewritten files when applicable. Folder timing details
-are written to stderr.
+Only phases with findings are displayed. Use `--verbose` to see full paths, column numbers, diagnostic codes, and detailed messages. Text summaries report errors, warnings, and rewritten files when applicable. Folder timing details are written to stderr.
 
-Render findings show the rule definition and affected input when those locations
-are available. For a rule evaluated on generated Kubernetes resources, the
-affected Component identifies the render that produced them. Built-in rules
-are identified by code because they have no YAML definition.
+Render findings show the rule definition and affected input when those locations are available. For a rule evaluated on generated Kubernetes resources, the affected Component identifies the render that produced them. Built-in rules are identified by code because they have no YAML definition.
 
 ### JSON and YAML output
 
@@ -270,8 +207,7 @@ occ lint ./directory -oyaml
 
 Use `-ojson` in place of the retired `-obj` and `--obj` flags.
 
-The report contains `linter_version`, `schema_version`, and `runs`. Each run has
-the tool name `occ linter` and a `results` array. Each result can contain:
+The report contains `linter_version`, `schema_version`, and `runs`. Each run has the tool name `occ linter` and a `results` array. Each result can contain:
 
 | Field | Meaning |
 | --- | --- |
@@ -283,11 +219,7 @@ the tool name `occ linter` and a `results` array. Each result can contain:
 | `locations[].physicalLocation.region` | 1-based `startLine` and `startColumn`, when available. |
 | `suggestion` | Suggested repair and its source location, when available. |
 
-With `--fix`, JSON and YAML include `runs[0].fixes` when repairs are applied.
-Both formats contain the same findings and aggregate a folder's findings in one
-report. Logs and debug output go to stderr. Check the exit status for failures
-before validation, such as authentication errors or invalid arguments.
-The structured report uses a SARIF-like layout.
+With `--fix`, JSON and YAML include `runs[0].fixes` when repairs are applied. Both formats contain the same findings and aggregate a folder's findings in one report. Logs and debug output go to stderr. Check the exit status for failures before validation, such as authentication errors or invalid arguments. The structured report uses a SARIF-like layout.
 
 ## Exit codes and CI
 
@@ -297,24 +229,18 @@ The structured report uses a SARIF-like layout.
 | `1` | Validation errors, read/parse failures, authentication failures, or runtime failures. |
 | `2` | Usage mistake, such as an unknown option, missing path, or unavailable explicit template version. |
 
-Example CI steps, after configuring the intended CLI context and providing login
-secrets through the runner:
+Example CI steps, after configuring the intended CLI context and providing login secrets through the runner:
 
 ```sh
 occ login --client-credentials
 occ lint ./directory -ojson > lint-report.json
 ```
 
-Let the validation command's nonzero status fail the job and upload the JSON report
-even when validation fails. For shell steps with several commands, use the CI
-runner's fail-on-error behavior. Do not add `|| true` if linting should gate the
-change. Use `-q -ojson` to generate a JSON report only when errors are found.
+Let the validation command's nonzero status fail the job and upload the JSON report even when validation fails. For shell steps with several commands, use the CI runner's fail-on-error behavior. Do not add `|| true` if linting should gate the change. Use `-q -ojson` to generate a JSON report only when errors are found.
 
 ## Suppress a document diagnostic
 
-Use the diagnostic code from `--verbose` text output or the `ruleId` in a JSON
-or YAML report. A line marker applies to the same line as the diagnostic. A
-file marker applies anywhere in that file.
+Use the diagnostic code from `--verbose` text output or the `ruleId` in a JSON or YAML report. A line marker applies to the same line as the diagnostic. A file marker applies anywhere in that file.
 
 ```yaml
 metadata:
@@ -337,14 +263,9 @@ These are suppression snippets, not complete resource definitions.
 | `# occ:ignore-file <code>` | Suppress that code throughout the file. |
 | `# occ:ignore-file` | Suppress all document diagnostics in the file. |
 
-Codes can be separated by commas, whitespace, or semicolons; `all` means all codes.
-Markers must be YAML comments, not text inside a quoted value. Suppressed typo
-diagnostics are also excluded from corresponding rename repairs.
+Codes can be separated by commas, whitespace, or semicolons; `all` means all codes. Markers must be YAML comments, not text inside a quoted value. Suppressed typo diagnostics are also excluded from corresponding rename repairs.
 
-Suppression does not bypass authentication, file-read/YAML-parse failures, or the
-initial OpenChoreo-file check. Do not assume these document markers suppress
-separate bundle-level pre-render/post-render findings. Prefer specific codes over
-silencing every finding.
+Suppression does not bypass authentication, file-read/YAML-parse failures, or the initial OpenChoreo-file check. Do not assume these document markers suppress separate bundle-level pre-render/post-render findings. Prefer specific codes over silencing every finding.
 
 ### Common diagnostic codes
 
@@ -365,8 +286,7 @@ silencing every finding.
 | `missing-<path>`, `empty-<path>`, `invalid-<path>` | Missing, empty, or invalid schema field; the code includes its path. |
 | `not-openchoreo` | Explicitly selected file lacks an OpenChoreo API declaration. |
 
-This table lists common codes. Schema paths and rendering codes depend on the
-resource and rule involved.
+This table lists common codes. Schema paths and rendering codes depend on the resource and rule involved.
 
 ## Validation before applying resources
 
@@ -374,9 +294,7 @@ resource and rule involved.
 occ apply -f ./directory/project.yaml
 ```
 
-`occ apply` validates the file before submitting resources to the control plane.
-It displays human-readable diagnostics. Validation errors exit with code 1 and
-block submission. Warnings allow apply to continue.
+`occ apply` validates the file before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
 
 Use `--ignore-lint` to skip the local lint preflight:
 
@@ -384,8 +302,134 @@ Use `--ignore-lint` to skip the local lint preflight:
 occ apply -f ./directory/project.yaml --ignore-lint
 ```
 
-Apply still requires authentication, parses the YAML, and submits it through the
-normal control-plane API. Use `occ lint <folder>` to run post-render checks before applying.
+Apply still requires authentication, parses the YAML, and submits it through the normal control-plane API. Use `occ lint <folder>` to run post-render checks before applying.
+
+## Worked examples with `sample-gitops`
+
+These commands were run from the root of a temporary copy of `sample-gitops`. The Doclet Project has a misspelled `specc` field and extra blank lines, the document service uses port 80, and the collaboration workload uses `nginx` without a tag.
+
+### Validate one file
+
+```sh
+occ lint ./namespaces/default/projects/doclet/project.yaml
+```
+
+```text
+YAML VALIDATION
+  WARN  project.yaml:12  Consecutive blank lines
+  WARN  project.yaml:13  Consecutive blank lines
+  WARN  project.yaml:14  Consecutive blank lines
+  ERROR project.yaml:15  Unknown field "specc"
+
+Validation failed: 1 error(s), 3 warning(s)
+Hint: try 'occ lint -fix <folder path>'
+```
+
+### Validate the directory recursively
+
+Scan `namespaces/default` so the validation includes both project resources and platform definitions. This excerpt shows the first finding from each render phase, the validation summary, and the timing breakdown. The summary is written to stdout and timing is written to stderr. File counts depend on the checkout, and timings vary by run.
+
+```sh
+occ lint --recursive ./namespaces/default
+```
+
+```text
+PRE-RENDER VALIDATION
+  ERROR component.yaml:35
+        Demo service must use an unprivileged port (1024 or higher)
+        Rule defined at: namespaces/default/platform/component-types/service.yaml:38
+        Violating input: namespaces/default/projects/doclet/components/document-svc/component.yaml:35
+
+…
+
+POST-RENDER VALIDATION
+  ERROR workload.yaml:11
+        Deployment/collab-svc: container "main" uses image "nginx": specify an image tag, such as a version or latest, or an image digest
+        Rule: built-in (image-latest)
+        Affected Component: namespaces/default/projects/doclet/components/collab-svc/component.yaml:1
+        Violating input: namespaces/default/projects/doclet/components/collab-svc/workload.yaml:11
+        Hint: Specify an image tag, such as a version or latest, or an image digest
+
+…
+
+Validation failed: 7 file(s) with issues, 9 error(s), 3 warning(s) across 33 file(s)
+Total validation time: 131ms (8 workers)
+[scan 2ms | index 6ms | validate 122ms | print 58.209µs]
+```
+
+### Show only errors and skip post-render checks
+
+Pre-render checks still run. Quiet mode suppresses warnings, progress, the summary, and timing output.
+
+```sh
+occ lint -q --run-render-validation=skip ./namespaces/default
+```
+
+```text
+YAML VALIDATION
+  ERROR project.yaml:15  Unknown field "specc"
+
+PRE-RENDER VALIDATION
+  ERROR component.yaml:35
+        Demo service must use an unprivileged port (1024 or higher)
+        Rule defined at: namespaces/default/platform/component-types/service.yaml:38
+        Violating input: namespaces/default/projects/doclet/components/document-svc/component.yaml:35
+
+  ERROR component.yaml:16
+        Demo PostgreSQL must use port 5432
+        Rule defined at: namespaces/default/platform/component-types/database.yaml:54
+        Violating input: namespaces/default/projects/doclet/components/postgres/component.yaml:16
+```
+
+### Read a JSON report
+
+```sh
+occ lint ./namespaces/default/projects/doclet/project.yaml -ojson
+```
+
+One result from the captured report:
+
+```json
+{
+  "ruleId": "unknown-field",
+  "level": "error",
+  "message": {
+    "text": "unknown field: specc"
+  },
+  "locations": [
+    {
+      "physicalLocation": {
+        "artifactLocation": {
+          "uri": "./namespaces/default/projects/doclet/project.yaml"
+        },
+        "region": {
+          "startLine": 15,
+          "startColumn": 1
+        }
+      }
+    }
+  ]
+}
+```
+
+### See why apply was blocked
+
+The typo causes local preflight to exit with code 1 before submitting the Project. The output includes the diagnostic code, line, and column.
+
+```sh
+occ apply -f ./namespaces/default/projects/doclet/project.yaml
+```
+
+```text
+YAML VALIDATION
+  WARN  ./namespaces/default/projects/doclet/project.yaml:12:1 [consecutive-blank-lines]  consecutive blank lines
+  WARN  ./namespaces/default/projects/doclet/project.yaml:13:1 [consecutive-blank-lines]  consecutive blank lines
+  WARN  ./namespaces/default/projects/doclet/project.yaml:14:1 [consecutive-blank-lines]  consecutive blank lines
+  ERROR ./namespaces/default/projects/doclet/project.yaml:15:1 [unknown-field]  unknown field: specc
+
+Validation failed: 1 error(s), 3 warning(s)
+Hint: try 'occ lint -fix ./namespaces/default/projects/doclet/project.yaml'
+```
 
 ## Troubleshooting
 
