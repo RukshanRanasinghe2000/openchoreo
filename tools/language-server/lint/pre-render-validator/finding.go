@@ -17,11 +17,12 @@ const (
 
 // Finding represents a parameter schema validation issue.
 type Finding struct {
-	Path         string
-	Severity     Severity
-	Code         string
-	Message      string
-	Line         int
-	Column       int
-	RuleLocation *parser.SourceLocation
+	Path              string
+	Severity          Severity
+	Code              string
+	Message           string
+	Line              int
+	Column            int
+	RuleLocation      *parser.SourceLocation
+	ComponentLocation *parser.SourceLocation
 }

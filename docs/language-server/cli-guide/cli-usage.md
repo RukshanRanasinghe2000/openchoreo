@@ -119,6 +119,8 @@ Pre-render checks validate concrete resource inputs and cross-resource rules usi
 
 Folder scans also render the discovered resources and evaluate their post-render rules by default. This applies to both recursive and batch scans, including bare `occ lint` in the current directory.
 
+If the renderer encounters a rule failure already reported during pre-render validation, the report shows it once under pre-render validation. The post-render section still reports failures found only during rendering or in the generated resources.
+
 ```sh
 occ lint ./directory
 occ lint -b ./directory
@@ -172,12 +174,13 @@ occ lint ./directory/component.yaml --otext
 occ lint ./directory --otext
 ```
 
-Text output groups findings by validation phase. It shows the file name and 1-based line number when available. YAML findings fit on one line, while pre-render and post-render findings put messages and hints below the location.
+Text output groups findings by validation phase. It shows the file name and 1-based line number when available. YAML findings show the message on the same line as the location. A misspelled field can include a hint below the message when there is a single close schema match and that field is absent from the mapping. Pre-render and post-render findings put both messages and hints below the location.
 
 ```text
 YAML VALIDATION
   WARN  project.yaml:12  Consecutive blank lines
   ERROR project.yaml:15  Unknown field "specc"
+        Hint: Did you mean "spec"?
 
 PRE-RENDER VALIDATION
   ERROR component.yaml:35
@@ -320,14 +323,49 @@ YAML VALIDATION
   WARN  project.yaml:13  Consecutive blank lines
   WARN  project.yaml:14  Consecutive blank lines
   ERROR project.yaml:15  Unknown field "specc"
+        Hint: Did you mean "spec"?
 
 Validation failed: 1 error(s), 3 warning(s)
 Hint: try 'occ lint -fix <folder path>'
 ```
 
+### Identify and fix a misspelled field
+
+In a separate copy of the Project file, change the top-level key from `metadata` to `metadxata`. The linter suggests the correct key. The missing-name error is a consequence of the typo because the name is nested under the misspelled key.
+
+```sh
+occ lint ./namespaces/default/projects/doclet/project.yaml
+```
+
+```text
+YAML VALIDATION
+  ERROR project.yaml:1  metadata.name is required
+  WARN  project.yaml:12  Consecutive blank lines
+  WARN  project.yaml:13  Consecutive blank lines
+  ERROR project.yaml:3  Unknown field "metadxata"
+        Hint: Did you mean "metadata"?
+
+Validation failed: 2 error(s), 2 warning(s)
+Hint: try 'occ lint -fix <folder path>'
+```
+
+Run `--fix` to apply the suggested rename and normalize the blank lines. The next validation pass confirms the Project is valid.
+
+```sh
+occ lint --fix ./namespaces/default/projects/doclet/project.yaml
+```
+
+```text
+FIXES
+  OK    project.yaml:3  fixed field metadxata "metadxata" -> "metadata"
+  OK    project.yaml  normalized YAML formatting
+
+Validation passed: 0 warning(s) (1 file(s) rewritten)
+```
+
 ### Validate the directory recursively
 
-Scan `namespaces/default` so the validation includes both project resources and platform definitions. This excerpt shows the first finding from each render phase, the validation summary, and the timing breakdown. The summary is written to stdout and timing is written to stderr. File counts depend on the checkout, and timings vary by run.
+Scan `namespaces/default` so the validation includes both project resources and platform definitions. This excerpt shows selected findings, the validation summary, and the timing breakdown. The invalid service port appears once under pre-render validation. The NATS replica limit is checked against the generated `Deployment/nats` under post-render validation. The summary is written to stdout and timing is written to stderr. File counts depend on the checkout, and timings vary by run.
 
 ```sh
 occ lint --recursive ./namespaces/default
@@ -352,9 +390,16 @@ POST-RENDER VALIDATION
 
 …
 
-Validation failed: 7 file(s) with issues, 9 error(s), 3 warning(s) across 33 file(s)
-Total validation time: 131ms (8 workers)
-[scan 2ms | index 6ms | validate 122ms | print 58.209µs]
+  ERROR message-broker.yaml:52
+        ComponentType message-broker: Deployment/nats: Demo message broker must not exceed two replicas
+        Rule defined at: namespaces/default/platform/component-types/message-broker.yaml:52
+        Affected Component: namespaces/default/projects/doclet/components/nats/component.yaml:1
+
+…
+
+Validation failed: 5 file(s) with issues, 7 error(s), 3 warning(s) across 33 file(s)
+Total validation time: 179ms (8 workers)
+[scan 2ms | index 6ms | validate 171ms | print 52.958µs]
 ```
 
 ### Show only errors and skip post-render checks
@@ -368,6 +413,7 @@ occ lint -q --run-render-validation=skip ./namespaces/default
 ```text
 YAML VALIDATION
   ERROR project.yaml:15  Unknown field "specc"
+        Hint: Did you mean "spec"?
 
 PRE-RENDER VALIDATION
   ERROR component.yaml:35
@@ -408,7 +454,23 @@ One result from the captured report:
         }
       }
     }
-  ]
+  ],
+  "suggestion": {
+    "message": {
+      "text": "Did you mean \"spec\"?"
+    },
+    "location": {
+      "physicalLocation": {
+        "artifactLocation": {
+          "uri": "./namespaces/default/projects/doclet/project.yaml"
+        },
+        "region": {
+          "startLine": 15,
+          "startColumn": 1
+        }
+      }
+    }
+  }
 }
 ```
 
@@ -426,6 +488,7 @@ YAML VALIDATION
   WARN  ./namespaces/default/projects/doclet/project.yaml:13:1 [consecutive-blank-lines]  consecutive blank lines
   WARN  ./namespaces/default/projects/doclet/project.yaml:14:1 [consecutive-blank-lines]  consecutive blank lines
   ERROR ./namespaces/default/projects/doclet/project.yaml:15:1 [unknown-field]  unknown field: specc
+        Hint: Did you mean "spec"?
 
 Validation failed: 1 error(s), 3 warning(s)
 Hint: try 'occ lint -fix ./namespaces/default/projects/doclet/project.yaml'

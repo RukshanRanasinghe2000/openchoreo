@@ -17,6 +17,40 @@ import (
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
 )
 
+func TestLintSuggestsUnknownFieldReplacements(t *testing.T) {
+	dir, home := t.TempDir(), authenticatedHome(t)
+	t.Setenv(templateconfig.EnvConfigPath, filepath.Join(t.TempDir(), "config.json"))
+	if data, err := exec.Command("git", "init", "-q", dir).CombinedOutput(); err != nil {
+		t.Fatalf("initialize fixture: %v\n%s", err, data)
+	}
+	input := `apiVersion: openchoreo.dev/v1alpha1
+kind: Project
+metadxata:
+  name: doclet
+specc: {}
+`
+	writeFixture(t, dir, "project.yaml", input)
+	code, stdout, stderr := runCLIAt(t, dir, home, "lint", "./project.yaml")
+	if code != 1 || !strings.Contains(stdout, "Unknown field \"metadxata\"\n        Hint: Did you mean \"metadata\"?") ||
+		!strings.Contains(stdout, "Unknown field \"specc\"\n        Hint: Did you mean \"spec\"?") {
+		t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+	if raw, err := os.ReadFile(filepath.Join(dir, "project.yaml")); err != nil || string(raw) != input {
+		t.Fatalf("lint changed the input: %s, %v", raw, err)
+	}
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", "./project.yaml", "-ojson")
+	if code != 1 || !json.Valid([]byte(stdout)) || strings.Count(stdout, `"suggestion"`) != 2 {
+		t.Fatalf("structured suggestions: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+
+	input += "metadata: {name: doclet}\nspec: {}\n"
+	writeFixture(t, dir, "project.yaml", input)
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", "./project.yaml")
+	if code != 1 || !strings.Contains(stdout, "Unknown field \"specc\"") || strings.Contains(stdout, "Did you mean") {
+		t.Fatalf("existing keys: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+}
+
 func TestLintOutputFormats(t *testing.T) {
 	dir, home := t.TempDir(), authenticatedHome(t)
 	t.Setenv(templateconfig.EnvConfigPath, filepath.Join(t.TempDir(), "config.json"))

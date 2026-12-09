@@ -21,6 +21,8 @@ type Diagnostic struct {
 	Severity Severity
 	Code     string
 	Message  string
+	// SuggestedReplacement is the schema spelling of an unambiguous typo.
+	SuggestedReplacement string
 }
 
 // Diagnostics is a convenience type for a slice of Diagnostic.

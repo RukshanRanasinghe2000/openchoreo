@@ -5,7 +5,9 @@ package schema
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -13,6 +15,7 @@ import (
 
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
 )
 
 // Validate checks a YAML document root against a schema and returns
@@ -135,6 +138,7 @@ func validateMapping(node *yaml.Node, schema *FieldSchema, path string) ruleengi
 
 	// Check for unknown fields (only when schema defines properties).
 	if len(schema.Properties) > 0 {
+		var candidates []string
 		for key, e := range present {
 			if _, ok := schema.Properties[key]; !ok {
 				alreadyReported := false
@@ -145,11 +149,19 @@ func validateMapping(node *yaml.Node, schema *FieldSchema, path string) ruleengi
 					}
 				}
 				if !alreadyReported {
+					if candidates == nil {
+						candidates = slices.Collect(maps.Keys(schema.Properties))
+					}
+					replacement, _, _ := strdist.Closest(key, candidates, strdist.DefaultMaxDistance)
+					if _, exists := present[replacement]; exists {
+						replacement = ""
+					}
 					diags = append(diags, ruleengine.Diagnostic{
-						Range:    nodeRange(e.key),
-						Severity: ruleengine.SeverityError,
-						Code:     "unknown-field",
-						Message:  "unknown field: " + key,
+						Range:                nodeRange(e.key),
+						Severity:             ruleengine.SeverityError,
+						Code:                 "unknown-field",
+						Message:              "unknown field: " + key,
+						SuggestedReplacement: replacement,
 					})
 				}
 			}

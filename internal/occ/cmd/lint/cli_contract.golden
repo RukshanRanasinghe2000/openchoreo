@@ -92,6 +92,7 @@ YAML VALIDATION
   WARN  invalid.yaml:9  No resource with name "deployment/service" was found in the workspace
   ERROR typo.yaml:7  component.spec.componentType is required
   ERROR typo.yaml:7  Unknown field "componentTyp"
+        Hint: Did you mean "componentType"?
   WARN  valid.yaml:9  No resource with name "deployment/service" was found in the workspace
 
 POST-RENDER VALIDATION
@@ -124,6 +125,7 @@ YAML VALIDATION
   WARN  invalid.yaml:9  No resource with name "deployment/service" was found in the workspace
   ERROR typo.yaml:7  component.spec.componentType is required
   ERROR typo.yaml:7  Unknown field "componentTyp"
+        Hint: Did you mean "componentType"?
   WARN  valid.yaml:9  No resource with name "deployment/service" was found in the workspace
 
 POST-RENDER VALIDATION
@@ -172,6 +174,7 @@ YAML VALIDATION
   ERROR invalid.yaml:4  metadata.name "INVALID_NAME_UPPERCASE" must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character
   ERROR typo.yaml:7  component.spec.componentType is required
   ERROR typo.yaml:7  Unknown field "componentTyp"
+        Hint: Did you mean "componentType"?
 
 POST-RENDER VALIDATION
   ERROR invalid.yaml:7
@@ -200,6 +203,7 @@ YAML VALIDATION
   WARN  <FIXTURE>/invalid.yaml:9:11 [location-not-found]  no resource with name "deployment/service" was found in the workspace
   ERROR <FIXTURE>/typo.yaml:7:3 [missing-component.spec.componentType]  component.spec.componentType is required
   ERROR <FIXTURE>/typo.yaml:7:3 [unknown-field]  unknown field: componentTyp
+        Hint: Did you mean "componentType"?
   WARN  <FIXTURE>/valid.yaml:9:11 [location-not-found]  no resource with name "deployment/service" was found in the workspace
 
 POST-RENDER VALIDATION
@@ -236,6 +240,7 @@ YAML VALIDATION
   WARN  invalid.yaml:9  No resource with name "deployment/service" was found in the workspace
   ERROR typo.yaml:7  component.spec.componentType is required
   ERROR typo.yaml:7  Unknown field "componentTyp"
+        Hint: Did you mean "componentType"?
   WARN  valid.yaml:9  No resource with name "deployment/service" was found in the workspace
 
 POST-RENDER VALIDATION
@@ -461,6 +466,7 @@ YAML VALIDATION
   WARN  invalid.yaml:9  No resource with name "deployment/service" was found in the workspace
   ERROR typo.yaml:7  component.spec.componentType is required
   ERROR typo.yaml:7  Unknown field "componentTyp"
+        Hint: Did you mean "componentType"?
   WARN  valid.yaml:9  No resource with name "deployment/service" was found in the workspace
 
 POST-RENDER VALIDATION
