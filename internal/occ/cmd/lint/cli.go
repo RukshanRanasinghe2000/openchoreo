@@ -44,16 +44,6 @@ import (
 // and reads "not-set" in an unlinked build.
 func linterVersion() string { return version.Get().Version }
 
-// colorOutput controls whether glyph icons (✗/⚠/✓) are used in text output.
-// It is disabled by --no-color or the NO_COLOR environment variable.
-var colorOutput = true
-
-func init() {
-	if os.Getenv("NO_COLOR") != "" {
-		colorOutput = false
-	}
-}
-
 const usageText = `occ - OpenChoreo linter
 
 Usage:
@@ -131,8 +121,8 @@ Options:
   -p N      validate up to N files in parallel (default: number of CPUs)
   -q, --quiet
             print only errors; no output if there are none
-  -v        print verbose/debug detail to stderr
-  -no-color use plain text markers (ERROR/WARN/OK) instead of ✗/⚠/✓
+  -v        include full diagnostic locations and codes, plus debug detail
+  -no-color accepted for compatibility; text output uses plain severity labels
 
 Suppression:
   Diagnostics can be suppressed with comments in the YAML file:
@@ -241,7 +231,6 @@ type validateFlags struct {
 	parallel        int
 	quiet           bool
 	verbose         bool
-	noColor         bool
 	templateVersion string
 	fix             bool
 	render          bool
@@ -251,9 +240,6 @@ type validateFlags struct {
 // runValidate validates the target using the parsed CLI options.
 func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 	cfg := fixConfig{enabled: f.fix, maxDistance: 3}
-	if f.noColor {
-		colorOutput = false
-	}
 
 	resolvedVersion, versionSource := resolveTemplateVersion(f.templateVersion, f.quiet, stderr)
 	if resolvedVersion == "" {
@@ -274,7 +260,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 	if err != nil {
 		report := newValidationReport(path)
 		report.problem = failedFile(path, "file-read-error", err.Error()).problem
-		return report.write(f.output, f.quiet, stdout, stderr)
+		return report.write(f.output, f.quiet, f.verbose, stdout, stderr)
 	}
 	if info.IsDir() && !f.batch && !f.recursive {
 		fmt.Fprintf(stderr, "Error: %s is a folder; use -b to validate all YAML files or -r to scan subfolders\n\n", path)
@@ -290,7 +276,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 		cfg.schemaScope = targetschema.NewScope(scopeRoot, sources)
 	}
 	if info.IsDir() {
-		return collectFolderReport(path, f, cfg).write(f.output, f.quiet, stdout, stderr)
+		return collectFolderReport(path, f, cfg).write(f.output, f.quiet, f.verbose, stdout, stderr)
 	}
 
 	report := collectFileReport(path, cfg)
@@ -300,7 +286,7 @@ func runValidate(f validateFlags, path string, stdout, stderr io.Writer) error {
 			report.collectRuntimeFindings(siblings, f.render)
 		}
 	}
-	return report.write(f.output, f.quiet, stdout, stderr)
+	return report.write(f.output, f.quiet, f.verbose, stdout, stderr)
 }
 
 // ValidateForApply runs the single-file document preflight used by occ apply.
@@ -330,6 +316,9 @@ func runPostRenderValidation(files []string) []diagnosticJSON {
 	out := make([]diagnosticJSON, 0, len(findings))
 	for _, f := range findings {
 		d := diagnosticJSON{File: f.Path, Severity: f.Severity, Code: f.Code, Line: f.Line, Column: f.Column, Message: f.Message}
+		d.RuleLocation = f.RuleLocation
+		d.AffectedLocation = f.AffectedLocation
+		d.BuiltinRule = f.BuiltinRule
 		if f.Fix != "" {
 			d.Suggestion = &sarifSuggestion{
 				Message:  sarifMessage{Text: f.Fix},
@@ -349,12 +338,13 @@ func runPreRenderValidation(files []string) []diagnosticJSON {
 	out := make([]diagnosticJSON, 0, len(findings))
 	for _, f := range findings {
 		out = append(out, diagnosticJSON{
-			File:     f.Path,
-			Severity: string(f.Severity),
-			Code:     f.Code,
-			Line:     f.Line,
-			Column:   f.Column,
-			Message:  f.Message,
+			File:         f.Path,
+			Severity:     string(f.Severity),
+			Code:         f.Code,
+			Line:         f.Line,
+			Column:       f.Column,
+			Message:      f.Message,
+			RuleLocation: f.RuleLocation,
 		})
 	}
 	return out
@@ -634,43 +624,6 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	report.collectRuntimeFindings(files, !f.skipRender)
 	folder.timing.validate = time.Since(start)
 	return report
-}
-
-func iconFor(s ruleengine.Severity) string {
-	if !colorOutput {
-		switch s {
-		case ruleengine.SeverityError:
-			return "ERROR"
-		case ruleengine.SeverityWarning:
-			return "WARN"
-		case ruleengine.SeverityInfo:
-			return "INFO"
-		case ruleengine.SeverityHint:
-			return "HINT"
-		default:
-			return "OK"
-		}
-	}
-	switch s {
-	case ruleengine.SeverityError:
-		return "✗"
-	case ruleengine.SeverityWarning:
-		return "⚠"
-	case ruleengine.SeverityInfo:
-		return "ℹ"
-	case ruleengine.SeverityHint:
-		return "➜"
-	default:
-		return "?"
-	}
-}
-
-// okMarker returns the glyph (or plain text) used to mark a clean result.
-func okMarker() string {
-	if !colorOutput {
-		return "OK"
-	}
-	return "✓"
 }
 
 // Preserve pipeline errors and omit only new runtime findings already represented

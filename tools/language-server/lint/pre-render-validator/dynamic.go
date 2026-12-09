@@ -136,7 +136,13 @@ func (snapshotValidator) Validate(ctx context.Context, r Resource, _ *Validation
 			findings = append(findings, validateDefinitionNode(r, k, defs, true)...)
 		}
 	}
-	findings = append(findings, validateEmbeddedBindings(ctx, r, definition, values, nil, false, func(k, n string) []*yaml.Node { return definitions[k+":"+n] })...)
+	findings = append(findings, validateEmbeddedBindings(ctx, r, ruleDefinition{r.Path, definition}, values, nil, false, func(k, n string) []ruleDefinition {
+		var matches []ruleDefinition
+		for _, spec := range definitions[k+":"+n] {
+			matches = append(matches, ruleDefinition{r.Path, spec})
+		}
+		return matches
+	})...)
 	instances := nodeAt(spec, "componentProfile", valueTraits)
 	if instances != nil && instances.Kind == yaml.SequenceNode {
 		for _, instance := range instances.Content {
@@ -155,7 +161,7 @@ func (snapshotValidator) Validate(ctx context.Context, r Resource, _ *Validation
 				continue
 			}
 			findings = append(findings, validateValueNode(r, section, nodeAt(instance, valueParameters), "embedded trait "+key)...)
-			findings = append(findings, evaluateRulesAt(ctx, r, candidates[0], nodeAt(instance, valueParameters), nil, false, scalar(nodeAt(instance, "kind")))...)
+			findings = append(findings, evaluateRulesAt(ctx, r, ruleDefinition{r.Path, candidates[0]}, nodeAt(instance, valueParameters), nil, false, scalar(nodeAt(instance, "kind")))...)
 		}
 	}
 	return findings
@@ -206,21 +212,21 @@ func (environmentValidator) Validate(ctx context.Context, r Resource, c *Validat
 	}
 	findings := validateEnvironmentNode(r, section, nodeAt(r.Document.Spec, values), release+" "+name)
 	if release == valueComponentRelease {
-		findings = append(findings, evaluateRulesAt(ctx, r, nodeAt(frozen, definition, "spec"), nodeAt(frozen, "componentProfile", valueParameters), nodeAt(r.Document.Spec, values), true, valueComponentType)...)
+		findings = append(findings, evaluateRulesAt(ctx, r, ruleDefinition{candidates[0].Path, nodeAt(frozen, definition, "spec")}, nodeAt(frozen, "componentProfile", valueParameters), nodeAt(r.Document.Spec, values), true, valueComponentType)...)
 	}
 	if release == valueProjectRelease {
-		findings = append(findings, evaluateRulesAt(ctx, r, nodeAt(frozen, definition, "spec"), nodeAt(frozen, valueParameters), nodeAt(r.Document.Spec, values), true, valueProjectType)...)
+		findings = append(findings, evaluateRulesAt(ctx, r, ruleDefinition{candidates[0].Path, nodeAt(frozen, definition, "spec")}, nodeAt(frozen, valueParameters), nodeAt(r.Document.Spec, values), true, valueProjectType)...)
 	}
 	if release != valueComponentRelease {
 		return findings
 	}
-	findings = append(findings, validateEmbeddedBindings(ctx, r, nodeAt(frozen, "componentType", "spec"), nodeAt(frozen, "componentProfile", valueParameters), nodeAt(r.Document.Spec, values), true, func(k, n string) []*yaml.Node {
-		var matches []*yaml.Node
+	findings = append(findings, validateEmbeddedBindings(ctx, r, ruleDefinition{candidates[0].Path, nodeAt(frozen, "componentType", "spec")}, nodeAt(frozen, "componentProfile", valueParameters), nodeAt(r.Document.Spec, values), true, func(k, n string) []ruleDefinition {
+		var matches []ruleDefinition
 		traits := nodeAt(frozen, valueTraits)
 		if traits != nil && traits.Kind == yaml.SequenceNode {
 			for _, t := range traits.Content {
 				if scalar(nodeAt(t, "kind")) == k && scalar(nodeAt(t, "name")) == n {
-					matches = append(matches, nodeAt(t, "spec"))
+					matches = append(matches, ruleDefinition{candidates[0].Path, nodeAt(t, "spec")})
 				}
 			}
 		}
@@ -249,7 +255,7 @@ func (environmentValidator) Validate(ctx context.Context, r Resource, c *Validat
 		}
 		instanceName := scalar(nodeAt(instance, "instanceName"))
 		findings = append(findings, validateEnvironmentNode(r, section, nodeAt(r.Document.Spec, "traitEnvironmentConfigs", instanceName), "trait "+instanceName)...)
-		findings = append(findings, evaluateRulesAt(ctx, r, nodeAt(matches[0], "spec"), nodeAt(instance, valueParameters), nodeAt(r.Document.Spec, "traitEnvironmentConfigs", instanceName), true, valueTrait)...)
+		findings = append(findings, evaluateRulesAt(ctx, r, ruleDefinition{candidates[0].Path, nodeAt(matches[0], "spec")}, nodeAt(instance, valueParameters), nodeAt(r.Document.Spec, "traitEnvironmentConfigs", instanceName), true, valueTrait)...)
 	}
 	return findings
 }

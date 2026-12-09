@@ -7,26 +7,34 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"path/filepath"
+	"regexp"
 	"slices"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"sigs.k8s.io/yaml"
 
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
 )
 
 // diagnosticJSON is the internal machine-readable form of a single validation
 // issue, converted into the report structure before printing.
 type diagnosticJSON struct {
-	File       string `json:"file"`
-	Severity   string `json:"severity"`
-	Code       string `json:"code"`
-	Line       int    `json:"line"`
-	Column     int    `json:"column"`
-	Message    string `json:"message"`
-	Suggestion *sarifSuggestion
+	File             string `json:"file"`
+	Severity         string `json:"severity"`
+	Code             string `json:"code"`
+	Line             int    `json:"line"`
+	Column           int    `json:"column"`
+	Message          string `json:"message"`
+	Suggestion       *sarifSuggestion
+	RuleLocation     *parser.SourceLocation
+	AffectedLocation *parser.SourceLocation
+	BuiltinRule      bool
 }
 
 // sarifLog is the top-level structured report object.
@@ -83,11 +91,12 @@ type sarifDriver struct {
 }
 
 type sarifResult struct {
-	RuleID     string           `json:"ruleId"`
-	Level      string           `json:"level"`
-	Message    sarifMessage     `json:"message"`
-	Locations  []sarifLocation  `json:"locations"`
-	Suggestion *sarifSuggestion `json:"suggestion,omitempty"`
+	RuleID           string           `json:"ruleId"`
+	Level            string           `json:"level"`
+	Message          sarifMessage     `json:"message"`
+	Locations        []sarifLocation  `json:"locations"`
+	Suggestion       *sarifSuggestion `json:"suggestion,omitempty"`
+	RelatedLocations []sarifLocation  `json:"relatedLocations,omitempty"`
 }
 
 type sarifSuggestion struct {
@@ -101,6 +110,7 @@ type sarifMessage struct {
 
 type sarifLocation struct {
 	PhysicalLocation sarifPhysicalLocation `json:"physicalLocation"`
+	Message          *sarifMessage         `json:"message,omitempty"`
 }
 
 type sarifPhysicalLocation struct {
@@ -120,13 +130,24 @@ type sarifRegion struct {
 func buildSARIF(data []diagnosticJSON, fixes []fixReport, schemaVersion string) sarifLog {
 	results := make([]sarifResult, 0, len(data))
 	for _, d := range data {
-		results = append(results, sarifResult{
+		result := sarifResult{
 			RuleID:     d.Code,
 			Level:      sarifLevel(d.Severity),
 			Message:    sarifMessage{Text: d.Message},
 			Locations:  []sarifLocation{sourceLocation(d.File, d.Line, d.Column)},
 			Suggestion: d.Suggestion,
-		})
+		}
+		if d.RuleLocation != nil && d.RuleLocation.Path != "" {
+			loc := sourceLocation(d.RuleLocation.Path, d.RuleLocation.Line, d.RuleLocation.Column)
+			loc.Message = &sarifMessage{Text: "Rule definition"}
+			result.RelatedLocations = append(result.RelatedLocations, loc)
+		}
+		if d.AffectedLocation != nil && d.AffectedLocation.Path != "" {
+			loc := sourceLocation(d.AffectedLocation.Path, d.AffectedLocation.Line, d.AffectedLocation.Column)
+			loc.Message = &sarifMessage{Text: "Affected Component"}
+			result.RelatedLocations = append(result.RelatedLocations, loc)
+		}
+		results = append(results, result)
 	}
 	return sarifLog{
 		LinterVersion: linterVersion(),
@@ -159,68 +180,24 @@ func sarifLevel(sev string) string {
 	}
 }
 
-func printFixReport(w io.Writer, out fileOutcome, includePath bool) {
-	if len(out.fixes) == 0 && len(out.skipped) == 0 {
-		return
-	}
-
-	if len(out.fixes) > 0 {
-		for _, f := range out.fixes {
-			var line string
-			switch {
-			case includePath:
-				line = fmt.Sprintf("  %s %s: %s", okMarker(), out.path, f.Message)
-			case f.Line > 0:
-				line = fmt.Sprintf("  %s %s (%d:%d)", okMarker(), f.Message, f.Line, f.Column)
-			default:
-				line = fmt.Sprintf("  %s %s", okMarker(), f.Message)
-			}
-			fmt.Fprintln(w, line)
+func printFixes(w io.Writer, files []fileOutcome, detailed bool) {
+	headerPrinted := false
+	for _, file := range files {
+		if len(file.fixes) == 0 && len(file.skipped) == 0 {
+			continue
 		}
-		fmt.Fprintf(w, "  %s %d issue(s) fixed in %s\n", okMarker(), len(out.fixes), out.path)
-	}
-
-	// A candidate that was left alone is reported too, so a typo that is still
-	// in the file is never mistaken for a missed repair.
-	for _, reason := range out.skipped {
-		fmt.Fprintf(w, "  %s skipped %s\n", iconFor(ruleengine.SeverityWarning), reason)
-	}
-}
-
-func printFileOutcome(w io.Writer, out fileOutcome, includePath bool) {
-	if out.problem != nil {
-		fmt.Fprintf(w, "File: %s\n", out.path)
-		printDiagnostic(w, *out.problem, false)
-		fmt.Fprintln(w)
-		return
-	}
-	if includePath && out.errs == 0 && out.warns == 0 && len(out.fixes) == 0 && len(out.results) > 0 {
-		return
-	}
-
-	fmt.Fprintf(w, "File: %s\n\n", out.path)
-
-	printFixReport(w, out, includePath)
-
-	if len(out.results) == 0 {
-		fmt.Fprintf(w, "  %s No documents found in file\n", iconFor(ruleengine.SeverityWarning))
-		fmt.Fprintln(w)
-	}
-
-	for i, res := range out.results {
-		kind := res.Kind
-		if kind == "" {
-			kind = "unknown"
+		if !headerPrinted {
+			fmt.Fprintln(w, "FIXES")
+			headerPrinted = true
 		}
-		fmt.Fprintf(w, "Document %d: %s\n", i, kind)
-
-		if len(res.Diagnostics) == 0 {
-			fmt.Fprintf(w, "  %s No issues found\n", okMarker())
-		} else {
-			for _, d := range res.Diagnostics {
-				printDiagnostic(w, ruleDiagnostic(out.path, d), includePath)
-			}
+		for _, fix := range file.fixes {
+			fmt.Fprintf(w, "  %-5s %s  %s\n", "OK", textLocation(file.path, fix.Line, fix.Column, detailed), fix.Message)
 		}
+		for _, reason := range file.skipped {
+			fmt.Fprintf(w, "  %-5s %s  Skipped %s\n", "WARN", textLocation(file.path, 0, 0, detailed), reason)
+		}
+	}
+	if headerPrinted {
 		fmt.Fprintln(w)
 	}
 }
@@ -325,7 +302,7 @@ func (r ValidationReport) totals() reportTotals {
 	return totals
 }
 
-func (r ValidationReport) findings() []diagnosticJSON {
+func (r ValidationReport) yamlFindings() []diagnosticJSON {
 	var findings []diagnosticJSON
 	if r.problem != nil {
 		findings = append(findings, *r.problem)
@@ -336,14 +313,12 @@ func (r ValidationReport) findings() []diagnosticJSON {
 		}
 		findings = append(findings, diagnosticsJSON(file.path, file.results)...)
 	}
-	findings = append(findings, r.preRender...)
-	findings = append(findings, r.postRender...)
 	return findings
 }
 
-func (r ValidationReport) write(format outputFormat, quiet bool, stdout, stderr io.Writer) error {
-	if !quiet && format == outputText {
-		return r.WriteText(stdout, stderr)
+func (r ValidationReport) write(format outputFormat, quiet, verbose bool, stdout, stderr io.Writer) error {
+	if format == outputText {
+		return r.writeText(stdout, stderr, quiet, verbose && !quiet)
 	}
 
 	hasErrors := r.totals().errors > 0
@@ -351,21 +326,14 @@ func (r ValidationReport) write(format outputFormat, quiet bool, stdout, stderr 
 		return nil
 	}
 
-	findings := r.findings()
+	findings := r.yamlFindings()
+	findings = append(findings, r.preRender...)
+	findings = append(findings, r.postRender...)
 	var fixes []fixReport
 	if quiet {
 		findings = slices.DeleteFunc(findings, func(finding diagnosticJSON) bool {
 			return finding.Severity != valueError
 		})
-		if format == outputText {
-			if r.problem != nil {
-				stdout = stderr
-			}
-			for _, finding := range findings {
-				printDiagnostic(stdout, finding, true)
-			}
-			return ErrFindings
-		}
 	} else {
 		for _, file := range r.files {
 			fixes = append(fixes, fixReports(file.path, file.fixes)...)
@@ -394,13 +362,23 @@ func (r ValidationReport) write(format outputFormat, quiet bool, stdout, stderr 
 // WriteText renders the report for terminal users and returns its validation
 // status. It is shared by occ lint and the apply preflight.
 func (r ValidationReport) WriteText(stdout, stderr io.Writer) error {
+	return r.writeText(stdout, stderr, false, true)
+}
+
+func (r ValidationReport) writeText(stdout, stderr io.Writer, quiet, detailed bool) error {
+	totals := r.totals()
+	if quiet && totals.errors == 0 {
+		return nil
+	}
+
+	yamlFindings := r.yamlFindings()
 	if r.problem != nil {
-		printDiagnostic(stderr, *r.problem, true)
+		printTextSection(stderr, "YAML VALIDATION", yamlFindings, false, quiet, detailed)
 		return ErrFindings
 	}
 
 	start := time.Now()
-	if folder := r.folder; folder != nil {
+	if folder := r.folder; folder != nil && !quiet {
 		if len(r.files) == 0 {
 			fmt.Fprintf(stdout, "No OpenChoreo YAML files found in %s\n", r.target)
 			return nil
@@ -411,13 +389,16 @@ func (r ValidationReport) WriteText(stdout, stderr io.Writer) error {
 		fmt.Fprintf(stdout, "Validating %d YAML file(s) in %s\n\n", len(r.files), r.target)
 	}
 
-	for _, file := range r.files {
-		printFileOutcome(stdout, file, r.folder != nil)
+	if !quiet {
+		printFixes(stdout, r.files, detailed)
 	}
-	printRuntimeFindings(stdout, "Pre-render validation", r.preRender, r.folder != nil)
-	printRuntimeFindings(stdout, "Post-render validation", r.postRender, r.folder != nil)
+	printTextSection(stdout, "YAML VALIDATION", yamlFindings, false, quiet, detailed)
+	printTextSection(stdout, "PRE-RENDER VALIDATION", r.preRender, true, quiet, detailed)
+	printTextSection(stdout, "POST-RENDER VALIDATION", r.postRender, true, quiet, detailed)
+	if quiet {
+		return ErrFindings
+	}
 
-	totals := r.totals()
 	var note string
 	if totals.rewritten > 0 {
 		note = fmt.Sprintf(" (%d file(s) rewritten)", totals.rewritten)
@@ -445,47 +426,115 @@ func (r ValidationReport) WriteText(stdout, stderr io.Writer) error {
 	return nil
 }
 
-func printRuntimeFindings(w io.Writer, title string, findings []diagnosticJSON, showHeading bool) {
-	if len(findings) == 0 {
-		return
-	}
-	if showHeading {
-		fmt.Fprintf(w, "%s:\n\n", title)
-	}
+func printTextSection(w io.Writer, title string, findings []diagnosticJSON, multiline, quiet, detailed bool) {
+	printed := false
 	for _, finding := range findings {
-		printDiagnostic(w, finding, true)
+		if quiet && finding.Severity != valueError {
+			continue
+		}
+		if !printed {
+			fmt.Fprintln(w, title)
+		} else if multiline {
+			fmt.Fprintln(w)
+		}
+		printTextFinding(w, finding, multiline, detailed)
+		printed = true
 	}
-	if showHeading {
+	if printed {
 		fmt.Fprintln(w)
 	}
 }
 
-func printDiagnostic(w io.Writer, d diagnosticJSON, includePath bool) {
-	severity := ruleengine.SeverityError
-	switch d.Severity {
-	case valueWarning:
-		severity = ruleengine.SeverityWarning
-	case "info":
-		severity = ruleengine.SeverityInfo
-	case "hint":
-		severity = ruleengine.SeverityHint
+const findingIndent = "        "
+
+func printTextFinding(w io.Writer, d diagnosticJSON, multiline, detailed bool) {
+	severity := strings.ToUpper(d.Severity)
+	if d.Severity == valueWarning {
+		severity = "WARN"
 	}
-	fmt.Fprintf(w, "  %s", iconFor(severity))
-	if includePath {
-		fmt.Fprintf(w, " %s", d.File)
-	}
-	if d.Line > 0 {
-		separator := " "
-		if includePath {
-			separator = ":"
-		}
-		fmt.Fprintf(w, "%s%d:%d", separator, d.Line, d.Column)
-	}
-	if d.Code != "" {
+	fmt.Fprintf(w, "  %-5s %s", severity, textLocation(d.File, d.Line, d.Column, detailed))
+	if detailed && d.Code != "" {
 		fmt.Fprintf(w, " [%s]", d.Code)
 	}
-	fmt.Fprintf(w, " %s\n", d.Message)
-	if d.Suggestion != nil {
-		fmt.Fprintf(w, "    Hint: %s\n", d.Suggestion.Message.Text)
+	separator := "  "
+	if multiline {
+		separator = "\n" + findingIndent
 	}
+	message := d.Message
+	if !detailed {
+		message = compactMessage(d)
+	}
+	fmt.Fprintln(w, separator+strings.ReplaceAll(message, "\n", "\n"+findingIndent))
+	if d.RuleLocation != nil && d.RuleLocation.Path != "" {
+		fmt.Fprintf(w, "%sRule defined at: %s\n", findingIndent, relatedTextLocation(*d.RuleLocation, detailed))
+	} else if d.BuiltinRule {
+		fmt.Fprintf(w, "%sRule: built-in (%s)\n", findingIndent, d.Code)
+	}
+	if d.AffectedLocation != nil && d.AffectedLocation.Path != "" {
+		fmt.Fprintf(w, "%sAffected Component: %s\n", findingIndent, relatedTextLocation(*d.AffectedLocation, detailed))
+	}
+	// The heading stays short. Show the full input path on its own line when
+	// the finding points at input and that path contains more than a filename.
+	if (d.BuiltinRule || d.RuleLocation != nil && d.AffectedLocation == nil) && !detailed && d.File != filepath.Base(d.File) {
+		loc := parser.SourceLocation{Path: d.File, Position: parser.Position{Line: d.Line, Column: d.Column}}
+		fmt.Fprintf(w, "%sViolating input: %s\n", findingIndent, relatedTextLocation(loc, detailed))
+	}
+	if d.Suggestion != nil {
+		hint := d.Suggestion.Message.Text
+		if !detailed {
+			hint = sentenceCase(hint)
+		}
+		fmt.Fprintf(w, "%sHint: %s\n", findingIndent, strings.ReplaceAll(hint, "\n", "\n"+findingIndent))
+	}
+}
+
+func relatedTextLocation(loc parser.SourceLocation, detailed bool) string {
+	if !detailed {
+		loc.Column = 0
+	}
+	return textLocation(loc.Path, loc.Line, loc.Column, true)
+}
+
+func textLocation(path string, line, column int, detailed bool) string {
+	if !detailed && path != "" {
+		path = filepath.Base(path)
+	}
+	if line <= 0 {
+		return path
+	}
+	if detailed && column > 0 {
+		return fmt.Sprintf("%s:%d:%d", path, line, column)
+	}
+	return fmt.Sprintf("%s:%d", path, line)
+}
+
+// The renderer includes the CEL expression before the user-authored policy
+// message. Keep the full diagnostic for verbose and structured output.
+var ruleFailurePrefix = regexp.MustCompile(`^(?:component type validation failed: )?rule\[\d+\] "(?:[^"\\]|\\.)*" evaluated to false: `)
+
+func compactMessage(d diagnosticJSON) string {
+	message := d.Message
+	switch d.Code {
+	case "unknown-field":
+		if field, ok := strings.CutPrefix(message, "unknown field: "); ok {
+			return fmt.Sprintf("Unknown field %q", field)
+		}
+	case "pre-render-validation-failed", "post-render-error":
+		// Keep compound errors intact so each failed expression stays attributable.
+		if !strings.Contains(message, "\n") {
+			if prefix := ruleFailurePrefix.FindString(message); prefix != "" && len(prefix) < len(message) {
+				message = message[len(prefix):]
+			}
+		}
+	}
+	return sentenceCase(message)
+}
+
+func sentenceCase(message string) string {
+	firstWord, _, _ := strings.Cut(message, " ")
+	if firstWord == "" || strings.ContainsAny(firstWord, "./[") {
+		return message
+	}
+	first, size := utf8.DecodeRuneInString(message)
+	return string(unicode.ToUpper(first)) + message[size:]
 }

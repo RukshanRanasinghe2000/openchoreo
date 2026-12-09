@@ -42,7 +42,7 @@ func TestLintOutputFormats(t *testing.T) {
 	for _, target := range targets {
 		t.Run(target.name, func(t *testing.T) {
 			code, text, stderr := runCLIAt(t, dir, home, "lint", target.path)
-			if code != 1 || strings.Count(text, "[name-invalid]") != target.findings {
+			if code != 1 || strings.Count(text, "must consist of lowercase alphanumeric characters") != target.findings {
 				t.Fatalf("default text exit=%d stdout=%s stderr=%s", code, text, stderr)
 			}
 			var expected any
@@ -135,7 +135,7 @@ func TestQuietLintOutput(t *testing.T) {
 	writeFixture(t, dir, "invalid.yaml", invalidComponent)
 	warningDir := t.TempDir()
 	writeFixture(t, warningDir, "valid.yaml", validComponent)
-	if code, stdout, stderr := runCLIAt(t, warningDir, home, "lint", "--run-render-validation=skip", "."); code != 0 || !strings.Contains(stdout, "[location-not-found]") {
+	if code, stdout, stderr := runCLIAt(t, warningDir, home, "lint", "--run-render-validation=skip", "."); code != 0 || !strings.Contains(stdout, "No resource with name") {
 		t.Fatalf("expected a warning-only fixture: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	for _, format := range []string{"text", "json", "yaml"} {
@@ -147,15 +147,20 @@ func TestQuietLintOutput(t *testing.T) {
 				t.Fatalf("warning-only directory: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 			}
 			code, stdout, stderr := runCLIAt(t, dir, home, "lint", "-q", "-rv=skip", "-o", format, ".")
-			if code != 1 || stderr != "" || !strings.Contains(stdout, "name-invalid") ||
-				strings.Contains(stdout, "location-not-found") || strings.Contains(stdout, "Validation failed") {
+			errorText, warningText := "name-invalid", "location-not-found"
+			if format == "text" {
+				errorText = "ERROR invalid.yaml:4  metadata.name"
+				warningText = "No resource with name"
+			}
+			if code != 1 || stderr != "" || !strings.Contains(stdout, errorText) ||
+				strings.Contains(stdout, warningText) || strings.Contains(stdout, "Validation failed") {
 				t.Fatalf("invalid directory: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 			}
 		})
 	}
 
 	code, stdout, stderr := runCLIAt(t, dir, home, "lint", "-q", "./invalid.yaml")
-	if code != 1 || stderr != "" || !strings.Contains(stdout, "invalid.yaml:4:3 [name-invalid]") {
+	if code != 1 || stderr != "" || !strings.Contains(stdout, "YAML VALIDATION\n  ERROR invalid.yaml:4  metadata.name") {
 		t.Fatalf("invalid file: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 }
@@ -197,8 +202,12 @@ func TestStructuredOutputPreservesRepairsAndRenderSuggestions(t *testing.T) {
 
 	for _, format := range []string{"json", "yaml", "text"} {
 		code, stdout, stderr := runCLIAt(t, dir, home, "lint", "--render", "-o", format, path)
-		if code != 1 || !strings.Contains(stdout, "post-render-error") ||
-			!strings.Contains(stdout, "add the missing component type or correct spec.componentType") {
+		finding, hint := "post-render-error", "add the missing component type or correct spec.componentType"
+		if format == "text" {
+			finding = "POST-RENDER VALIDATION\n  ERROR component.yaml:7"
+			hint = "        Hint: Add the missing component type or correct spec.componentType"
+		}
+		if code != 1 || !strings.Contains(stdout, finding) || !strings.Contains(stdout, hint) {
 			t.Fatalf("%s missed render guidance: exit=%d stdout=%s stderr=%s", format, code, stdout, stderr)
 		}
 	}

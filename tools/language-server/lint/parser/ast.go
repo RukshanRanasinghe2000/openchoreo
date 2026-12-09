@@ -15,6 +15,12 @@ type Position struct {
 	Column int
 }
 
+// SourceLocation identifies a position in a YAML source file.
+type SourceLocation struct {
+	Path string
+	Position
+}
+
 // Range represents a span in source text.
 type Range struct {
 	Start Position

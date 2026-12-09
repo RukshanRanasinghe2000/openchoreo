@@ -124,13 +124,12 @@ Place options before or after the file or directory path.
 | `--run-render-validation=skip`, `-rv=skip` | Skip post-render checks. Pre-render checks still run. |
 | `-p N`, `--parallel N` | Set folder-validation workers; default follows Go's available processor parallelism. |
 | `-q`, `--quiet` | Print only errors in the selected output format. Successful scans, including warning-only scans, produce no output. |
-| `-v`, `--verbose` | Write debug details such as path, worker count, and template selection to stderr. |
-| `--no-color` | Use `ERROR`, `WARN`, and `OK` instead of glyph icons. |
+| `-v`, `--verbose` | Include full paths, columns, and diagnostic codes in text output. Write debug details to stderr. |
+| `--no-color` | Accepted for compatibility. Text output uses plain severity labels by default. |
 | `-h`, `--help` | Show help. |
 
 The single-dash long forms `-fix`, `-no-color`, and
 `-template-version` are also supported. Use `--render` with two dashes.
-The `NO_COLOR` environment variable also enables plain text markers.
 
 Examples:
 
@@ -228,16 +227,37 @@ occ lint ./directory/component.yaml --otext
 occ lint ./directory --otext
 ```
 
-Omitting the output option also produces text. Findings include a location,
-diagnostic code, and explanation. For example:
+Text output groups findings by validation phase. It shows the file name and
+1-based line number when available. YAML findings fit on one line, while
+pre-render and post-render findings put messages and hints below the location.
 
 ```text
-ERROR 4:9 [name-invalid] metadata.name "MY_APP" must consist of lowercase ...
+YAML VALIDATION
+  WARN  project.yaml:12  Consecutive blank lines
+  ERROR project.yaml:15  Unknown field "specc"
+
+PRE-RENDER VALIDATION
+  ERROR component.yaml:35
+        Service port must be 1024 or higher.
+        Rule defined at: platform/component-types/service.yaml:24
+
+POST-RENDER VALIDATION
+  ERROR workload.yaml:11
+        Container "main" uses an invalid image reference.
+        Rule: built-in (image-latest)
+        Affected Component: projects/doclet/components/collab-svc/component.yaml:1
+        Hint: Specify a version tag or image digest.
 ```
 
-This example is abbreviated. Line and column numbers are 1-based. Folder reports
-include file paths. Text summaries report errors, warnings, and rewritten files
-when applicable. Folder timing details are written to stderr.
+Only phases with findings are displayed. Use `--verbose` to see full paths,
+column numbers, diagnostic codes, and detailed messages. Text summaries report
+errors, warnings, and rewritten files when applicable. Folder timing details
+are written to stderr.
+
+Render findings show the rule definition and affected input when those locations
+are available. For a rule evaluated on generated Kubernetes resources, the
+affected Component identifies the render that produced them. Built-in rules
+are identified by code because they have no YAML definition.
 
 ### JSON and YAML output
 
@@ -256,6 +276,7 @@ the tool name `occ linter` and a `results` array. Each result can contain:
 | Field | Meaning |
 | --- | --- |
 | `ruleId` | Diagnostic code, for example `unknown-field`. |
+| `relatedLocations` | Rule definition and affected Component locations, when available. |
 | `level` | `error`, `warning`, or `note` for informational/hint findings. |
 | `message.text` | Description of the problem. |
 | `locations[].physicalLocation.artifactLocation.uri` | Source-file location. |
@@ -291,8 +312,9 @@ change. Use `-q -ojson` to generate a JSON report only when errors are found.
 
 ## Suppress a document diagnostic
 
-Use the exact code printed in the finding. A line marker must be on the same line
-as the diagnostic; a file marker applies anywhere in that file.
+Use the diagnostic code from `--verbose` text output or the `ruleId` in a JSON
+or YAML report. A line marker applies to the same line as the diagnostic. A
+file marker applies anywhere in that file.
 
 ```yaml
 metadata:
@@ -343,9 +365,8 @@ silencing every finding.
 | `missing-<path>`, `empty-<path>`, `invalid-<path>` | Missing, empty, or invalid schema field; the code includes its path. |
 | `not-openchoreo` | Explicitly selected file lacks an OpenChoreo API declaration. |
 
-This table lists common codes, not every runtime/policy finding. Copy the actual
-code from text output or JSON `ruleId`; schema paths and rendering codes depend
-on the resource and rule involved.
+This table lists common codes. Schema paths and rendering codes depend on the
+resource and rule involved.
 
 ## Validation before applying resources
 

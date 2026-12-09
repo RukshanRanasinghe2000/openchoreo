@@ -18,7 +18,8 @@ import (
 
 // validateEmbeddedBindings resolves only bindings with concrete, available
 // inputs through the production resolver. It never manufactures context roots.
-func validateEmbeddedBindings(ctx context.Context, r Resource, definition, parameters, configs *yaml.Node, envAvailable bool, lookup func(string, string) []*yaml.Node) []Finding {
+func validateEmbeddedBindings(ctx context.Context, r Resource, source ruleDefinition, parameters, configs *yaml.Node, envAvailable bool, lookup func(string, string) []ruleDefinition) []Finding {
+	definition := source.spec
 	bindings := nodeAt(definition, valueTraits)
 	if bindings == nil || bindings.Kind != yaml.SequenceNode {
 		return nil
@@ -38,6 +39,8 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, definition, param
 		activation[valueEnvironmentConfigs] = env
 	}
 	engine := template.NewEngineWithOptions(template.WithCELExtensions(pipelinecontext.CELExtensions()...))
+	bindingResource := r
+	bindingResource.Path = source.path
 	var findings []Finding
 	for _, binding := range bindings.Content {
 		kind := scalar(nodeAt(binding, "kind"))
@@ -48,7 +51,7 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, definition, param
 		defs := lookup(kind, name)
 		if len(defs) != 1 {
 			if len(defs) > 1 {
-				findings = append(findings, nodeFinding(r, binding, "pre-render-ambiguous-definition", "ambiguous embedded trait "+name))
+				findings = append(findings, nodeFinding(bindingResource, binding, "pre-render-ambiguous-definition", "ambiguous embedded trait "+name))
 			}
 			continue
 		}
@@ -65,7 +68,7 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, definition, param
 		}
 		resolved, env, err := pipelinecontext.ResolveEmbeddedTraitBindings(ctx, engine, embedded, activation)
 		if err != nil {
-			findings = append(findings, nodeFinding(r, binding, "pre-render-validation-failed", err.Error()))
+			findings = append(findings, nodeFinding(bindingResource, binding, "pre-render-validation-failed", err.Error()))
 			continue
 		}
 		for _, section := range []struct {
@@ -73,12 +76,12 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, definition, param
 			values map[string]any
 			code   string
 		}{{valueParameters, resolved, "schema-parameters-mismatch"}, {valueEnvironmentConfigs, env, "schema-environment-configs-mismatch"}} {
-			schema, err := sectionNode(nodeAt(defs[0], section.name))
+			schema, err := sectionNode(nodeAt(defs[0].spec, section.name))
 			if err != nil {
 				continue
 			}
 			n := mapValueNode(section.values)
-			found := validateValueNode(r, schema, n, "embedded trait "+name)
+			found := validateValueNode(bindingResource, schema, n, "embedded trait "+name)
 			for i := range found {
 				found[i].Code = section.code
 				found[i].Line, found[i].Column = position(nodeAt(binding, section.name))
@@ -90,6 +93,7 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, definition, param
 		}
 		runtime := evaluateRulesAt(ctx, r, defs[0], mapValueNode(resolved), mapValueNode(env), true, kind)
 		for i := range runtime {
+			runtime[i].Path = source.path
 			runtime[i].Line, runtime[i].Column = position(binding)
 		}
 		findings = append(findings, runtime...)

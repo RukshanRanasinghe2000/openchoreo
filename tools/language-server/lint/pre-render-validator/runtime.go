@@ -19,6 +19,7 @@ import (
 	"github.com/openchoreo/openchoreo/internal/schema"
 	"github.com/openchoreo/openchoreo/internal/template"
 	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 )
 
 // Runtime checks are deliberately restricted to roots whose concrete values
@@ -30,7 +31,7 @@ func (runtimeValidator) Supports(k string) bool {
 }
 func (runtimeValidator) Validate(ctx context.Context, r Resource, c *ValidationContext) []Finding {
 	if r.Document.Kind == valueProjectRelease {
-		return evaluateRulesAt(ctx, r, nodeAt(r.Document.Spec, "projectType", "spec"), nodeAt(r.Document.Spec, valueParameters), nil, false, valueProjectType)
+		return evaluateRulesAt(ctx, r, ruleDefinition{r.Path, nodeAt(r.Document.Spec, "projectType", "spec")}, nodeAt(r.Document.Spec, valueParameters), nil, false, valueProjectType)
 	}
 	if r.Document.Kind == "Project" {
 		ref := nodeAt(r.Document.Spec, "type")
@@ -46,11 +47,11 @@ func (runtimeValidator) Validate(ctx context.Context, r Resource, c *ValidationC
 		if len(defs) != 1 {
 			return nil
 		}
-		return evaluateRulesAt(ctx, r, defs[0].Document.Spec, nodeAt(r.Document.Spec, valueParameters), nil, false, kind)
+		return evaluateRulesAt(ctx, r, ruleDefinition{defs[0].Path, defs[0].Document.Spec}, nodeAt(r.Document.Spec, valueParameters), nil, false, kind)
 	}
 	if r.Document.Kind == valueComponentRelease {
 		def := nodeAt(r.Document.Spec, "componentType", "spec")
-		return evaluateRulesAt(ctx, r, def, nodeAt(r.Document.Spec, "componentProfile", valueParameters), nil, false, valueComponentType)
+		return evaluateRulesAt(ctx, r, ruleDefinition{r.Path, def}, nodeAt(r.Document.Spec, "componentProfile", valueParameters), nil, false, valueComponentType)
 	}
 	var comp v1alpha1.Component
 	if decodeTyped(r.Document, &comp) != nil {
@@ -72,17 +73,17 @@ func (runtimeValidator) Validate(ctx context.Context, r Resource, c *ValidationC
 	if len(defs) != 1 {
 		return nil
 	}
-	def := defs[0].Document.Spec
+	def := ruleDefinition{defs[0].Path, defs[0].Document.Spec}
 	findings := evaluateRulesAt(ctx, r, def, nodeAt(r.Document.Spec, valueParameters), nil, false, kind)
-	findings = append(findings, validateEmbeddedBindings(ctx, r, def, nodeAt(r.Document.Spec, valueParameters), nil, false, func(k, n string) []*yaml.Node {
+	findings = append(findings, validateEmbeddedBindings(ctx, r, def, nodeAt(r.Document.Spec, valueParameters), nil, false, func(k, n string) []ruleDefinition {
 		ns := comp.Namespace
 		if k == valueClusterTrait {
 			ns = ""
 		}
 		matches := c.Resolve(ResourceKey{r.Document.APIVersion, k, ns, n})
-		specs := make([]*yaml.Node, 0, len(matches))
+		specs := make([]ruleDefinition, 0, len(matches))
 		for _, m := range matches {
-			specs = append(specs, m.Document.Spec)
+			specs = append(specs, ruleDefinition{m.Path, m.Document.Spec})
 		}
 		return specs
 	})...)
@@ -104,11 +105,18 @@ func (runtimeValidator) Validate(ctx context.Context, r Resource, c *ValidationC
 		if traits == nil || i >= len(traits.Content) {
 			continue
 		}
-		findings = append(findings, evaluateRulesAt(ctx, r, defs[0].Document.Spec, nodeAt(traits.Content[i], valueParameters), nil, false, kind)...)
+		findings = append(findings, evaluateRulesAt(ctx, r, ruleDefinition{defs[0].Path, defs[0].Document.Spec}, nodeAt(traits.Content[i], valueParameters), nil, false, kind)...)
 	}
 	return findings
 }
-func evaluateRulesAt(ctx context.Context, r Resource, definition, values, env *yaml.Node, envAvailable bool, kind string) []Finding {
+
+type ruleDefinition struct {
+	path string
+	spec *yaml.Node
+}
+
+func evaluateRulesAt(ctx context.Context, r Resource, source ruleDefinition, values, env *yaml.Node, envAvailable bool, kind string) []Finding {
+	definition := source.spec
 	if definition == nil {
 		return nil
 	}
@@ -175,10 +183,17 @@ func evaluateRulesAt(ctx context.Context, r Resource, definition, values, env *y
 			case valueProjectReleaseBinding:
 				target = nodeAt(r.Document.Spec, valueEnvironmentConfigs)
 			}
+			input := r
 			if precise := ruleValueLocation(parsed.GetExpr(), values, env); precise != nil {
 				target = precise
+				// Binding environment values are local; parameter values come from the pinned release.
+				if envAvailable && precise == ruleValueLocation(parsed.GetExpr(), values, nil) {
+					input.Path = source.path
+				}
 			}
-			findings = append(findings, nodeFinding(r, target, "pre-render-validation-failed", err.Error()))
+			finding := nodeFinding(input, target, "pre-render-validation-failed", err.Error())
+			finding.RuleLocation = ruleSourceLocation(source.path, nodeAt(entry, "rule"))
+			findings = append(findings, finding)
 		}
 	}
 	return findings
@@ -328,4 +343,9 @@ func ruleInputPath(e *exprpb.Expr) []string {
 		}
 	}
 	return nil
+}
+
+func ruleSourceLocation(path string, rule *yaml.Node) *parser.SourceLocation {
+	line, column := position(rule)
+	return &parser.SourceLocation{Path: path, Position: parser.Position{Line: line, Column: column}}
 }

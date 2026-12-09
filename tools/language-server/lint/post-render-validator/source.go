@@ -4,6 +4,7 @@
 package postrendervalidator
 
 import (
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -17,6 +18,90 @@ import (
 type postRenderSource struct {
 	doc  *parser.DocumentNode
 	file string
+}
+
+// locateBundleFinding keeps the existing primary location and records the YAML
+// that supplied the rule and the Component whose render was being validated.
+func locateBundleFinding(d ruleengine.Diagnostic, sources []postRenderSource, fallback string) Finding {
+	file, pos := resolvePostRenderDiagnostic(d, sources, fallback)
+	finding := newFinding(file, pos, d)
+	switch d.Code {
+	case "post-render-validation-failed":
+		if kind, name, ok := declaringSource(d.Message); ok {
+			if source := findSource(sources, func(s postRenderSource) bool {
+				return s.doc.Kind == kind && s.doc.Metadata.Name == name
+			}); source != nil {
+				finding.RuleLocation = &parser.SourceLocation{Path: file, Position: pos}
+			}
+		}
+	case "post-render-error":
+		finding.RuleLocation = renderErrorRuleLocation(d.Message, sources)
+		if finding.RuleLocation == nil {
+			return finding
+		}
+	default:
+		// The built-in rules are implemented in Go. The primary location
+		// points to the input field, such as Workload image or securityContext.
+		finding.BuiltinRule = true
+	}
+	if component := findSource(sources, func(s postRenderSource) bool { return s.doc.Kind == valueComponent }); component != nil {
+		finding.AffectedLocation = &parser.SourceLocation{Path: component.file, Position: docPosition(component.doc)}
+	}
+	return finding
+}
+
+// The renderer may stop on a pre-render rule before it can generate resources.
+// Its validation error identifies the declaring definition and the rule index.
+func renderErrorRuleLocation(message string, sources []postRenderSource) *parser.SourceLocation {
+	var source *postRenderSource
+	var ruleError string
+	if rest, ok := strings.CutPrefix(message, "component type validation failed: "); ok {
+		source = findSource(sources, func(s postRenderSource) bool {
+			return s.doc.Kind == valueComponentType || s.doc.Kind == valueClusterComponentType
+		})
+		ruleError = rest
+	} else if trait, ok := strings.CutPrefix(message, "trait "); ok {
+		ref, rest, ok := strings.Cut(trait, " validation failed: ")
+		if !ok {
+			return nil
+		}
+		source = findSource(sources, func(s postRenderSource) bool {
+			return (s.doc.Kind == valueTrait || s.doc.Kind == valueClusterTrait) &&
+				s.doc.Metadata.Namespace+"/"+s.doc.Metadata.Name == ref
+		})
+		ruleError = rest
+	}
+	if source == nil {
+		return nil
+	}
+
+	spec := source.doc.Spec
+	if spec == nil || spec.Kind != yaml.MappingNode {
+		return nil
+	}
+	var rules, legacy *yaml.Node
+	for i := 0; i+1 < len(spec.Content); i += 2 {
+		switch spec.Content[i].Value {
+		case "preRenderValidations":
+			rules = spec.Content[i+1]
+		case "validations":
+			legacy = spec.Content[i+1]
+		}
+	}
+	if (rules == nil || len(rules.Content) == 0) && legacy != nil {
+		rules = legacy
+	}
+	if rules == nil || rules.Kind != yaml.SequenceNode {
+		return nil
+	}
+	node := rules
+	if index, ok := strings.CutPrefix(ruleError, "rule["); ok && !strings.Contains(ruleError, "\n") {
+		index, _, _ = strings.Cut(index, "]")
+		if i, err := strconv.Atoi(index); err == nil && i >= 0 && i < len(rules.Content) {
+			node = rules.Content[i]
+		}
+	}
+	return &parser.SourceLocation{Path: source.file, Position: position(node)}
 }
 
 // resolvePostRenderDiagnostic finds the source file and position a post-render

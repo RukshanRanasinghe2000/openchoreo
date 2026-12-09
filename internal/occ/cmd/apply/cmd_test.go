@@ -233,7 +233,7 @@ func TestNewApplyCmd_InvalidPreflightBlocksRequests(t *testing.T) {
 			status, deliberate := lintcmd.ExitStatus(cmd.Execute())
 			require.True(t, deliberate)
 			assert.Equal(t, 1, status)
-			assert.Contains(t, out.String(), "File: "+path)
+			assert.Contains(t, out.String(), "YAML VALIDATION\n  ERROR "+path)
 			assert.Contains(t, out.String(), tc.want)
 			assert.Contains(t, out.String(), "Validation failed")
 			assert.NotContains(t, out.String()+stderr.String(), `"linter_version"`)
