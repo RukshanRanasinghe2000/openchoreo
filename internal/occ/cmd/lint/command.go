@@ -80,6 +80,20 @@ func NewLintCmd() *cobra.Command {
 					return legacyError(fmt.Sprintf("Error: the %q subcommand has been removed. %s", args[0], guidance))
 				}
 			}
+			render := mustBool(cmd, "render")
+			if cmd.Flags().Changed("render") && !render {
+				return legacyError("Error: --render=false has been replaced by --run-render-validation=skip (or -rv=skip).")
+			}
+			skipRender := cmd.Flags().Changed("run-render-validation")
+			if skipRender {
+				mode := mustString(cmd, "run-render-validation")
+				if mode != "skip" {
+					return legacyError(fmt.Sprintf("Error: unsupported render validation mode %q. Use --run-render-validation=skip.", mode))
+				}
+				if render {
+					return legacyError("Error: --render and --run-render-validation=skip cannot be used together.")
+				}
+			}
 			if err := requireLogin(cmd, args); err != nil {
 				return err
 			}
@@ -101,8 +115,8 @@ func NewLintCmd() *cobra.Command {
 				noColor:         mustBool(cmd, "no-color"),
 				templateVersion: mustString(cmd, "template-version"),
 				fix:             mustBool(cmd, "fix"),
-				render:          mustBool(cmd, "render"),
-				renderSet:       cmd.Flags().Changed("render"),
+				render:          render,
+				skipRender:      skipRender,
 			}
 			path := "."
 			if len(args) > 0 {
@@ -127,7 +141,8 @@ func NewLintCmd() *cobra.Command {
 	fs.Bool("no-color", false, "use plain text markers instead of glyph icons")
 	fs.String("template-version", "", "template version to validate against (e.g. v1.2.0, v1.3.0, latest); also saved as the current version")
 	fs.Bool("fix", false, "repair misspelled field, kind and enum values and normalize YAML formatting")
-	fs.Bool("render", false, "enable post-render validation for a file; use --render=false to skip it for a folder")
+	fs.Bool("render", false, "enable post-render validation for a file")
+	fs.String("run-render-validation", "", "use skip to omit post-render validation")
 
 	// Keep pflag's diagnostics in the shape the previous flag-based CLI used.
 	// The message and the usage block are printed here, in that order, because
@@ -297,13 +312,11 @@ func longOnlySpelling(arg string) string {
 		return ""
 	}
 	body := arg[1:]
-	if name, _, found := strings.Cut(body, "="); found {
-		if singleDashLongFlags[name] {
-			return body
-		}
-		return ""
+	name, _, _ := strings.Cut(body, "=")
+	if name == "rv" {
+		return "run-render-validation" + strings.TrimPrefix(body, name)
 	}
-	if singleDashLongFlags[body] {
+	if singleDashLongFlags[name] {
 		return body
 	}
 	return ""
