@@ -39,14 +39,18 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 				}
 				args = append(args, dir)
 				code, stdout, stderr := runCLI(t, args...)
-				if code != 1 || !strings.Contains(stdout, "schema-parameters-mismatch") || !strings.Contains(stdout, "replicas must be of type string") {
+				finding := "PRE-RENDER VALIDATION"
+				if jsonOutput {
+					finding = "schema-parameters-mismatch"
+				}
+				if code != 1 || !strings.Contains(stdout, finding) || !strings.Contains(stdout, "replicas must be of type string") {
 					t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 				}
 			})
 		}
 	}
 	code, stdout, stderr := runCLI(t, "lint", "-b", "--run-render-validation=skip", dir)
-	if code != 1 || !strings.Contains(stdout, "schema-parameters-mismatch") || strings.Contains(stdout, "Post-render validation:") {
+	if code != 1 || !strings.Contains(stdout, "PRE-RENDER VALIDATION") || strings.Contains(stdout, "POST-RENDER VALIDATION") {
 		t.Fatalf("pre-render only: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
 
@@ -64,7 +68,7 @@ func TestPreRenderSampleCLIModes(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, stdout, stderr = runCLI(t, "lint", "-recursive", "-rv=skip", dir)
-	if code != 0 || strings.Contains(stdout, "schema-parameters-mismatch") {
+	if code != 0 || strings.Contains(stdout, "PRE-RENDER VALIDATION") {
 		t.Fatalf("valid sample: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
 }
@@ -99,7 +103,11 @@ func TestReleasePreRenderCLIEndToEnd(t *testing.T) {
 		if code != 1 {
 			t.Fatalf("%s exit=%d stdout=%s stderr=%s", mode, code, stdout, stderr)
 		}
-		for _, want := range []string{"schema-parameters-mismatch", "schema-environment-configs-mismatch", "pre-render-validation-failed"} {
+		findings := []string{"PRE-RENDER VALIDATION", "        Count too small"}
+		if strings.Contains(mode, "json") || strings.Contains(mode, "yaml") {
+			findings = []string{"schema-parameters-mismatch", "schema-environment-configs-mismatch", "pre-render-validation-failed"}
+		}
+		for _, want := range findings {
 			if !strings.Contains(stdout, want) {
 				t.Fatalf("%s missing %s: %s", mode, want, stdout)
 			}
@@ -136,7 +144,11 @@ func TestLintPostRenderDefaults(t *testing.T) {
 			if tc.wantError {
 				wantCode = 1
 			}
-			if code != wantCode || strings.Contains(stdout, "post-render-error") != tc.wantError {
+			finding := "POST-RENDER VALIDATION"
+			if strings.Contains(tc.name, "JSON") || strings.Contains(tc.name, "YAML") {
+				finding = "post-render-error"
+			}
+			if code != wantCode || strings.Contains(stdout, finding) != tc.wantError {
 				t.Fatalf("exit=%d want=%d stdout=%s stderr=%s", code, wantCode, stdout, stderr)
 			}
 		})
@@ -161,5 +173,57 @@ func TestLintRejectsInvalidRenderOptions(t *testing.T) {
 				t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 			}
 		})
+	}
+}
+
+func TestLintRenderShowsRuleAndAffectedSources(t *testing.T) {
+	dir, home := t.TempDir(), authenticatedHome(t)
+	t.Setenv("OPENCHOREO_TOOLKIT_CONFIG", filepath.Join(t.TempDir(), "config.json"))
+	fixtures := filepath.Join("testdata", "pre-render")
+	names := []string{"componenttype", "component", "workload"}
+	for _, name := range names {
+		data, err := os.ReadFile(filepath.Join(fixtures, name+".yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		content := strings.ReplaceAll(string(data), "nginx:1.25", "nginx")
+		writeFixture(t, dir, name+".yaml", content)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "componenttype.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := `  preRenderValidations:
+    - rule: '${parameters.port > 8080}'
+      message: service port is too low
+`
+	writeFixture(t, dir, "componenttype.yaml", string(data)+rules)
+	code, stdout, stderr := runCLIAt(t, dir, home, "lint", ".", "-rv=skip")
+	if code != 1 || !strings.Contains(stdout, "PRE-RENDER VALIDATION\n  ERROR component.yaml:14") ||
+		!strings.Contains(stdout, "Rule defined at: componenttype.yaml:") {
+		t.Fatalf("pre-render: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", ".")
+	if code != 1 || !strings.Contains(stdout, "POST-RENDER VALIDATION") ||
+		!strings.Contains(stdout, "Affected Component: component.yaml:1") {
+		t.Fatalf("render aborted by a rule: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+
+	rules = `  postRenderValidations:
+    - target: {group: apps, version: v1, kind: Deployment}
+      rule: '${resource.spec.replicas > 1}'
+      message: deployment has too few replicas
+`
+	writeFixture(t, dir, "componenttype.yaml", string(data)+rules)
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", ".")
+	if code != 1 || !strings.Contains(stdout, "Rule defined at: componenttype.yaml:") ||
+		!strings.Contains(stdout, "Affected Component: component.yaml:1") ||
+		!strings.Contains(stdout, "ERROR workload.yaml:11") || !strings.Contains(stdout, "Rule: built-in (image-latest)") {
+		t.Fatalf("post-render: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+	code, stdout, stderr = runCLIAt(t, dir, home, "lint", ".", "-ojson")
+	if code != 1 || !strings.Contains(stdout, `"relatedLocations"`) ||
+		!strings.Contains(stdout, `"text": "Rule definition"`) || !strings.Contains(stdout, `"text": "Affected Component"`) {
+		t.Fatalf("structured locations: exit=%d stdout=%s stderr=%s", code, stdout, stderr)
 	}
 }

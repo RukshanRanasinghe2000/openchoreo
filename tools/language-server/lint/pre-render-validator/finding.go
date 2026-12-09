@@ -3,6 +3,8 @@
 
 package schemavalidator
 
+import "github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+
 // Severity indicates how severe a schema validation finding is.
 type Severity string
 
@@ -15,10 +17,11 @@ const (
 
 // Finding represents a parameter schema validation issue.
 type Finding struct {
-	Path     string
-	Severity Severity
-	Code     string
-	Message  string
-	Line     int
-	Column   int
+	Path         string
+	Severity     Severity
+	Code         string
+	Message      string
+	Line         int
+	Column       int
+	RuleLocation *parser.SourceLocation
 }

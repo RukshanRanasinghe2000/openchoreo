@@ -112,7 +112,6 @@ func NewLintCmd() *cobra.Command {
 				parallel:        mustInt(cmd, "parallel"),
 				quiet:           mustBool(cmd, "quiet"),
 				verbose:         mustBool(cmd, "verbose"),
-				noColor:         mustBool(cmd, "no-color"),
 				templateVersion: mustString(cmd, "template-version"),
 				fix:             mustBool(cmd, "fix"),
 				render:          render,
@@ -137,8 +136,8 @@ func NewLintCmd() *cobra.Command {
 	fs.VarP(&output, "output", "o", "output format: json, yaml, or text")
 	fs.IntP("parallel", "p", runtime.GOMAXPROCS(0), "number of parallel workers for folder validation (default: number of CPUs)")
 	fs.BoolP("quiet", "q", false, "print only errors; no output if there are none")
-	fs.BoolP("verbose", "v", false, "print verbose/debug detail to stderr")
-	fs.Bool("no-color", false, "use plain text markers instead of glyph icons")
+	fs.BoolP("verbose", "v", false, "include full diagnostic locations and codes, plus debug detail")
+	fs.Bool("no-color", false, "accepted for compatibility; text output uses plain severity labels")
 	fs.String("template-version", "", "template version to validate against (e.g. v1.2.0, v1.3.0, latest); also saved as the current version")
 	fs.Bool("fix", false, "repair misspelled field, kind and enum values and normalize YAML formatting")
 	fs.Bool("render", false, "enable post-render validation for a file")

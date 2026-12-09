@@ -13,21 +13,21 @@ import (
 
 func TestCLIOutputMarkers(t *testing.T) {
 	dir := t.TempDir()
-	writeFixture(t, dir, "valid.yaml", validComponent)
+	writeFixture(t, dir, "invalid.yaml", invalidComponent)
 	for _, tc := range []struct {
-		name, noColor, marker string
-		flag                  bool
+		name, noColor string
+		flag          bool
 	}{
-		{name: "default_glyph", marker: "✓ No issues found"},
-		{name: "environment_plain", noColor: "1", marker: "OK No issues found"},
-		{name: "flag_plain", flag: true, marker: "OK No issues found"},
+		{name: "default_plain"},
+		{name: "environment_plain", noColor: "1"},
+		{name: "flag_plain", flag: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			args := []string{"lint", "-p", "1"}
 			if tc.flag {
 				args = append(args, "--no-color")
 			}
-			args = append(args, filepath.Join(dir, "valid.yaml"))
+			args = append(args, filepath.Join(dir, "invalid.yaml"))
 			cmd := exec.Command(binPath, args...)
 			for _, entry := range os.Environ() {
 				if !strings.HasPrefix(entry, "NO_COLOR=") {
@@ -37,11 +37,11 @@ func TestCLIOutputMarkers(t *testing.T) {
 			home := authenticatedHome(t)
 			cmd.Env = append(cmd.Env, "NO_COLOR="+tc.noColor, "HOME="+home, "USERPROFILE="+home)
 			output, err := cmd.CombinedOutput()
-			if err != nil {
+			if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 1 {
 				t.Fatalf("CLI: %v\n%s", err, output)
 			}
-			if !strings.Contains(string(output), tc.marker) {
-				t.Fatalf("expected %q in %s", tc.marker, output)
+			if !strings.Contains(string(output), "  ERROR invalid.yaml:4  metadata.name") {
+				t.Fatalf("expected a plain severity label in %s", output)
 			}
 		})
 	}

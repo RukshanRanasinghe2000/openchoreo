@@ -150,7 +150,7 @@ func decodeTyped(doc *parser.DocumentNode, out interface{}) error {
 	return json.Unmarshal(data, out)
 }
 
-func (idx *index) resolveComponentType(comp componentEntry) (*v1alpha1.ComponentType, *v1alpha1.ClusterComponentType) {
+func (idx *index) resolveComponentType(comp componentEntry) (*componentTypeEntry, *clusterComponentTypeEntry) {
 	ref := comp.obj.Spec.ComponentType
 	kind := string(ref.Kind)
 	if kind == "" {
@@ -158,13 +158,13 @@ func (idx *index) resolveComponentType(comp componentEntry) (*v1alpha1.Component
 	}
 	name := (&typed.Component{Component: &comp.obj}).ComponentTypeName()
 	if kind == valueClusterComponentType {
-		var match *v1alpha1.ClusterComponentType
+		var match *clusterComponentTypeEntry
 		for i := range idx.clusterComponentTypes {
-			candidate := &idx.clusterComponentTypes[i].doc
-			if prefix, _, qualified := strings.Cut(ref.Name, "/"); qualified && candidate.Spec.WorkloadType != "" && candidate.Spec.WorkloadType != prefix {
+			candidate := &idx.clusterComponentTypes[i]
+			if prefix, _, qualified := strings.Cut(ref.Name, "/"); qualified && candidate.doc.Spec.WorkloadType != "" && candidate.doc.Spec.WorkloadType != prefix {
 				continue
 			}
-			if candidate.Name == name {
+			if candidate.doc.Name == name {
 				if match != nil {
 					return nil, nil
 				}
@@ -177,13 +177,13 @@ func (idx *index) resolveComponentType(comp componentEntry) (*v1alpha1.Component
 		return nil, nil
 	}
 	ns := indexer.NamespaceOrDefault(comp.obj.Namespace)
-	var match *v1alpha1.ComponentType
+	var match *componentTypeEntry
 	for i := range idx.componentTypes {
-		candidate := &idx.componentTypes[i].doc
-		if prefix, _, qualified := strings.Cut(ref.Name, "/"); qualified && candidate.Spec.WorkloadType != "" && candidate.Spec.WorkloadType != prefix {
+		candidate := &idx.componentTypes[i]
+		if prefix, _, qualified := strings.Cut(ref.Name, "/"); qualified && candidate.doc.Spec.WorkloadType != "" && candidate.doc.Spec.WorkloadType != prefix {
 			continue
 		}
-		if candidate.Name == name && indexer.NamespaceOrDefault(candidate.Namespace) == ns {
+		if candidate.doc.Name == name && indexer.NamespaceOrDefault(candidate.doc.Namespace) == ns {
 			if match != nil {
 				return nil, nil
 			}
@@ -193,17 +193,17 @@ func (idx *index) resolveComponentType(comp componentEntry) (*v1alpha1.Component
 	return match, nil
 }
 
-func (idx *index) resolveTrait(doc *parser.DocumentNode, trait componentTraitEntry) (*v1alpha1.Trait, *v1alpha1.ClusterTrait) {
+func (idx *index) resolveTrait(doc *parser.DocumentNode, trait componentTraitEntry) (*traitEntry, *clusterTraitEntry) {
 	kind := trait.kind
 	if kind == "" {
 		kind = valueTrait
 	}
 	name := trait.name
 	if kind == valueClusterTrait {
-		var match *v1alpha1.ClusterTrait
+		var match *clusterTraitEntry
 		for i := range idx.clusterTraits {
-			candidate := &idx.clusterTraits[i].doc
-			if candidate.Name == name {
+			candidate := &idx.clusterTraits[i]
+			if candidate.doc.Name == name {
 				if match != nil {
 					return nil, nil
 				}
@@ -220,10 +220,10 @@ func (idx *index) resolveTrait(doc *parser.DocumentNode, trait componentTraitEnt
 		ns = doc.Metadata.Namespace
 	}
 	ns = indexer.NamespaceOrDefault(ns)
-	var match *v1alpha1.Trait
+	var match *traitEntry
 	for i := range idx.traits {
-		candidate := &idx.traits[i].doc
-		if candidate.Name == name && indexer.NamespaceOrDefault(candidate.Namespace) == ns {
+		candidate := &idx.traits[i]
+		if candidate.doc.Name == name && indexer.NamespaceOrDefault(candidate.doc.Namespace) == ns {
 			if match != nil {
 				return nil, nil
 			}

@@ -70,16 +70,22 @@ func validateLegacySources(sources []sourceDoc) []Finding {
 		// Validate component parameters
 		if ct, cct := index.resolveComponentType(comp); ct != nil || cct != nil {
 			var schemaSection *v1alpha1.SchemaSection
+			var schemaRule *parser.SourceLocation
 			var owner string
 			if ct != nil {
-				schemaSection = ct.Spec.Parameters
-				owner = fmt.Sprintf("ComponentType %q", ct.Name)
+				schemaSection = ct.doc.Spec.Parameters
+				schemaRule = ruleSourceLocation(ct.file, nodeAt(ct.pdoc.Spec, valueParameters))
+				owner = fmt.Sprintf("ComponentType %q", ct.doc.Name)
 			} else if cct != nil {
-				schemaSection = cct.Spec.Parameters
-				owner = fmt.Sprintf("ClusterComponentType %q", cct.Name)
+				schemaSection = cct.doc.Spec.Parameters
+				schemaRule = ruleSourceLocation(cct.file, nodeAt(cct.pdoc.Spec, valueParameters))
+				owner = fmt.Sprintf("ClusterComponentType %q", cct.doc.Name)
 			}
 			if schemaSection != nil {
 				f := validateParamsAgainstSchema(schemaSection, comp.parameters, owner, comp.file, comp.doc, valueParameters)
+				for i := range f {
+					f[i].RuleLocation = schemaRule
+				}
 				findings = append(findings, f...)
 			}
 		}
@@ -88,16 +94,22 @@ func validateLegacySources(sources []sourceDoc) []Finding {
 		for i, trait := range comp.traits {
 			if t, ct2 := index.resolveTrait(comp.doc, trait); t != nil || ct2 != nil {
 				var schemaSection *v1alpha1.SchemaSection
+				var schemaRule *parser.SourceLocation
 				var owner string
 				if t != nil {
-					schemaSection = t.Spec.Parameters
-					owner = fmt.Sprintf("Trait %q", t.Name)
+					schemaSection = t.doc.Spec.Parameters
+					schemaRule = ruleSourceLocation(t.file, nodeAt(t.pdoc.Spec, valueParameters))
+					owner = fmt.Sprintf("Trait %q", t.doc.Name)
 				} else if ct2 != nil {
-					schemaSection = ct2.Spec.Parameters
-					owner = fmt.Sprintf("ClusterTrait %q", ct2.Name)
+					schemaSection = ct2.doc.Spec.Parameters
+					schemaRule = ruleSourceLocation(ct2.file, nodeAt(ct2.pdoc.Spec, valueParameters))
+					owner = fmt.Sprintf("ClusterTrait %q", ct2.doc.Name)
 				}
 				if schemaSection != nil {
 					f := validateParamsAgainstSchema(schemaSection, trait.parameters, owner, comp.file, comp.doc, valueTraits, i)
+					for i := range f {
+						f[i].RuleLocation = schemaRule
+					}
 					findings = append(findings, f...)
 				}
 			}

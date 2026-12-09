@@ -17,12 +17,15 @@ import (
 // Line and Column are 1-indexed; zero means the finding could not be located
 // more precisely than the fallback file.
 type Finding struct {
-	Path     string
-	Severity string
-	Code     string
-	Message  string
-	Line     int
-	Column   int
+	Path             string
+	Severity         string
+	Code             string
+	Message          string
+	Line             int
+	Column           int
+	RuleLocation     *parser.SourceLocation
+	AffectedLocation *parser.SourceLocation
+	BuiltinRule      bool
 	// Fix is a short instruction for correcting the finding. FixPath, FixLine,
 	// and FixColumn identify the field the instruction applies to. They are
 	// 1-indexed and follow the same zero-means-unlocated convention as Line
@@ -84,8 +87,7 @@ func validateSources(ctx context.Context, sources []postRenderSource) []Finding 
 			continue
 		}
 		for _, d := range diags {
-			file, pos := resolvePostRenderDiagnostic(d, grouped.sources, grouped.fallback)
-			out = append(out, newFinding(file, pos, d))
+			out = append(out, locateBundleFinding(d, grouped.sources, grouped.fallback))
 		}
 	}
 	return dedupeFindings(out)
@@ -102,6 +104,7 @@ func dedupeFindings(findings []Finding) []Finding {
 		message  string
 		line     int
 		column   int
+		affected parser.SourceLocation
 	}
 	seen := make(map[key]bool, len(findings))
 	out := findings[:0]
@@ -113,6 +116,9 @@ func dedupeFindings(findings []Finding) []Finding {
 			message:  finding.Message,
 			line:     finding.Line,
 			column:   finding.Column,
+		}
+		if finding.AffectedLocation != nil {
+			k.affected = *finding.AffectedLocation
 		}
 		if seen[k] {
 			continue

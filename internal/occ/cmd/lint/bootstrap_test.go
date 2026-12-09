@@ -116,7 +116,7 @@ func TestLintDirectoryDefaults(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			code, stdout, stderr := runCLIAt(t, dir, home, append([]string{"lint"}, tc.args...)...)
-			if code != tc.code || strings.Contains(stdout, "[name-invalid]") != tc.findsNested {
+			if code != tc.code || strings.Contains(stdout, "must consist of lowercase alphanumeric characters") != tc.findsNested {
 				t.Fatalf("exit %d, want %d, nested finding want %t\nstdout:\n%s\nstderr:\n%s", code, tc.code, tc.findsNested, stdout, stderr)
 			}
 		})
@@ -133,7 +133,7 @@ func TestLintHelpAndAuthentication(t *testing.T) {
 	for _, spelling := range []string{"--help", "--h", "-h", "help"} {
 		t.Run(spelling, func(t *testing.T) {
 			code, stdout, stderr := runCLIAt(t, dir, home, "lint", spelling)
-			if code != 0 || stderr != "" || !strings.Contains(stdout, "Usage:") || strings.Contains(stdout, "[name-invalid]") {
+			if code != 0 || stderr != "" || !strings.Contains(stdout, "Usage:") || strings.Contains(stdout, "must consist of lowercase alphanumeric characters") {
 				t.Fatalf("help exited %d\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
 			}
 		})

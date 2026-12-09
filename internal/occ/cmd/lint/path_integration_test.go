@@ -32,7 +32,7 @@ func TestCLIPathsWithSpacesUnicodeAndPercent(t *testing.T) {
 		cmd.Dir = root
 		cmd.Env = append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "NO_COLOR=1")
 		output, err := cmd.CombinedOutput()
-		if err != nil || !strings.Contains(string(output), "OK No issues found") {
+		if err != nil || !strings.Contains(string(output), "Validation passed") {
 			t.Fatalf("relative=%v: %v\n%s", relative, err, output)
 		}
 	}
