@@ -299,13 +299,15 @@ occ apply -f ./directory/project.yaml
 
 `occ apply` validates the file before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
 
-Use `--ignore-lint` to skip the local lint preflight:
+### Skip the local lint preflight
+
+Use `occ apply -f <file-path> --ignore-lint` to skip local lint checks for that apply.
 
 ```sh
 occ apply -f ./directory/project.yaml --ignore-lint
 ```
 
-Apply still requires authentication, parses the YAML, and submits it through the normal control-plane API. Use `occ lint <folder>` to run post-render checks before applying.
+Apply still requires authentication and parses the YAML before submission. The control plane can still reject the resource. To run pre-render and post-render checks separately, use `occ lint <folder>`.
 
 ## Worked examples with `sample-gitops`
 
