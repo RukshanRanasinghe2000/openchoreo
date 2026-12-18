@@ -3,7 +3,7 @@
 
 // Package templatever reads and writes the template-version.json manifest that
 // records the template versions shipped by the rule engine (and which one is
-// the latest). It is shared by the json-schema-generator (which updates the
+// the latest). It is shared by the crd-schema-generator (which updates the
 // manifest) and the ruleengine/template registry (which consumes it), so the
 // registry no longer hard-codes version names.
 package templatever

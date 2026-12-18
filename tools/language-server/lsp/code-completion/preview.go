@@ -5,8 +5,10 @@ package codecompletion
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -19,10 +21,10 @@ import (
 // RequiredPreview uses the existing completion context resolver, but generates
 // only a single safe insertion of missing authoring fields.
 func RequiredPreview(text string, line, column int, indent string) string {
-	return requiredPreviewWithSchema(text, line, column, indent, template.SchemaFor)
+	return requiredPreviewForResource(text, line, column, indent, template.SchemaForResource)
 }
 
-func requiredPreviewWithSchema(text string, line, column int, indent string, lookup func(string) *schema.FieldSchema) string {
+func requiredPreviewForResource(text string, line, column int, indent string, lookup func(string, string) *schema.FieldSchema) string {
 	allLines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
 	if line < 0 || line >= len(allLines) || column != len(allLines[line]) {
 		return ""
@@ -50,7 +52,7 @@ func requiredPreviewWithSchema(text string, line, column int, indent string, loo
 	if !parser.IsOpenChoreoAPIVersion(d.APIVersion) {
 		return ""
 	}
-	root := lookup(d.Kind)
+	root := lookup(d.APIVersion, d.Kind)
 	if root == nil {
 		return ""
 	}
@@ -86,7 +88,7 @@ func requiredPreviewWithSchema(text string, line, column int, indent string, loo
 	if indent == "" || strings.Contains(indent, "\t") {
 		indent = "  "
 	}
-	expander := &previewExpander{indent: indent, kind: d.Kind}
+	expander := &previewExpander{indent: indent, kind: d.Kind, document: d.Root, root: root}
 	copyRoot := previewAuthoringSchema(root, d.Kind)
 	target := copyRoot
 	if path != "" {
@@ -200,8 +202,8 @@ func RequiredPreviewWithIndex(text string, line, column int, indent, uri string,
 	for _, field := range bindingFields {
 		mark(field)
 	}
-	return requiredPreviewWithSchema(text, line, column, indent, func(kind string) *schema.FieldSchema {
-		base := template.SchemaFor(kind)
+	return requiredPreviewForResource(text, line, column, indent, func(apiVersion, kind string) *schema.FieldSchema {
+		base := template.SchemaForResource(apiVersion, kind)
 		if base == nil {
 			return nil
 		}
@@ -292,6 +294,8 @@ func previewMappingContext(root *yaml.Node, path string, lines []string, localLi
 type previewExpander struct {
 	indent, kind string
 	count        int
+	document     *yaml.Node
+	root         *schema.FieldSchema
 }
 
 func (e *previewExpander) expand(n *schema.FieldSchema, prefix, objectPath string) string {
@@ -357,13 +361,26 @@ func (e *previewExpander) expand(n *schema.FieldSchema, prefix, objectPath strin
 func (e *previewExpander) scalarValue(child *schema.FieldSchema, name, childPath string) (string, bool) {
 	e.count++
 	placeholder := "<" + placeholderLabel(name) + ">"
+	if child.Type == valueString && child.Format == "uri" {
+		placeholder = "https://example.com"
+	}
 	if childPath == "metadata.name" {
 		placeholder = placeholderLabel(e.kind) + "-name"
 	}
 	value := fmt.Sprintf("${%d:%s}", e.count, placeholder)
 	switch child.Type {
 	case valueInteger, valueNumber:
-		value = fmt.Sprintf("${%d:0}", e.count)
+		example := float64(0)
+		if child.Minimum != nil && (*child.Minimum > 0 || *child.Minimum == 0 && child.ExclusiveMinimum) {
+			example = *child.Minimum
+			if child.ExclusiveMinimum {
+				example = math.Nextafter(example, math.Inf(1))
+			}
+			if child.Type == valueInteger {
+				example = math.Ceil(example)
+			}
+		}
+		value = fmt.Sprintf("${%d:%s}", e.count, strconv.FormatFloat(example, 'f', -1, 64))
 	case valueBoolean:
 		value = fmt.Sprintf("${%d:false}", e.count)
 	case valueArray:
@@ -380,6 +397,9 @@ func (e *previewExpander) scalarValue(child *schema.FieldSchema, name, childPath
 		}
 	}
 	literal := child.Default
+	if hint := e.relatedFieldExample(childPath); hint != "" {
+		literal = hint
+	}
 	editableEnum := literal == "" && len(child.Enum) > 1
 	if literal == "" && len(child.Enum) > 0 {
 		literal = child.Enum[0]
@@ -399,6 +419,41 @@ func (e *previewExpander) scalarValue(child *schema.FieldSchema, name, childPath
 	}
 
 	return value, true
+}
+
+// Placeholders for fields coupled by OpenChoreo CRD rules must agree.
+func (e *previewExpander) relatedFieldExample(path string) string {
+	if e.kind == "ClusterAuthzRoleBinding" && strings.HasSuffix(path, ".roleRef.kind") {
+		return "ClusterAuthzRole"
+	}
+	var specPath string
+	switch e.kind {
+	case "ComponentType", "ClusterComponentType":
+		specPath = "spec"
+	case "ComponentRelease":
+		specPath = "spec.componentType.spec"
+	default:
+		return ""
+	}
+	if path != specPath+".resources[].item.id" {
+		return ""
+	}
+	actual := e.document
+	for _, segment := range strings.Split(specPath+".workloadType", ".") {
+		actual = mappingValue(actual, segment)
+	}
+	if actual != nil && actual.Value != "" {
+		return actual.Value
+	}
+	if workload := schema.FindSchema(e.root, specPath+".workloadType"); workload != nil {
+		if workload.Default != "" {
+			return workload.Default
+		}
+		if len(workload.Enum) != 0 {
+			return workload.Enum[0]
+		}
+	}
+	return ""
 }
 
 func previewAuthoringSchema(root *schema.FieldSchema, kind string) *schema.FieldSchema {

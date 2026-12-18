@@ -11,6 +11,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
+	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
 	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
@@ -79,6 +80,13 @@ func Handle(uri, text string, clientDiags []protocol.Diagnostic, requestRange pr
 // fields, so it never offers bogus fixes for sibling keys.
 func schemaForDocument(text string) *schema.FieldSchema {
 	kind := lsputil.ExtractKindFromText(text)
+	if documents, err := parser.ParseYAML([]byte(text)); err == nil && len(documents) == 1 {
+		document := documents[0]
+		if fields := template.SchemaForResource(document.APIVersion, document.Kind); fields != nil {
+			return fields
+		}
+		kind = ""
+	}
 	if kind != "" {
 		if s := template.SchemaFor(kind); s != nil {
 			return s

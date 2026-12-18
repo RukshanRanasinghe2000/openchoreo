@@ -182,7 +182,7 @@ func referenceNameItems(text string, line, column int, idx ResourceIndexer, uri 
 			if doc.APIVersion != "" && !parser.IsOpenChoreoAPIVersion(doc.APIVersion) {
 				return nil, false
 			}
-			root := template.SchemaFor(doc.Kind)
+			root := template.SchemaForResource(doc.APIVersion, doc.Kind)
 			object := schema.FindSchema(root, strings.Join(path, "."))
 			if object != nil && object.Type == valueArray {
 				object = object.Items
@@ -191,7 +191,7 @@ func referenceNameItems(text string, line, column int, idx ResourceIndexer, uri 
 				return nil, false
 			}
 			kind := dynamicScalar(dynamicNode(parent, valueKind))
-			if kind == "" || template.SchemaFor(kind) == nil {
+			if kind == "" || template.SchemaForResource(doc.APIVersion, kind) == nil {
 				return []protocol.CompletionItem{}, true
 			}
 			kindSchema := object.Properties[valueKind]

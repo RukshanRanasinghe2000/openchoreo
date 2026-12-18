@@ -268,6 +268,26 @@ func smokeReleaseBinary(t *testing.T, binary string) {
 	if len(hover.Result) == 0 || string(hover.Result) == "null" {
 		t.Fatal("compiled LSP did not return hover content")
 	}
+	const celCode = "crd-cel-validation"
+	const componentType = `apiVersion: openchoreo.dev/v1alpha1
+kind: ComponentType
+metadata: {name: example}
+spec:
+  workloadType: deployment
+  resources:
+    - id: wrong-id
+      template:
+        apiVersion: apps/v1
+        kind: Deployment
+`
+	send("textDocument/didChange", map[string]any{
+		textDocumentKey:  map[string]any{uriKey: uri, "version": 3},
+		"contentChanges": []map[string]string{{"text": componentType}},
+	}, 0)
+	wait(func(m rpcMessage) bool {
+		return m.Method == "textDocument/publishDiagnostics" && bytes.Contains(m.Params, []byte(celCode))
+	})
+	writeTestFile(t, filepath.Join(home, "componenttype.yaml"), componentType)
 	assertCLIValidation(t, binary, home, text, env)
 }
 
@@ -277,7 +297,8 @@ func assertCLIValidation(t *testing.T, binary, home, text string, env map[string
 	c := &coordinator{log: io.Discard}
 	args := []string{"lint", "-b", home, "-ojson", "--template-version"}
 	result, err := c.runCommand(home, env, binary, append(slices.Clone(args), "latest")...)
-	if err == nil || !json.Valid(result) || !bytes.Contains(result, []byte(invalidField)) {
+	if err == nil || !json.Valid(result) || !bytes.Contains(result, []byte(invalidField)) ||
+		!bytes.Contains(result, []byte("crd-cel-validation")) {
 		t.Fatalf("compiled linter failed to validate YAML: %s, %v", result, err)
 	}
 	result, err = c.runCommand(home, env, binary, append(slices.Clone(args), "v0.0.1")...)

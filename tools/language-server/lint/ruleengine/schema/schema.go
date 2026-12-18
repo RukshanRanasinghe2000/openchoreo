@@ -8,20 +8,26 @@ import (
 	"strconv"
 )
 
-// FieldSchema holds validation rules for a single field from the JSON schema
-// definition emitted by the json-schema-generator. It is shared by every
-// rule-engine template package.
+// FieldSchema is the field model shared by validation and editor features.
+// Resource schemas are projected from CRDs, and dynamic schemas from JSON.
 type FieldSchema struct {
-	Type       string                  // valueString, valueObject, "array", valueInteger, "boolean"
-	Required   bool                    // whether the field must be present
-	Properties map[string]*FieldSchema // nested fields (for objects)
-	Items      *FieldSchema            // element schema (for arrays)
-	Enum       []string                // allowed enum values
-	Pattern    string                  // regex pattern
-	MinLength  int                     // minimum string length
-	MaxLength  int                     // maximum string length
-	Preserve   bool                    // preserve unknown fields (skip children validation)
-	Default    string                  // display/sample value used by autocompletion
+	Minimum          *float64
+	Format           string
+	ExclusiveMinimum bool
+	Nullable         bool
+	IntOrString      bool
+	AllowAdditional  bool
+	Additional       *FieldSchema
+	Type             string                  // valueString, valueObject, "array", valueInteger, "boolean"
+	Required         bool                    // whether the field must be present
+	Properties       map[string]*FieldSchema // nested fields (for objects)
+	Items            *FieldSchema            // element schema (for arrays)
+	Enum             []string                // allowed enum values
+	Pattern          string                  // regex pattern
+	MinLength        int                     // minimum string length
+	MaxLength        int                     // maximum string length
+	Preserve         bool                    // preserve unknown fields (skip children validation)
+	Default          string                  // display/sample value used by autocompletion
 }
 
 // Parse builds a FieldSchema tree from the given JSON schema definition.
@@ -118,7 +124,11 @@ func FindSchema(root *FieldSchema, path string) *FieldSchema {
 		if current == nil {
 			return nil
 		}
-		current = current.Properties[part]
+		child := current.Properties[part]
+		if child == nil {
+			child = current.Additional
+		}
+		current = child
 	}
 	return current
 }

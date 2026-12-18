@@ -4,6 +4,7 @@
 package template
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -161,5 +162,23 @@ func TestSchemaDiffersAcrossVersions(t *testing.T) {
 	_, hadDelivery := statusOld.Properties["delivery"]
 	if hadDelivery {
 		t.Fatalf("expected %s ReleaseBinding status to not include delivery", oldest)
+	}
+}
+
+func TestConcurrentSchemaLookupUsesCachedFields(t *testing.T) {
+	expected := SchemaForResource("openchoreo.dev/v1alpha1", "Component")
+	if expected == nil {
+		t.Fatal("missing Component schema")
+	}
+	for i := 0; i < 12; i++ {
+		t.Run(fmt.Sprintf("worker-%d", i), func(t *testing.T) {
+			t.Parallel()
+			if got := SchemaForResource("openchoreo.dev/v1alpha1", "Component"); got != expected {
+				t.Fatal("lookup did not reuse cached schema")
+			}
+			if got := SchemaForResource("openchoreo.dev/v9", "Component"); got != nil {
+				t.Fatal("unsupported API version resolved to a schema")
+			}
+		})
 	}
 }

@@ -264,11 +264,15 @@ Total validation time: <DUR> (<N> workers)
 
 ### lint-explicit-template
 $ occ lint -template-version v1.2.0 <FIXTURE>/invalid.yaml
-exit: 2
+exit: 1
 --- stdout ---
+YAML VALIDATION
+  ERROR invalid.yaml:4  metadata.name "INVALID_NAME_UPPERCASE" must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character
+
+Validation failed: 1 error(s), 0 warning(s)
+Hint: try 'occ lint -fix <folder path>'
 
 --- stderr ---
-Error: unknown template version "v1.2.0" (available: v1.3.0)
 
 ### lint-long-output-json
 $ occ lint --output json <FIXTURE>/invalid.yaml

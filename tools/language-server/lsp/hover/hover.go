@@ -128,7 +128,7 @@ func Handle(docText string, cursorLine, cursorCol int, contexts ...context.Conte
 		}
 	}
 
-	schemaRoot := template.SchemaFor(document.Kind)
+	schemaRoot := template.SchemaForResource(document.APIVersion, document.Kind)
 	if schemaRoot == nil {
 		return nil
 	}

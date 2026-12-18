@@ -4,6 +4,7 @@
 package codeaction
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"sort"
@@ -118,9 +119,8 @@ func walkMap(uri string, lines []string, sc *schema.FieldSchema, m *yaml.Node, a
 		valNode := m.Content[i+1]
 		fieldName := keyNode.Value
 
-		childSchema, known := sc.Properties[fieldName]
-
-		if !known && !sc.Preserve {
+		childSchema := cmp.Or(sc.Properties[fieldName], sc.Additional)
+		if childSchema == nil && !sc.Preserve && !sc.AllowAdditional {
 			// Misspelled / unrecognized field: offer the closest schema field.
 			matches := closestMatches(fieldName, names, 1)
 			if len(matches) > 0 && matches[0] != fieldName {

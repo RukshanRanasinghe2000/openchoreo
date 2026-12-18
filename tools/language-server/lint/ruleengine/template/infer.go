@@ -41,11 +41,10 @@ func InferKind(doc *parser.DocumentNode) string {
 		return ""
 	}
 
-	schemas := schemasByVersion[currentVersion()]
 	bestKind := ""
 	bestScore := 0
-	for _, ks := range kinds {
-		s := schemas[ks.kind]
+	for _, kind := range AllKinds() {
+		s := SchemaForResource(doc.APIVersion, kind)
 		if s == nil {
 			continue
 		}
@@ -64,7 +63,7 @@ func InferKind(doc *parser.DocumentNode) string {
 		}
 		if score > bestScore {
 			bestScore = score
-			bestKind = ks.kind
+			bestKind = kind
 		}
 	}
 	return bestKind

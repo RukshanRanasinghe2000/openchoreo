@@ -49,7 +49,7 @@ type scanner struct {
 // kind inferred from its spec fields, so a misspelled kind still gets its field
 // names checked.
 func schemaFor(doc *parser.DocumentNode) *schema.FieldSchema {
-	if s := template.SchemaFor(doc.Kind); s != nil {
+	if s := template.SchemaForResource(doc.APIVersion, doc.Kind); s != nil {
 		return s
 	}
 	if inferred := template.InferKind(doc); inferred != "" {
@@ -116,11 +116,11 @@ func (s *scanner) walk(m *yaml.Node, sc *schema.FieldSchema, path string, isRoot
 		child, known := sc.Properties[key]
 
 		if !known {
-			s.fixUnknownKey(keyNode, valNode, sc, names, present, path)
-			continue
-		}
-		if child.Preserve {
-			continue
+			child = sc.Additional
+			if child == nil {
+				s.fixUnknownKey(keyNode, valNode, sc, names, present, path)
+				continue
+			}
 		}
 
 		fieldPath := key
@@ -169,7 +169,7 @@ func (s *scanner) fixUnknownKey(keyNode, valNode *yaml.Node, sc *schema.FieldSch
 		}
 		return
 	}
-	if sc.Preserve {
+	if sc.Preserve || sc.AllowAdditional {
 		return
 	}
 	fieldPath := key
