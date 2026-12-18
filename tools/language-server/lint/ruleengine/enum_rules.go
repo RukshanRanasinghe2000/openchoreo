@@ -13,7 +13,10 @@ import (
 
 // EnumRules validates that fields with fixed sets of allowed values
 // only contain those values.
-type EnumRules struct{}
+type EnumRules struct {
+	ServesAPIVersion func(string) bool
+	RecognizesKind   func(string) bool
+}
 
 func (r *EnumRules) Name() string { return "enum" }
 
@@ -32,7 +35,7 @@ func (r *EnumRules) validateAPIVersion(doc *parser.DocumentNode) Diagnostics {
 		return nil
 	}
 
-	if !parser.ValidAPIVersions[doc.APIVersion] {
+	if !parser.ValidAPIVersions[doc.APIVersion] && (r.ServesAPIVersion == nil || !r.ServesAPIVersion(doc.APIVersion)) {
 		f := doc.GetField("apiVersion")
 		rr := doc.Range
 		if f != nil {
@@ -53,7 +56,7 @@ func (r *EnumRules) validateKind(doc *parser.DocumentNode) Diagnostics {
 		return nil
 	}
 
-	if !parser.KnownKinds[doc.Kind] {
+	if !parser.KnownKinds[doc.Kind] && (r.RecognizesKind == nil || !r.RecognizesKind(doc.Kind)) {
 		f := doc.GetField("kind")
 		rr := doc.Range
 		if f != nil {

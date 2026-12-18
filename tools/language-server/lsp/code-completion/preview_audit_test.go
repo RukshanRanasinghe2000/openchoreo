@@ -12,6 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
@@ -64,10 +65,27 @@ func TestAuditEveryKindHeader(t *testing.T) {
 	}
 }
 
+func auditCRD(file string, data []byte) (*schema.FieldSchema, error) {
+	definitions, err := crdschema.Parse(file, data)
+	if err != nil {
+		return nil, err
+	}
+	for gvk, definition := range definitions {
+		if definition.Storage {
+			crd, err := schema.NewCRD(definition, gvk.GroupVersion().String(), gvk.Kind)
+			if err != nil {
+				return nil, err
+			}
+			return crd.Fields, nil
+		}
+	}
+	panic("Parse accepted a CRD without a storage version")
+}
+
 // Legacy template directories may remain embedded without being selectable in
 // the manifest. Audit their schema data too, without changing version support.
 func TestAuditEveryEmbeddedTemplate(t *testing.T) {
-	files, err := fs.Glob(templates.FS, "template-v*/*.json")
+	files, err := fs.Glob(templates.FS, "template-v*/*.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +98,7 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			root, err := schema.Parse(data)
+			root, err := auditCRD(file, data)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -92,7 +110,7 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 				t.Fatal("template has no kind default")
 			}
 			text := "apiVersion: openchoreo.dev/v1alpha1\nkind: " + kind
-			lookup := func(k string) *schema.FieldSchema {
+			lookup := func(_, k string) *schema.FieldSchema {
 				if k == kind {
 					return root
 				}
@@ -102,7 +120,7 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			preview := requiredPreviewWithSchema(text, 1, len("kind: "+kind), "  ", lookup)
+			preview := requiredPreviewForResource(text, 1, len("kind: "+kind), "  ", lookup)
 			if preview == "" {
 				t.Fatal("header preview unexpectedly absent")
 			}
@@ -130,7 +148,7 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 			}
 			complete := accepted + "\n"
 			completeLine := len(strings.Split(complete, "\n")) - 1
-			if again := requiredPreviewWithSchema(complete, completeLine, 0, "  ", lookup); again != "" {
+			if again := requiredPreviewForResource(complete, completeLine, 0, "  ", lookup); again != "" {
 				t.Fatalf("completed root suggested again: %q", again)
 			}
 		})
@@ -139,7 +157,7 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 }
 
 func TestAuditEveryObjectContext(t *testing.T) {
-	files, err := fs.Glob(templates.FS, "template-v*/*.json")
+	files, err := fs.Glob(templates.FS, "template-v*/*.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,12 +168,12 @@ func TestAuditEveryObjectContext(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			root, err := schema.Parse(data)
+			root, err := auditCRD(file, data)
 			if err != nil {
 				t.Fatal(err)
 			}
 			kind := root.Properties[valueKind].Default
-			lookup := func(k string) *schema.FieldSchema {
+			lookup := func(_, k string) *schema.FieldSchema {
 				if k == kind {
 					return root
 				}
@@ -177,7 +195,7 @@ func TestAuditEveryObjectContext(t *testing.T) {
 							text += prefix
 							text = strings.ReplaceAll(text, "\n", eol)
 							line := len(strings.Split(text, "\n")) - 1
-							preview := requiredPreviewWithSchema(text, line, len(prefix), indent, lookup)
+							preview := requiredPreviewForResource(text, line, len(prefix), indent, lookup)
 							checked++
 							if preview == "" {
 								abstained++
@@ -208,7 +226,7 @@ func TestAuditEveryObjectContext(t *testing.T) {
 							// Accepted content must not be suggested a second time in this mapping.
 							next := accepted + "\n" + prefix
 							nextLine := len(strings.Split(next, "\n")) - 1
-							if again := requiredPreviewWithSchema(next, nextLine, len(prefix), indent, lookup); again != "" {
+							if again := requiredPreviewForResource(next, nextLine, len(prefix), indent, lookup); again != "" {
 								t.Errorf("repeated suggestion in %s: %q", strings.Join(path, "."), again)
 							}
 						}

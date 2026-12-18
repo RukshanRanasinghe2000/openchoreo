@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
 )
 
 const (
@@ -95,17 +96,18 @@ func expectedPaths(meta snapshot) (map[string]bool, error) {
 	paths := map[string]bool{manifestFile: true}
 	groups := []struct {
 		prefix string
+		suffix string
 		names  []string
 	}{
-		{"template-" + meta.TemplateVersion + "/", meta.SchemaFiles},
-		{"cel-envs/" + strings.TrimPrefix(meta.TemplateVersion, "v") + "/", meta.CELFiles},
+		{"template-" + meta.TemplateVersion + "/", ".yaml", meta.SchemaFiles},
+		{"cel-envs/" + strings.TrimPrefix(meta.TemplateVersion, "v") + "/", ".json", meta.CELFiles},
 	}
 	for _, group := range groups {
 		if len(group.names) == 0 {
 			return nil, fmt.Errorf("both schema and CEL output lists are required")
 		}
 		for _, name := range group.names {
-			if name == "" || strings.ContainsAny(name, `/\`) || !strings.HasSuffix(name, ".json") {
+			if name == "" || strings.ContainsAny(name, `/\`) || !strings.HasSuffix(name, group.suffix) {
 				return nil, fmt.Errorf("invalid generator filename %q", name)
 			}
 			path := group.prefix + name
@@ -129,6 +131,19 @@ func (c *coordinator) validate(directory string) (snapshot, error) {
 	}
 	if meta.ReleaseVersion != version || meta.TemplateVersion != template {
 		return meta, fmt.Errorf("template snapshot does not match VERSION")
+	}
+	originals, err := crdschema.Sources(os.DirFS(c.root))
+	if err != nil {
+		return meta, err
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(meta.SchemaFiles)), crdschema.Names(originals)) {
+		return meta, fmt.Errorf("snapshot CRD list differs from the release source")
+	}
+	for name, raw := range originals {
+		digest := sha256.Sum256(raw)
+		if meta.Files["template-"+template+"/"+name] != hex.EncodeToString(digest[:]) {
+			return meta, fmt.Errorf("snapshot CRD %s differs from the release source", name)
+		}
 	}
 	paths, err := expectedPaths(meta)
 	if err != nil {
@@ -167,18 +182,21 @@ func (c *coordinator) validate(directory string) (snapshot, error) {
 }
 
 func validateContent(directory, path, version string) error {
+	if strings.HasPrefix(path, "template-"+version+"/") {
+		raw, err := os.ReadFile(filepath.Join(directory, filepath.FromSlash(path)))
+		if err != nil {
+			return err
+		}
+		_, err = crdschema.Parse(path, raw)
+		return err
+	}
 	var data struct {
-		Type       string                     `json:"type"`
-		Properties map[string]json.RawMessage `json:"properties"`
 		Kind       string                     `json:"kind"`
 		Variables  []json.RawMessage          `json:"variables"`
 		Extensions map[string]json.RawMessage `json:"extensions"`
 	}
 	if err := readJSON(filepath.Join(directory, filepath.FromSlash(path)), &data); err != nil {
 		return err
-	}
-	if strings.HasPrefix(path, "template-"+version+"/") && (data.Type != "object" || len(data.Properties) == 0) {
-		return fmt.Errorf("incomplete JSON schema %s", path)
 	}
 	if strings.HasPrefix(path, "cel-envs/") {
 		if filepath.Base(path) != strings.ToLower(data.Kind)+"_celenv.json" ||
@@ -248,11 +266,15 @@ func (c *coordinator) generate(output string) error {
 		list   *[]string
 		strict bool
 	}{
-		{"json-schema-generator", &meta.SchemaFiles, true},
+		{"crd-schema-generator", &meta.SchemaFiles, true},
 		{"cel-env-generator", &meta.CELFiles, false},
 	} {
 		args := []string{"run", "./" + generatorDir + "/" + generator.name}
-		list, err := c.run(c.root, nil, "go", append(slices.Clone(args), "--list-files")...)
+		listArgs := append(slices.Clone(args), "--list-files")
+		if generator.strict {
+			listArgs = append(listArgs, "--config", config, "--template-version", template)
+		}
+		list, err := c.run(c.root, nil, "go", listArgs...)
 		if err != nil {
 			return err
 		}

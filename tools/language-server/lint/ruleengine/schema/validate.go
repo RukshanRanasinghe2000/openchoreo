@@ -57,6 +57,9 @@ func validateNode(node *yaml.Node, schema *FieldSchema, path string) ruleengine.
 		return nil
 	}
 
+	if schema.Nullable && node.Tag == "!!null" {
+		return nil
+	}
 	var diags ruleengine.Diagnostics
 
 	switch node.Kind {
@@ -128,19 +131,21 @@ func validateMapping(node *yaml.Node, schema *FieldSchema, path string) ruleengi
 			continue
 		}
 
-		// Preserve-unknown-fields: skip children validation.
-		if fieldSchema.Preserve {
-			continue
-		}
-
 		diags = append(diags, validateNode(e.val, fieldSchema, fieldPath)...)
 	}
 
 	// Check for unknown fields (only when schema defines properties).
-	if len(schema.Properties) > 0 {
+	if len(schema.Properties) > 0 || schema.Additional != nil {
 		var candidates []string
 		for key, e := range present {
 			if _, ok := schema.Properties[key]; !ok {
+				if schema.Additional != nil {
+					diags = append(diags, validateNode(e.val, schema.Additional, path+"."+key)...)
+					continue
+				}
+				if schema.Preserve || schema.AllowAdditional {
+					continue
+				}
 				alreadyReported := false
 				for _, d := range diags {
 					if d.Code == "unknown-field" && d.Message == "unknown field: "+key {
@@ -179,6 +184,9 @@ func validateScalar(node *yaml.Node, schema *FieldSchema, path string) ruleengin
 
 	var diags ruleengine.Diagnostics
 	val := node.Value
+	if schema.IntOrString && (node.Tag == "!!int" || node.Tag == "!!str") {
+		return nil
+	}
 
 	// Required field with an empty or null value is effectively missing.
 	if schema.Required && (node.Tag == "!!null" || strings.TrimSpace(val) == "") {

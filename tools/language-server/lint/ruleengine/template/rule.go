@@ -4,21 +4,36 @@
 package template
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
 )
 
-// SchemaRule validates a document against an embedded JSON schema. It is the
+// SchemaRule validates a document against an embedded CRD schema. It is the
 // shared implementation behind every kind returned by RulesForKind.
 type SchemaRule struct {
 	name   string
 	prefix string
-	schema *schema.FieldSchema
+	kind   string
 }
 
 func (r *SchemaRule) Name() string { return r.name }
 
 func (r *SchemaRule) Evaluate(doc *parser.DocumentNode) ruleengine.Diagnostics {
-	return schema.Validate(doc.Root, r.schema, r.prefix)
+	if resource := resourceSchema(doc.APIVersion, r.kind); resource != nil {
+		return resource.Validate(doc.ValidationContext, doc.Root, r.prefix)
+	}
+	if doc.Kind != r.kind || (doc.APIVersion != "" && !strings.HasPrefix(doc.APIVersion, "openchoreo.dev/")) {
+		return nil
+	}
+	position := doc.Range.Start
+	if field := doc.GetField("apiVersion"); field != nil {
+		position = field.Range.Start
+	}
+	return ruleengine.Diagnostics{{
+		Range: ruleengine.PointRange(position), Severity: ruleengine.SeverityError, Code: "crd-schema-unavailable",
+		Message: fmt.Sprintf("no schema for %s %q in template %s", doc.APIVersion, r.kind, CurrentVersion()),
+	}}
 }

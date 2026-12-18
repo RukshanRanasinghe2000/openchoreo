@@ -4,6 +4,8 @@
 package template
 
 import (
+	"strings"
+
 	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
 	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
 )
@@ -29,12 +31,12 @@ func RulesForKind(kind string) []ruleengine.Rule {
 	_ = load()
 
 	rules := make([]ruleengine.Rule, 0, 2)
-	if ks, ok := kindIndex[kind]; ok {
-		rules = append(rules, &SchemaRule{
-			name:   ks.ruleName,
-			prefix: ks.prefix,
-			schema: schemasByVersion[currentVersion()][kind],
-		})
+	ks, registered := kindIndex[kind]
+	if registered || SchemaFor(kind) != nil {
+		if !registered {
+			ks = kindSpec{kind: kind, prefix: strings.ToLower(kind), ruleName: strings.ToLower(kind) + "-rules"}
+		}
+		rules = append(rules, &SchemaRule{name: ks.ruleName, prefix: ks.prefix, kind: kind})
 	}
 	if celKinds[kind] {
 		rules = append(rules, &ruleengine.CELRules{})
@@ -48,8 +50,5 @@ func RulesForKind(kind string) []ruleengine.Rule {
 // AllKinds returns the names of every kind that has registered rules. It is
 // used by tests and tooling to enumerate the full kind surface.
 func AllKinds() []string {
-	_ = load()
-	out := make([]string, len(allKindNames))
-	copy(out, allKindNames)
-	return out
+	return knownKinds()
 }

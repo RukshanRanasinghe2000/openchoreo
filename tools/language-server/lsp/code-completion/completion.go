@@ -90,7 +90,7 @@ func HandleWithIndex(text string, cursorLine, cursorCol int, idx ResourceIndexer
 
 // completionFromAST generates completions from a successfully parsed document.
 func completionFromAST(doc *parser.DocumentNode, cursorLine, cursorCol int) (any, error) {
-	schemaRoot := template.SchemaFor(doc.Kind)
+	schemaRoot := template.SchemaForResource(doc.APIVersion, doc.Kind)
 	if schemaRoot == nil {
 		// The document parsed but the resource kind isn't known yet (e.g. an
 		// empty or missing `kind:`). Reconstruct the raw text and fall back to
@@ -152,15 +152,17 @@ func completionFromText(text string, cursorLine, cursorCol int) (any, error) {
 		return protocol.CompletionList{IsIncomplete: false, Items: nil}, nil
 	}
 
-	var rootSchema *schema.FieldSchema
-	for _, k := range template.AllKinds() {
-		if s := template.SchemaFor(k); s != nil {
-			rootSchema = s
-			break
+	rootFields := []string{"apiVersion", valueKind, "metadata", "spec", "status"}
+	rootSchema := &schema.FieldSchema{Type: "object", Properties: map[string]*schema.FieldSchema{}}
+	for _, kind := range template.AllKinds() {
+		resourceSchema := template.SchemaFor(kind)
+		for _, name := range rootFields {
+			if rootSchema.Properties[name] == nil {
+				if field := schema.FindSchema(resourceSchema, name); field != nil {
+					rootSchema.Properties[name] = field
+				}
+			}
 		}
-	}
-	if rootSchema == nil {
-		return protocol.CompletionList{IsIncomplete: false, Items: nil}, nil
 	}
 
 	// Re-resolve the full context: a blank root line may itself be the value
@@ -172,7 +174,6 @@ func completionFromText(text string, cursorLine, cursorCol int) (any, error) {
 	}
 
 	existingKeys := extractExistingKeys(text)
-	rootFields := []string{"apiVersion", valueKind, "metadata", "spec", "status"}
 	items := make([]protocol.CompletionItem, 0, len(rootFields))
 	for _, name := range rootFields {
 		if existingKeys[name] {

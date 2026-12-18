@@ -33,11 +33,31 @@ func writeTestFile(t *testing.T, path, content string) {
 	}
 }
 
+const testCRD = `apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: {name: projects.openchoreo.dev}
+spec:
+  group: openchoreo.dev
+  scope: Namespaced
+  names: {plural: projects, kind: Project}
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties: {spec: {type: object}}
+`
+
 func fixture(t *testing.T) (*coordinator, string) {
 	t.Helper()
 	base := t.TempDir()
 	root := filepath.Join(base, "source with spaces")
 	writeTestFile(t, filepath.Join(root, "VERSION"), "1.5.0\n")
+	writeTestFile(t, filepath.Join(root, "config", "crd", "kustomization.yaml"),
+		"resources: [bases/openchoreo.dev_projects.yaml]\n")
+	writeTestFile(t, filepath.Join(root, "config", "crd", "bases", "openchoreo.dev_projects.yaml"), testCRD)
 	c, err := newCoordinator(root, io.Discard)
 	if err != nil {
 		t.Fatal(err)
@@ -52,7 +72,7 @@ func fakeGenerator(t *testing.T, fail string) commandRunner {
 			t.Fatalf("unexpected generator command: %s %v", name, args)
 		}
 		cel := strings.HasSuffix(args[1], "/cel-env-generator")
-		file := "project.json"
+		file := "openchoreo.dev_projects.yaml"
 		if cel {
 			file = "project_celenv.json"
 		}
@@ -76,7 +96,7 @@ func fakeGenerator(t *testing.T, fail string) commandRunner {
 		}
 		version := args[slices.Index(args, "--template-version")+1]
 		path := filepath.Join(config.TemplatesDir, "template-"+version, file)
-		content := `{"type":"object","properties":{"spec":{"type":"object"}}}`
+		content := testCRD
 		if cel {
 			path = filepath.Join(config.TemplatesDir, "cel-envs", strings.TrimPrefix(version, "v"), file)
 			content = `{"kind":"Project","variables":[{"name":"metadata"}],"extensions":{"base":["strings"]}}`
@@ -181,7 +201,7 @@ func updateTestMetadata(t *testing.T, path string, meta snapshot) {
 func TestSnapshotRejectsInvalidOrHistoricalAssets(t *testing.T) {
 	tests := map[string]func(*testing.T, string, snapshot){
 		"modified": func(t *testing.T, path string, _ snapshot) {
-			writeTestFile(t, filepath.Join(path, "template-v1.5.0", "project.json"), "{}")
+			writeTestFile(t, filepath.Join(path, "template-v1.5.0", "openchoreo.dev_projects.yaml"), "{}")
 		},
 		"missing": func(t *testing.T, path string, _ snapshot) {
 			if err := os.Remove(filepath.Join(path, "cel-envs", "1.5.0", "project_celenv.json")); err != nil {
@@ -193,7 +213,7 @@ func TestSnapshotRejectsInvalidOrHistoricalAssets(t *testing.T) {
 			updateTestMetadata(t, path, meta)
 		},
 		"schema": func(t *testing.T, path string, meta snapshot) {
-			writeTestFile(t, filepath.Join(path, "template-v1.5.0", "project.json"), "{}")
+			writeTestFile(t, filepath.Join(path, "template-v1.5.0", "openchoreo.dev_projects.yaml"), "{}")
 			updateTestMetadata(t, path, meta)
 		},
 		failureCEL: func(t *testing.T, path string, meta snapshot) {
