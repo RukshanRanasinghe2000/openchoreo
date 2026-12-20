@@ -6,7 +6,7 @@ package schemavalidator
 import (
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // position returns the line and column of a YAML node.

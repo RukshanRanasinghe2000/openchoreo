@@ -9,7 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
 // FindKindByFieldName checks if any registered kind name is a substring of the field name.

@@ -13,9 +13,9 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	"github.com/openchoreo/openchoreo/internal/validation/schemautil"
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	"github.com/openriti-platform/openriti/internal/validation/schemautil"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
 )
 
 // Views retain original YAML nodes and locations; snapshots never resolve to live definitions.

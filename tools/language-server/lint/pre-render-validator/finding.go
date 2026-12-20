@@ -3,7 +3,7 @@
 
 package schemavalidator
 
-import "github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+import "github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 
 // Severity indicates how severe a schema validation finding is.
 type Severity string

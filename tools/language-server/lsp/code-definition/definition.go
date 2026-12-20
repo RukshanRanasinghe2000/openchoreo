@@ -13,10 +13,10 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 // KindIndexer is the subset of indexer operations needed to resolve

@@ -17,9 +17,9 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/fixer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
 )
 
 // diagnosticJSON is the internal machine-readable form of a single validation

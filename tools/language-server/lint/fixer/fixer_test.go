@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/fixer"
 )
 
 // fixSource runs a fix over src and fails the test on a parse error.

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // namePattern validates Kubernetes/OpenChoreo resource names (RFC 1123 labels).

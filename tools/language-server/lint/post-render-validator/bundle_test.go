@@ -6,7 +6,7 @@ package postrendervalidator
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 func TestBundleFromDocuments_BasicKinds(t *testing.T) {

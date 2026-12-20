@@ -11,9 +11,9 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 var celMemberPrefix = regexp.MustCompile(`([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\.([A-Za-z_][A-Za-z0-9_]*)?$`)

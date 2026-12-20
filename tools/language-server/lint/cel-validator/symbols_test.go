@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator/internal/contextdocs"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator/internal/contextdocs"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 func expressionDoc(t *testing.T, expr string) *parser.DocumentNode {

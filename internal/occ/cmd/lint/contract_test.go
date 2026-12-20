@@ -16,14 +16,14 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	"github.com/openchoreo/openchoreo/internal/occ/testutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
+	"github.com/openriti-platform/openriti/internal/occ/cmd/config"
+	"github.com/openriti-platform/openriti/internal/occ/testutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templateconfig"
 )
 
 // modulePath is the fork's occ entry point. The linter has no binary of its own;
 // it is reached as `occ lint`, so the contract is exercised through this one.
-const modulePath = "github.com/openchoreo/openchoreo/cmd/occ"
+const modulePath = "github.com/openriti-platform/openriti/cmd/occ"
 
 var binPath string
 

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
 )
 
 // parse parses a YAML string and returns the first DocumentNode.

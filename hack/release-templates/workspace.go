@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 func copyFile(source, destination string, mode fs.FileMode) error {

@@ -46,7 +46,7 @@ func Parse(name string, data []byte) (map[schema.GroupVersionKind]Definition, er
 	}
 	spec := crd.Spec
 	if crd.APIVersion != extv1.SchemeGroupVersion.String() || crd.Kind != "CustomResourceDefinition" ||
-		spec.Group != "openchoreo.dev" || crd.Name != spec.Names.Plural+"."+spec.Group ||
+		(spec.Group != "openchoreo.dev" && spec.Group != "openriti.dev") || crd.Name != spec.Names.Plural+"."+spec.Group ||
 		len(validation.IsDNS1035Label(spec.Names.Plural)) != 0 || len(validation.IsCIdentifier(spec.Names.Kind)) != 0 ||
 		(spec.Scope != extv1.NamespaceScoped && spec.Scope != extv1.ClusterScoped) {
 		return nil, fmt.Errorf("%s: invalid OpenChoreo CRD identity", name)

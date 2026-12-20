@@ -6,7 +6,7 @@ package parser_test
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 func TestHasOpenChoreoAPIVersion(t *testing.T) {

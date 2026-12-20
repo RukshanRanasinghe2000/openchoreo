@@ -4,7 +4,7 @@ metadata: {name: widget}
 spec:
   workloadType: deployment
   resources:
-    - id: widget
+    - id: deployment
       template:
         apiVersion: example.com/v1
         kind: Widget

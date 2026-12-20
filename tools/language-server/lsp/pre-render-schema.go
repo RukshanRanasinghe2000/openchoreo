@@ -13,10 +13,10 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	prerendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	prerendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 const preRenderPreRenderSchemaValidationSource = "openchoreo-schema"

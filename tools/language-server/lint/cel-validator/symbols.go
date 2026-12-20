@@ -15,8 +15,8 @@ import (
 	"gopkg.in/yaml.v3"
 	apiservercel "k8s.io/apiserver/pkg/cel"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/strdist"
 )
 
 // ExpressionInfo describes a symbol in the exact environment used to check it.

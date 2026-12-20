@@ -13,8 +13,8 @@ import (
 	extv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	sigyaml "sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/crdschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 func TestCRDValidation(t *testing.T) {

@@ -11,8 +11,8 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	clivalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cli-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	clivalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cli-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 func schemaWorkspace(t *testing.T) (string, string, string, string, string) {

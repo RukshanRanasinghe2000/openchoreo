@@ -21,19 +21,19 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/internal/version"
-	clivalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cli-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parallel"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	postrendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
-	schemavalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/suppress"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/version"
+	clivalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cli-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/fixer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parallel"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	postrendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
+	schemavalidator "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/suppress"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templateconfig"
 )
 
 // linterVersion supplies the linter_version field in the structured report.
@@ -41,7 +41,7 @@ import (
 // The linter ships inside occ, so it reports occ's own version rather than a
 // separate linter version: the binary contract is one binary and one version.
 // occ's version is set at build time with
-// -ldflags "-X github.com/openchoreo/openchoreo/internal/version.version=<ver>",
+// -ldflags "-X github.com/openriti-platform/openriti/internal/version.version=<ver>",
 // and reads "not-set" in an unlinked build.
 func linterVersion() string { return version.Get().Version }
 

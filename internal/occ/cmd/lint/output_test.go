@@ -14,7 +14,7 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templateconfig"
 )
 
 func TestLintSuggestsUnknownFieldReplacements(t *testing.T) {

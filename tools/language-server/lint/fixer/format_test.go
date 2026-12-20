@@ -6,7 +6,7 @@ package fixer_test
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/fixer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/fixer"
 )
 
 // TestFormat_StripsTrailingWhitespace verifies spaces and tabs at the end of a

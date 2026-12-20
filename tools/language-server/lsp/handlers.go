@@ -9,13 +9,13 @@ import (
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp/hover"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp/hover"
 )
 
 // buildVersion is stamped at release time via
-// -ldflags "-X github.com/openchoreo/openchoreo/tools/language-server/lsp.buildVersion=$VERSION"
+// -ldflags "-X github.com/openriti-platform/openriti/tools/language-server/lsp.buildVersion=$VERSION"
 // and logged at initialize so the running binary can be identified in the
 // client's server output channel.
 var buildVersion = "dev"

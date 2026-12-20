@@ -6,8 +6,8 @@ package postrendervalidator
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 func parseSources(t *testing.T, files map[string]string) []postRenderSource {

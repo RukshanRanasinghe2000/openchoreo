@@ -12,11 +12,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	codedefinition "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-definition"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	codedefinition "github.com/openriti-platform/openriti/tools/language-server/lsp/code-definition"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func TestFindKindByFieldName(t *testing.T) {

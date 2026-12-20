@@ -9,7 +9,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 )
 
 func TestDefinitionLocationConversions(t *testing.T) {

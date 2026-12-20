@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/renderer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // Rule is a post-render validation rule that operates on the rendered

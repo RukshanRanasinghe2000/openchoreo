@@ -6,7 +6,7 @@ package lsp
 import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 // resolveWorkspaceRoots extracts the working roots from an initialize request.

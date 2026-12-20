@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // Resource preserves the parsed source, including unsaved editor content.
@@ -69,7 +69,7 @@ func ValidateDocuments(ctx context.Context, resources []Resource, validators ...
 	resources = unique
 	findings := validateLegacySources(sources)
 	for _, candidates := range snapshot.Resources {
-		if len(candidates) < 2 || !isSchemaDefinition(candidates[0].Document.Kind) || candidates[0].Document.Metadata.Name == "" || !strings.HasPrefix(candidates[0].Document.APIVersion, "openchoreo.dev/") {
+		if len(candidates) < 2 || !isSchemaDefinition(candidates[0].Document.Kind) || candidates[0].Document.Metadata.Name == "" || !parser.IsOpenChoreoAPIVersion(candidates[0].Document.APIVersion) {
 			continue
 		}
 		for _, r := range candidates {
@@ -81,7 +81,7 @@ func ValidateDocuments(ctx context.Context, resources []Resource, validators ...
 		if ctx.Err() != nil {
 			break
 		}
-		if r.Document == nil || !strings.HasPrefix(r.Document.APIVersion, "openchoreo.dev/") {
+		if r.Document == nil || !parser.IsOpenChoreoAPIVersion(r.Document.APIVersion) {
 			continue
 		}
 		for _, v := range validators {

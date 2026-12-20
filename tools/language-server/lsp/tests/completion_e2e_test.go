@@ -20,8 +20,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	"github.com/openchoreo/openchoreo/internal/occ/testutil"
+	"github.com/openriti-platform/openriti/internal/occ/cmd/config"
+	"github.com/openriti-platform/openriti/internal/occ/testutil"
 )
 
 type jsonrpcMessage struct {
@@ -197,7 +197,7 @@ func TestCompletionE2E(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		lspBinary += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", lspBinary, "github.com/openchoreo/openchoreo/cmd/occ")
+	build := exec.Command("go", "build", "-o", lspBinary, "github.com/openriti-platform/openriti/cmd/occ")
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build LSP: %v\n%s", err, output)
 	}

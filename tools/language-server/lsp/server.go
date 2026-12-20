@@ -17,11 +17,11 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"github.com/tliron/glsp/server"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
-	codeaction "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-action"
-	codecompletion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp/hover"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
+	codeaction "github.com/openriti-platform/openriti/tools/language-server/lsp/code-action"
+	codecompletion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp/hover"
 )
 
 type outboundNotification struct {

@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 )
 
 func TestIntegerSafetyDefinitionRange(t *testing.T) {

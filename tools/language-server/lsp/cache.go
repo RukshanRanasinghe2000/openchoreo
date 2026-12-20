@@ -6,9 +6,9 @@ package lsp
 import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	codeaction "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-action"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	codeaction "github.com/openriti-platform/openriti/tools/language-server/lsp/code-action"
 )
 
 // Validation cache.

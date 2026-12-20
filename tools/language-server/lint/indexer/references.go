@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // SnapshotDocument retains parsed source identity for workspace consumers.

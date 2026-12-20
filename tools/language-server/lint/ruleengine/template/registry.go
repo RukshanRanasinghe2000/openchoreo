@@ -13,10 +13,11 @@ import (
 
 	kschema "k8s.io/apimachinery/pkg/runtime/schema"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templatever"
-	"github.com/openchoreo/openchoreo/tools/language-server/templates"
+	"github.com/openriti-platform/openriti/tools/language-server/crdschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templatever"
+	"github.com/openriti-platform/openriti/tools/language-server/templates"
 )
 
 const versionFileName = "template-version.json"
@@ -208,7 +209,7 @@ func readRelease(source fs.FS, directory string) (releaseSchemas, error) {
 		}
 		catalog.byGVK[gvk] = resource
 		catalog.versions[apiVersion] = true
-		if def.Storage {
+		if def.Storage && (catalog.defaults[gvk.Kind] == nil || strings.HasPrefix(apiVersion, parser.OpenRitiAPIPrefix)) {
 			catalog.defaults[gvk.Kind] = resource
 		}
 	}
@@ -252,11 +253,19 @@ func resourceSchema(apiVersion, kind string) *schema.CRD {
 	if err != nil {
 		return nil
 	}
-	return catalog.byGVK[gv.WithKind(kind)]
+	if resource := catalog.byGVK[gv.WithKind(kind)]; resource != nil {
+		return resource
+	}
+	alternate, err := kschema.ParseGroupVersion(parser.AlternateAPIVersion(apiVersion))
+	if err == nil && alternate.Group != "" {
+		return catalog.byGVK[alternate.WithKind(kind)]
+	}
+	return nil
 }
 
 func SupportsAPIVersion(apiVersion string) bool {
-	return activeCatalog().versions[apiVersion]
+	versions := activeCatalog().versions
+	return versions[apiVersion] || versions[parser.AlternateAPIVersion(apiVersion)]
 }
 
 func knownKinds() []string {

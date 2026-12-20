@@ -11,9 +11,9 @@ import (
 	"github.com/google/cel-go/cel"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	pipelinecontext "github.com/openchoreo/openchoreo/internal/pipeline/component/context"
-	"github.com/openchoreo/openchoreo/internal/template"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	pipelinecontext "github.com/openriti-platform/openriti/internal/pipeline/component/context"
+	"github.com/openriti-platform/openriti/internal/template"
 )
 
 // validateEmbeddedBindings resolves only bindings with concrete, available

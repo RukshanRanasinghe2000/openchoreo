@@ -11,7 +11,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp/hover/internal/catalog"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp/hover/internal/catalog"
 )
 
 func TestCatalogReproducible(t *testing.T) {

@@ -1,4 +1,4 @@
-// Copyright 2026 The OpenChoreo Authors
+// Copyright 2026 The OpenRiti Authors
 // SPDX-License-Identifier: Apache-2.0
 
 package remote
@@ -104,6 +104,16 @@ func TestValidateOutputFlags(t *testing.T) {
 				t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestRemoteCmdRejectsHostnameBind(t *testing.T) {
+	cmd := NewRemoteCmd()
+	cmd.SetArgs([]string{"a.yaml", "--dry-run", "--bind", "localhost"})
+	cmd.SetOut(io.Discard)
+	cmd.SetErr(io.Discard)
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "not an IP address") {
+		t.Fatalf("err = %v, want --bind localhost rejected", err)
 	}
 }
 

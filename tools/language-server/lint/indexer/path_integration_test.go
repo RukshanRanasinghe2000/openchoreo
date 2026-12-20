@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 func TestEscapedURIIndexLifecycle(t *testing.T) {

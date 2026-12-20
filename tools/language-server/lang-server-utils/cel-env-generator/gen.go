@@ -13,9 +13,9 @@ import (
 
 	apiservercel "k8s.io/apiserver/pkg/cel"
 
-	componentctx "github.com/openchoreo/openchoreo/internal/pipeline/component/context"
-	resourcepipeline "github.com/openchoreo/openchoreo/internal/pipeline/resource"
-	"github.com/openchoreo/openchoreo/internal/validation/component/decltype"
+	componentctx "github.com/openriti-platform/openriti/internal/pipeline/component/context"
+	resourcepipeline "github.com/openriti-platform/openriti/internal/pipeline/resource"
+	"github.com/openriti-platform/openriti/internal/validation/component/decltype"
 )
 
 const maxMapSize = 1000

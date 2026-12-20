@@ -18,7 +18,7 @@ import (
 	structural "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	schemas "github.com/openchoreo/openchoreo/internal/schema"
+	schemas "github.com/openriti-platform/openriti/internal/schema"
 )
 
 type Resolver interface {
