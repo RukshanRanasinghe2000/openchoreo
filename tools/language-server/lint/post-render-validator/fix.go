@@ -72,7 +72,7 @@ func fixForRenderError(message string) string {
 	case strings.Contains(message, "cannot be resolved to a Component"):
 		return "open a Component or one of its related resources"
 	case strings.Contains(message, "does not declare an OpenChoreo apiVersion"):
-		return "add apiVersion openchoreo.dev/v1alpha1 to the active file"
+		return "add apiVersion openriti.dev/v1alpha1 or openchoreo.dev/v1alpha1 to the active file"
 	case strings.Contains(message, "contains no OpenChoreo documents"):
 		return "add an OpenChoreo resource document to the active file"
 	case strings.Contains(message, "parse active file"):

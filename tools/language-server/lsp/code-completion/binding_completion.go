@@ -49,10 +49,21 @@ func bindingReleaseItems(text string, line, col int, uri string, idx ResourceInd
 		return nil, false
 	}
 	counts := map[string]int{}
+	alternate := map[string]int{}
 	for _, entry := range workspace.Snapshot(uri) {
 		d := entry.Document
-		if d.Kind == rel.release && d.APIVersion == doc.APIVersion && indexer.NamespaceOrDefault(d.Metadata.Namespace) == indexer.NamespaceOrDefault(doc.Metadata.Namespace) {
+		if d == nil || d.Kind != rel.release || indexer.NamespaceOrDefault(d.Metadata.Namespace) != indexer.NamespaceOrDefault(doc.Metadata.Namespace) {
+			continue
+		}
+		if d.APIVersion == doc.APIVersion {
 			counts[d.Metadata.Name]++
+		} else if parser.SameAPIVersion(d.APIVersion, doc.APIVersion) {
+			alternate[d.Metadata.Name]++
+		}
+	}
+	for name, count := range alternate {
+		if counts[name] == 0 {
+			counts[name] = count
 		}
 	}
 

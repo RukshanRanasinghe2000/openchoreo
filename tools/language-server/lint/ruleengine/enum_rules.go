@@ -45,7 +45,8 @@ func (r *EnumRules) validateAPIVersion(doc *parser.DocumentNode) Diagnostics {
 			Range:    rr,
 			Severity: SeverityError,
 			Code:     "invalid-apiVersion",
-			Message:  fmt.Sprintf("apiVersion %q is not recognized; expected one of: openchoreo.dev/v1alpha1", doc.APIVersion),
+			Message: fmt.Sprintf("apiVersion %q is not recognized; expected %s or %s",
+				doc.APIVersion, parser.OpenRitiV1Alpha1, parser.OpenChoreoV1Alpha1),
 		}}
 	}
 	return nil

@@ -8,17 +8,34 @@ import "strings"
 // OpenChoreoAPIPrefix is the apiVersion group that identifies an OpenChoreo
 // YAML document.
 const (
-	OpenChoreoAPIPrefix = "openchoreo.dev/"
-	OpenRitiAPIPrefix   = "openriti.dev/"
+	OpenChoreoAPIGroup  = "openchoreo.dev"
+	OpenRitiAPIGroup    = "openriti.dev"
+	OpenChoreoAPIPrefix = OpenChoreoAPIGroup + "/"
+	OpenRitiAPIPrefix   = OpenRitiAPIGroup + "/"
 	OpenChoreoV1Alpha1  = OpenChoreoAPIPrefix + "v1alpha1"
 	OpenRitiV1Alpha1    = OpenRitiAPIPrefix + "v1alpha1"
 )
 
+// PlatformAPIPrefix uses the legacy prefix for legacy documents and the
+// current prefix for OpenRiti or new documents without a version yet.
+func PlatformAPIPrefix(apiVersion string) string {
+	if apiVersion == OpenChoreoAPIGroup || strings.HasPrefix(apiVersion, OpenChoreoAPIPrefix) {
+		return OpenChoreoAPIPrefix
+	}
+	return OpenRitiAPIPrefix
+}
+
 // IsOpenChoreoAPIVersion reports whether the given apiVersion value belongs to
 // either the OpenRiti or legacy OpenChoreo group, including unsupported versions.
 func IsOpenChoreoAPIVersion(apiVersion string) bool {
-	return apiVersion == "openchoreo.dev" || apiVersion == "openriti.dev" ||
-		strings.HasPrefix(apiVersion, OpenChoreoAPIPrefix) || strings.HasPrefix(apiVersion, OpenRitiAPIPrefix)
+	group, _, _ := strings.Cut(apiVersion, "/")
+	return group == OpenChoreoAPIGroup || group == OpenRitiAPIGroup
+}
+
+// SameAPIVersion matches identical versions or the same version across the rename.
+func SameAPIVersion(a, b string) bool {
+	other := AlternateAPIVersion(a)
+	return a == b || (other != "" && other == b)
 }
 
 // AlternateAPIVersion returns the same version in the other platform API group.

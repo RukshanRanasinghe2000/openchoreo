@@ -359,8 +359,8 @@ func contextDescription(name, path string, resource ...string) string {
 		return fieldDescription(name, path)
 	}
 	fields := scopedDescriptions[resource[0]+"/"+resource[1]]
-	if version, ok := strings.CutPrefix(resource[0], "openchoreo.dev/"); fields == nil && ok {
-		fields = scopedDescriptions["openriti.dev/"+version+"/"+resource[1]]
+	if alternate := parser.AlternateAPIVersion(resource[0]); fields == nil && alternate != "" {
+		fields = scopedDescriptions[alternate+"/"+resource[1]]
 	}
 	if text := fields[path]; text != "" {
 		return text

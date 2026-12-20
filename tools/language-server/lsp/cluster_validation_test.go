@@ -100,6 +100,19 @@ func TestClusterValidationPreAndPostRender(t *testing.T) {
 		t.Fatalf("pre-render did not run: %+v", got)
 	}
 }
+
+func TestClusterValidationUsesOpenRitiRoot(t *testing.T) {
+	s, request := clusterValidationFixture(t)
+	for i := range request.Documents {
+		doc := &request.Documents[i]
+		doc.URI = strings.Replace(doc.URI, "openchoreo://", "openriti://", 1)
+		doc.Text = strings.Replace(doc.Text, "apiVersion: openchoreo.dev/", "apiVersion: openriti.dev/", 1)
+	}
+	result := runCluster(t, s, request)
+	if result.Root != "openriti://ctx/namespaces/default" || result.Errors == 0 {
+		t.Fatalf("unexpected validation result: %+v", result)
+	}
+}
 func TestClusterValidationMalformedAndStaleSnapshots(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

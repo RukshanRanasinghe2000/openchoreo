@@ -14,6 +14,7 @@ import (
 	"github.com/tliron/glsp"
 	"gopkg.in/yaml.v3"
 
+	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
@@ -132,7 +133,7 @@ func (s *Server) clusterCompletionIndex(uri, text string) *completionIndex {
 	for k, v := range s.indexer.NamesByKind() {
 		out.names[k] = append([]string(nil), v...)
 	}
-	api, ns := "openchoreo.dev/v1alpha1", "default"
+	api, ns := parser.OpenRitiV1Alpha1, "default"
 	if docs, err := parser.ParseYAML([]byte(text)); err == nil && len(docs) > 0 {
 		api = docs[0].APIVersion
 		ns = indexer.NamespaceOrDefault(docs[0].Metadata.Namespace)
@@ -160,7 +161,7 @@ func (s *Server) clusterCompletionIndex(uri, text string) *completionIndex {
 		for name, entry := range byName {
 			exists := false
 			for _, d := range out.docs {
-				if d.Document.Kind == kind && d.Document.Metadata.Name == indexer.ReferenceName(kind, name) && d.Document.APIVersion == api && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Document.Metadata.Namespace) == ns) {
+				if d.Document.Kind == kind && d.Document.Metadata.Name == indexer.ReferenceName(kind, name) && parser.SameAPIVersion(d.Document.APIVersion, api) && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Document.Metadata.Namespace) == ns) {
 					exists = true
 					break
 				}
@@ -238,7 +239,7 @@ func (i *completionIndex) ReferenceNames(kind, namespace, api, uri string) []str
 	var names []string
 	for _, entry := range i.local {
 		d := entry.Document
-		if d != nil && d.Kind == kind && (api == "" || d.APIVersion == api) && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Metadata.Namespace) == namespace) {
+		if d != nil && d.Kind == kind && (api == "" || parser.SameAPIVersion(d.APIVersion, api)) && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Metadata.Namespace) == namespace) {
 			names = append(names, d.Metadata.Name)
 		}
 	}
@@ -247,7 +248,7 @@ func (i *completionIndex) ReferenceNames(kind, namespace, api, uri string) []str
 		if i.navigation.ContextID == nil {
 			remoteAllowed = false
 		}
-		if u, err := url.Parse(uri); err == nil && u.Scheme == "openchoreo" && (i.navigation.ContextID == nil || u.Host != *i.navigation.ContextID) {
+		if u, err := url.Parse(uri); err == nil && pathutil.IsOpenRitiResourceScheme(u.Scheme) && (i.navigation.ContextID == nil || u.Host != *i.navigation.ContextID) {
 			remoteAllowed = false
 		}
 		if !strings.HasPrefix(kind, "Cluster") && i.navigation.Namespace != nil && namespace != *i.navigation.Namespace {

@@ -67,7 +67,7 @@ occ lint --recursive ./directory
 
 Directory validation is recursive by default. Run `occ lint` or `occ lint .` to scan the current directory. Use `--batch` to stay at the top level. Pass one target per invocation.
 
-Folder discovery selects `.yaml` and `.yml` files declaring an OpenChoreo `apiVersion`, such as `openchoreo.dev/v1alpha1`. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without an OpenChoreo API declaration fails validation.
+Folder discovery selects `.yaml` and `.yml` files declaring an OpenRiti or legacy OpenChoreo `apiVersion`, such as `openriti.dev/v1alpha1` or `openchoreo.dev/v1alpha1`. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without either API declaration fails validation.
 
 ### Reference and dependency scope
 

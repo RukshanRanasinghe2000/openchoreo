@@ -42,12 +42,13 @@ const (
 // cursor line (e.g. "spec.effect"), for the other modes it is the container
 // (e.g. "spec.roleMappings").
 type completionContext struct {
-	mode  contextMode
-	path  string
-	field string // field name on the cursor line in modeValue ("" otherwise)
-	text  string // full document text (for value-region edits and kind completion)
-	line  int    // 1-based cursor line
-	col   int    // 1-based cursor column
+	apiVersion string
+	mode       contextMode
+	path       string
+	field      string // field name on the cursor line in modeValue ("" otherwise)
+	text       string // full document text (for value-region edits and kind completion)
+	line       int    // 1-based cursor line
+	col        int    // 1-based cursor column
 }
 
 // Handle generates autocompletion for the given (1-indexed) cursor position
@@ -107,6 +108,7 @@ func completionFromAST(doc *parser.DocumentNode, cursorLine, cursorCol int) (any
 		text = string(doc.Source)
 	}
 	ctx := resolveContext(text, cursorLine, cursorCol)
+	ctx.apiVersion = doc.APIVersion
 	items := suggest(ctx, schemaRoot)
 
 	if ctx.mode == modeFields || ctx.mode == modeArrayItem {
@@ -348,6 +350,14 @@ func existingKeysInBlock(text string, cursorLine int) map[string]bool {
 func suggest(ctx completionContext, root *schema.FieldSchema) []protocol.CompletionItem {
 	switch ctx.mode {
 	case modeValue:
+		if ctx.path == "apiVersion" {
+			versions := []string{parser.OpenRitiV1Alpha1, parser.OpenChoreoV1Alpha1}
+			items := make([]protocol.CompletionItem, 0, len(versions))
+			for _, version := range versions {
+				items = append(items, valueItem(version, "API version", protocol.CompletionItemKindValue, version, ctx))
+			}
+			return items
+		}
 		node := schema.FindSchema(root, ctx.path)
 		if node == nil {
 			return nil
@@ -550,7 +560,7 @@ func buildFieldItem(name string, node *schema.FieldSchema, ctx completionContext
 		return item
 	}
 
-	insertText := buildInsertText(name, node)
+	insertText := buildInsertText(name, node, parser.PlatformAPIPrefix(ctx.apiVersion))
 	item.InsertText = &insertText
 	if strings.Contains(insertText, "\n") {
 		format := protocol.InsertTextFormatSnippet
@@ -576,16 +586,16 @@ func shallowLeafSuffix(node *schema.FieldSchema) string {
 // buildInsertText produces the snippet text for a field completion.
 // Object/array fields are expanded from the schema so accepting a field
 // yields a complete, valid structure instead of a bare `key:`.
-func buildInsertText(name string, node *schema.FieldSchema) string {
+func buildInsertText(name string, node *schema.FieldSchema, prefix string) string {
 	if node == nil {
 		return name + ": "
 	}
 
 	switch node.Type {
 	case valueObject:
-		return name + ":" + expandObjectBody(name, node, "  ")
+		return name + ":" + expandObjectBody(name, node, "  ", prefix)
 	case valueArray:
-		return name + ":" + expandArrayBody(node, "  ", 1)
+		return name + ":" + expandArrayBody(node, "  ", prefix, 1)
 	default:
 		return name + ": " + dummyValue(node)
 	}
@@ -666,7 +676,7 @@ func yamlSafeString(s string) string {
 }
 
 // expandObjectBody expands an object's children, each indented under the key.
-func expandObjectBody(name string, node *schema.FieldSchema, indent string) string {
+func expandObjectBody(name string, node *schema.FieldSchema, indent, prefix string) string {
 	if node == nil {
 		return "\n" + indent
 	}
@@ -674,7 +684,7 @@ func expandObjectBody(name string, node *schema.FieldSchema, indent string) stri
 		// Free-form map whose keys are not defined in the schema: emit a
 		// representative OpenChoreo-style example entry so the field is not
 		// left empty.
-		return preserveBody(name, indent)
+		return preserveBody(name, indent, prefix)
 	}
 	names := sortedFieldNames(node)
 	if len(names) == 0 {
@@ -686,9 +696,9 @@ func expandObjectBody(name string, node *schema.FieldSchema, indent string) stri
 		b.WriteString("\n" + indent)
 		switch child.Type {
 		case valueObject:
-			b.WriteString(n + ":" + expandObjectBody(n, child, indent+"  "))
+			b.WriteString(n + ":" + expandObjectBody(n, child, indent+"  ", prefix))
 		case valueArray:
-			b.WriteString(n + ":" + expandArrayBody(child, indent+"  ", 1))
+			b.WriteString(n + ":" + expandArrayBody(child, indent+"  ", prefix, 1))
 		default:
 			b.WriteString(n + ": " + dummyValue(child))
 		}
@@ -701,15 +711,15 @@ func expandObjectBody(name string, node *schema.FieldSchema, indent string) stri
 // metadata maps get their conventional keys; anything else gets a generic
 // `key: value` placeholder. The body is returned as newline + indented entries
 // to be appended directly after the owning `key:`.
-func preserveBody(name string, indent string) string {
+func preserveBody(name, indent, prefix string) string {
 	var b strings.Builder
 	entryIndent := indent
 	switch name {
 	case "annotations":
-		b.WriteString("\n" + entryIndent + "openchoreo.dev/description: ${1:Your project description}\n")
-		b.WriteString(entryIndent + "openchoreo.dev/display-name: ${1:My Project}")
+		b.WriteString("\n" + entryIndent + prefix + "description: ${1:Your project description}\n")
+		b.WriteString(entryIndent + prefix + "display-name: ${1:My Project}")
 	case "labels":
-		b.WriteString("\n" + entryIndent + "openchoreo.dev/name: ${1:default}")
+		b.WriteString("\n" + entryIndent + prefix + "name: ${1:default}")
 	default:
 		b.WriteString("\n" + entryIndent + "key: ${1:value}")
 	}
@@ -718,7 +728,7 @@ func preserveBody(name string, indent string) string {
 
 // expandArrayBody expands an array with a single sample item (for arrays of
 // objects/arrays, that item's children are expanded underneath it).
-func expandArrayBody(node *schema.FieldSchema, indent string, depth int) string {
+func expandArrayBody(node *schema.FieldSchema, indent, prefix string, depth int) string {
 	if node == nil || depth > 3 {
 		return "\n" + indent + "- "
 	}
@@ -729,9 +739,9 @@ func expandArrayBody(node *schema.FieldSchema, indent string, depth int) string 
 	childIndent := indent + "  "
 	switch item.Type {
 	case valueObject:
-		return "\n" + indent + "-" + expandObjectBody("item", item, childIndent)
+		return "\n" + indent + "-" + expandObjectBody("item", item, childIndent, prefix)
 	case valueArray:
-		return "\n" + indent + "-" + expandArrayBody(item, childIndent, depth+1)
+		return "\n" + indent + "-" + expandArrayBody(item, childIndent, prefix, depth+1)
 	default:
 		return "\n" + indent + "- " + dummyValue(item)
 	}

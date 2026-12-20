@@ -6,6 +6,7 @@ package postrendervalidator
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	yamlv3 "gopkg.in/yaml.v3"
 	sigsyaml "sigs.k8s.io/yaml"
@@ -156,8 +157,12 @@ func synthesizeMetadata(b *Bundle) pipelinecontext.MetadataContext {
 	environmentName := "lint-env"
 	labels := map[string]string{}
 	annotations := map[string]string{}
+	selectorPrefix := parser.OpenChoreoAPIPrefix
 
 	if b != nil && b.Component != nil {
+		if strings.HasPrefix(b.Component.APIVersion, parser.OpenRitiAPIPrefix) {
+			selectorPrefix = parser.OpenRitiAPIPrefix
+		}
 		if b.Component.Name != "" {
 			componentName = b.Component.Name
 		}
@@ -195,7 +200,7 @@ func synthesizeMetadata(b *Bundle) pipelinecontext.MetadataContext {
 		EnvironmentUID:     "lint-uid-4",
 		Labels:             labels,
 		Annotations:        annotations,
-		PodSelectors:       map[string]string{"openchoreo.dev/component": componentName},
+		PodSelectors:       map[string]string{selectorPrefix + "component": componentName},
 	}
 }
 

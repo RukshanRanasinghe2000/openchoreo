@@ -9,6 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
@@ -25,7 +26,7 @@ func TestInsertSiblingAfterEmptyMapping(t *testing.T) {
 		if err := yaml.Unmarshal([]byte(text), &doc); err != nil {
 			t.Fatal(err)
 		}
-		edit := insertSiblingEdit(strings.Split(text, "\n"), doc.Content[0], "", "added", &schema.FieldSchema{Type: "string"})
+		edit := insertSiblingEdit(strings.Split(text, "\n"), doc.Content[0], "", "added", parser.OpenRitiAPIPrefix, &schema.FieldSchema{Type: "string"})
 		if edit == nil || edit.Range.Start.Line != 0 || !strings.Contains(edit.NewText, "added:") {
 			t.Fatalf("unexpected insertion: %+v", edit)
 		}

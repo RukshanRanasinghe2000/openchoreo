@@ -145,7 +145,7 @@ func Handle(docText string, cursorLine, cursorCol int, sourceURI string, idx Kin
 // location with the deepest common path prefix. Retained locations keep their
 // original order.
 func sameProjectLocations(sourceURI string, locations []protocol.Location) []protocol.Location {
-	if u, err := url.Parse(sourceURI); err == nil && u.Scheme == "openchoreo" {
+	if u, err := url.Parse(sourceURI); err == nil && pathutil.IsOpenRitiResourceScheme(u.Scheme) {
 		return locations
 	}
 	if len(locations) < 2 || sourceURI == "" {

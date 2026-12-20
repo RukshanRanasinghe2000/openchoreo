@@ -30,7 +30,14 @@ func (c *ValidationContext) Resolve(key ResourceKey) []Resource {
 	if !strings.HasPrefix(key.Kind, "Cluster") {
 		key.Namespace = indexer.NamespaceOrDefault(key.Namespace)
 	}
-	return c.Resources[key]
+	if candidates := c.Resources[key]; len(candidates) != 0 {
+		return candidates
+	}
+	if alternate := parser.AlternateAPIVersion(key.APIVersion); alternate != "" {
+		key.APIVersion = alternate
+		return c.Resources[key]
+	}
+	return nil
 }
 
 // Validator can serve multiple kinds; multiple validators may serve one kind.

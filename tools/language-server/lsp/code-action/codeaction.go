@@ -172,9 +172,9 @@ func fixMissingAPIVersion(uri, text string, diag protocol.Diagnostic) *protocol.
 			Start: protocol.Position{Line: 0, Character: 0},
 			End:   protocol.Position{Line: 0, Character: 0},
 		},
-		NewText: "apiVersion: openchoreo.dev/v1alpha1\n",
+		NewText: "apiVersion: " + parser.OpenRitiV1Alpha1 + "\n",
 	}
-	return quickFix("Add apiVersion: openchoreo.dev/v1alpha1", uri, diag, []protocol.TextEdit{insert})
+	return quickFix("Add apiVersion: "+parser.OpenRitiV1Alpha1, uri, diag, []protocol.TextEdit{insert})
 }
 
 // fixInvalidAPIVersion repairs the diagnosed declaration within its API group.
@@ -192,7 +192,7 @@ func fixInvalidAPIVersion(uri, text string, diag protocol.Diagnostic) *protocol.
 	}
 	version := parser.OpenChoreoV1Alpha1
 	value = strings.TrimLeft(strings.TrimSpace(value), `"'`)
-	if value == "openriti.dev" || strings.HasPrefix(value, parser.OpenRitiAPIPrefix) {
+	if value == parser.OpenRitiAPIGroup || strings.HasPrefix(value, parser.OpenRitiAPIPrefix) {
 		version = parser.OpenRitiV1Alpha1
 	}
 	edit := protocol.TextEdit{

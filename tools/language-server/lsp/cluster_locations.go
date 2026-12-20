@@ -15,6 +15,7 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
+	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	codedefinition "github.com/openriti-platform/openriti/tools/language-server/lsp/code-definition"
@@ -165,7 +166,7 @@ func (d *definitionIndex) FindScopedDefinition(kind, namespace, name, _ string) 
 func (s *Server) definitionLocations(_ *glsp.Context, p *protocol.DefinitionParams) (any, error) {
 	uri := p.TextDocument.URI
 	u, err := url.Parse(uri)
-	if err != nil || (u.Scheme != uriSchemeFile && u.Scheme != uriSchemeOpenChoreo) {
+	if err != nil || (u.Scheme != uriSchemeFile && !pathutil.IsOpenRitiResourceScheme(u.Scheme)) {
 		return nil, nil
 	}
 	doc := s.GetDocument(uri)
@@ -181,7 +182,7 @@ func (s *Server) definitionLocations(_ *glsp.Context, p *protocol.DefinitionPara
 		return nil, nil
 	}
 	namespace := indexer.NamespaceOrDefault(source.Metadata.Namespace)
-	if u.Scheme == uriSchemeOpenChoreo {
+	if pathutil.IsOpenRitiResourceScheme(u.Scheme) {
 		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 		if len(parts) == 4 && parts[0] == uriNamespaces {
 			if source.Metadata.Namespace != "" && source.Metadata.Namespace != parts[1] {
@@ -193,7 +194,7 @@ func (s *Server) definitionLocations(_ *glsp.Context, p *protocol.DefinitionPara
 	s.locations.mu.RLock()
 	snapshot := s.locations.snapshot
 	s.locations.mu.RUnlock()
-	if u.Scheme == uriSchemeOpenChoreo && (snapshot.ContextID == nil || u.Host != *snapshot.ContextID) {
+	if pathutil.IsOpenRitiResourceScheme(u.Scheme) && (snapshot.ContextID == nil || u.Host != *snapshot.ContextID) {
 		return nil, nil
 	}
 	candidates := s.indexer.DefinitionSnapshot(uri)
@@ -227,7 +228,7 @@ func (s *Server) definitionLocations(_ *glsp.Context, p *protocol.DefinitionPara
 func validateClusterLocations(next locationSnapshot) error {
 	for _, r := range next.Resources {
 		u, err := url.Parse(r.URI)
-		if err != nil || u.Scheme != uriSchemeOpenChoreo || u.Host == "" || next.ContextID == nil || u.Host != *next.ContextID || u.User != nil || u.Fragment != "" || r.Kind == "" || r.Name == "" {
+		if err != nil || !pathutil.IsOpenRitiResourceScheme(u.Scheme) || u.Host == "" || next.ContextID == nil || u.Host != *next.ContextID || u.User != nil || u.Fragment != "" || r.Kind == "" || r.Name == "" {
 			return fmt.Errorf("invalid resource location identity")
 		}
 		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
@@ -271,7 +272,7 @@ func (d *definitionIndex) localDefinitions(kind, namespace, name, normalized str
 
 func (d *definitionIndex) remoteDefinitions(kind, namespace, name, normalized string) []indexer.Location {
 	source, _ := url.Parse(d.source)
-	if d.snapshot.ContextID == nil || (source.Scheme == uriSchemeOpenChoreo && source.Host != *d.snapshot.ContextID) {
+	if d.snapshot.ContextID == nil || (pathutil.IsOpenRitiResourceScheme(source.Scheme) && source.Host != *d.snapshot.ContextID) {
 		return nil
 	}
 	var remote []indexer.Location

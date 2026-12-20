@@ -28,7 +28,7 @@ func normalizedResource(uri, text string) (any, bool) {
 	if err = docs[0].Root.Decode(&resource); err != nil || resource == nil {
 		return nil, false
 	}
-	if u, e := url.Parse(uri); e == nil && u.Scheme == "openchoreo" {
+	if u, e := url.Parse(uri); e == nil && pathutil.IsOpenRitiResourceScheme(u.Scheme) {
 		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 		if len(parts) == 4 && parts[0] == "namespaces" {
 			if meta, ok := resource["metadata"].(map[string]any); ok && (meta["namespace"] == nil || meta["namespace"] == "") {
