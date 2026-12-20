@@ -5,36 +5,13 @@ package lsp_test
 
 import (
 	"math"
-	"slices"
 	"strings"
 	"testing"
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	"github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
-
-func TestValidate_BothPlatformAPIGroups(t *testing.T) {
-	const manifest = "\nkind: Component\nmetadata:\n  name: INVALID_NAME\nspec: {}\n"
-	var want []string
-	for _, version := range []string{parser.OpenChoreoV1Alpha1, parser.OpenRitiV1Alpha1} {
-		findings := lsp.Validate("apiVersion: " + version + manifest)
-		messages := make([]string, 0, len(findings))
-		for _, finding := range findings {
-			messages = append(messages, finding.Message)
-		}
-		slices.Sort(messages)
-		if len(messages) != 3 {
-			t.Fatalf("%s: expected three diagnostics, got %v", version, messages)
-		}
-		if want == nil {
-			want = messages
-		} else if !slices.Equal(messages, want) {
-			t.Fatalf("%s: got %v, want %v", version, messages, want)
-		}
-	}
-}
 
 // findDiagnostic returns the first diagnostic with the given code, or nil.
 func findDiagnostic(diags []protocol.Diagnostic, code string) *protocol.Diagnostic {

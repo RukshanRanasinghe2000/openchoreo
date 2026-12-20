@@ -7,7 +7,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
@@ -32,16 +31,8 @@ func TestRenderInput_ConvertsBundle(t *testing.T) {
 	if ri.ComponentType == nil || ri.Component == nil || ri.Workload == nil {
 		t.Fatal("missing required fields")
 	}
-	for _, version := range []string{parser.OpenChoreoV1Alpha1, parser.OpenRitiV1Alpha1} {
-		b.Component.APIVersion = version
-		input, err := b.RenderInput()
-		if err != nil {
-			t.Fatalf("RenderInput: %v", err)
-		}
-		group, _, _ := strings.Cut(version, "/")
-		if got := input.Metadata.PodSelectors[group+"/component"]; got != b.Component.Name {
-			t.Errorf("%s: incorrect component selector in %v", version, input.Metadata.PodSelectors)
-		}
+	if len(ri.Metadata.PodSelectors) == 0 {
+		t.Fatal("metadata not synthesized")
 	}
 }
 

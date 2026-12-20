@@ -56,10 +56,10 @@ func uniqueDefinition(docs []indexer.SnapshotDocument, doc *parser.DocumentNode,
 		return nil
 	}
 	normalized := indexer.ReferenceName(kind, name)
-	var exact, alternate []*yaml.Node
+	var result *yaml.Node
 	for _, entry := range docs {
 		d := entry.Document
-		if d == nil || !parser.SameAPIVersion(d.APIVersion, doc.APIVersion) || d.Kind != kind || d.Metadata.Name != normalized {
+		if d.APIVersion != doc.APIVersion || d.Kind != kind || d.Metadata.Name != normalized {
 			continue
 		}
 		if !strings.HasPrefix(kind, "Cluster") && indexer.NamespaceOrDefault(d.Metadata.Namespace) != indexer.NamespaceOrDefault(doc.Metadata.Namespace) {
@@ -68,19 +68,12 @@ func uniqueDefinition(docs []indexer.SnapshotDocument, doc *parser.DocumentNode,
 		if normalized != name && dynamicScalar(dynamicNode(d.Spec, "workloadType")) != strings.Split(name, "/")[0] {
 			continue
 		}
-		if d.APIVersion == doc.APIVersion {
-			exact = append(exact, d.Spec)
-		} else {
-			alternate = append(alternate, d.Spec)
+		if result != nil {
+			return nil
 		}
+		result = d.Spec
 	}
-	if len(exact) == 1 {
-		return exact[0]
-	}
-	if len(exact) == 0 && len(alternate) == 1 {
-		return alternate[0]
-	}
-	return nil
+	return result
 }
 func selectedInstance(seq *yaml.Node, line int) *yaml.Node {
 	if seq == nil {

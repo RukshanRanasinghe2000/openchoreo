@@ -78,11 +78,6 @@ func FromFileURI(uri string) (string, error) {
 func FileURI(path string) string   { u, _ := ToFileURI(path); return u }
 func NativePath(uri string) string { p, _ := FromFileURI(uri); return p }
 
-// IsOpenRitiResourceScheme recognizes both editor URI schemes used for cluster resources.
-func IsOpenRitiResourceScheme(scheme string) bool {
-	return scheme == "openriti" || scheme == "openchoreo"
-}
-
 // PathKey is internal identity, never a filename for display or opening. Case
 // policy lives entirely in this package; filenames retain their spelling.
 func PathKey(path string) string {

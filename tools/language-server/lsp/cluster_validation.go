@@ -16,7 +16,6 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	post "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
 	pre "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
@@ -117,7 +116,7 @@ func (s *Server) validateClusterSnapshot(r clusterValidationRequest) error {
 
 func clusterValidationURI(r clusterValidationRequest, d clusterValidationDocument) ([]string, error) {
 	u, err := url.Parse(d.URI)
-	if err != nil || !pathutil.IsOpenRitiResourceScheme(u.Scheme) || u.Host != r.ContextID || u.User != nil || u.Fragment != "" || (u.RawQuery != "" && u.RawQuery != "readonly") {
+	if err != nil || u.Scheme != uriSchemeOpenChoreo || u.Host != r.ContextID || u.User != nil || u.Fragment != "" || (u.RawQuery != "" && u.RawQuery != "readonly") {
 		return nil, fmt.Errorf("invalid cluster validation resource URI")
 	}
 	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
@@ -204,12 +203,7 @@ func (s *Server) runClusterValidation(args []any) (any, error) {
 	}
 	old := s.clusterValidation.byURI
 	byURI := map[string][]protocol.Diagnostic{}
-	scheme := uriSchemeOpenChoreo
-	if len(request.Documents) > 0 {
-		// The request validator has already checked every document URI.
-		scheme, _, _ = strings.Cut(request.Documents[0].URI, ":")
-	}
-	result := postRenderResult{Files: len(request.Documents), Root: scheme + "://" + request.ContextID + "/namespaces/" + request.Namespace}
+	result := postRenderResult{Files: len(request.Documents), Root: "openchoreo://" + request.ContextID + "/namespaces/" + request.Namespace}
 	for _, f := range findings {
 		text := ""
 		for _, input := range request.Documents {

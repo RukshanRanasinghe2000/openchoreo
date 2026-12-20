@@ -9,7 +9,6 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
@@ -306,7 +305,7 @@ func YAMLSafeString(s string) string {
 func dummyString(name string, node *schema.FieldSchema) string {
 	switch name {
 	case "apiVersion":
-		return parser.OpenRitiV1Alpha1
+		return "openchoreo.dev/v1alpha1"
 	case "namespace":
 		return "default"
 	case "name":
@@ -342,12 +341,12 @@ func dummyString(name string, node *schema.FieldSchema) string {
 }
 
 // ExpandObjectBody expands an object's children, each indented under the key.
-func ExpandObjectBody(name string, node *schema.FieldSchema, indent, prefix string) string {
+func ExpandObjectBody(name string, node *schema.FieldSchema, indent string) string {
 	if node == nil {
 		return "\n" + indent
 	}
 	if node.Preserve {
-		return preserveBody(name, indent, prefix)
+		return preserveBody(name, indent)
 	}
 	names := SortedFieldNames(node)
 	if len(names) == 0 {
@@ -359,9 +358,9 @@ func ExpandObjectBody(name string, node *schema.FieldSchema, indent, prefix stri
 		b.WriteString("\n" + indent)
 		switch child.Type {
 		case "object":
-			b.WriteString(n + ":" + ExpandObjectBody(n, child, indent+"  ", prefix))
+			b.WriteString(n + ":" + ExpandObjectBody(n, child, indent+"  "))
 		case "array":
-			b.WriteString(n + ":" + ExpandArrayBody(child, indent+"  ", prefix, 1))
+			b.WriteString(n + ":" + ExpandArrayBody(child, indent+"  ", 1))
 		default:
 			b.WriteString(n + ": " + DummyValue(n, child))
 		}
@@ -370,15 +369,15 @@ func ExpandObjectBody(name string, node *schema.FieldSchema, indent, prefix stri
 }
 
 // preserveBody returns a representative example entry for a free-form map.
-func preserveBody(name, indent, prefix string) string {
+func preserveBody(name string, indent string) string {
 	var b strings.Builder
 	entryIndent := indent
 	switch name {
 	case "annotations":
-		b.WriteString("\n" + entryIndent + prefix + "description: Your project description\n")
-		b.WriteString(entryIndent + prefix + "display-name: My Project")
+		b.WriteString("\n" + entryIndent + "openchoreo.dev/description: Your project description\n")
+		b.WriteString(entryIndent + "openchoreo.dev/display-name: My Project")
 	case "labels":
-		b.WriteString("\n" + entryIndent + prefix + "name: default")
+		b.WriteString("\n" + entryIndent + "openchoreo.dev/name: default")
 	default:
 		b.WriteString("\n" + entryIndent + "key: value")
 	}
@@ -386,7 +385,7 @@ func preserveBody(name, indent, prefix string) string {
 }
 
 // ExpandArrayBody expands an array with a single sample item.
-func ExpandArrayBody(node *schema.FieldSchema, indent, prefix string, depth int) string {
+func ExpandArrayBody(node *schema.FieldSchema, indent string, depth int) string {
 	if node == nil || depth > 3 {
 		return "\n" + indent + "- "
 	}
@@ -397,9 +396,9 @@ func ExpandArrayBody(node *schema.FieldSchema, indent, prefix string, depth int)
 	childIndent := indent + "  "
 	switch item.Type {
 	case "object":
-		return "\n" + indent + "-" + ExpandObjectBody("item", item, childIndent, prefix)
+		return "\n" + indent + "-" + ExpandObjectBody("item", item, childIndent)
 	case "array":
-		return "\n" + indent + "-" + ExpandArrayBody(item, childIndent, prefix, depth+1)
+		return "\n" + indent + "-" + ExpandArrayBody(item, childIndent, depth+1)
 	default:
 		return "\n" + indent + "- " + DummyValue("item", item)
 	}

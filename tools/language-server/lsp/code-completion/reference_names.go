@@ -13,7 +13,6 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
@@ -210,7 +209,7 @@ func referenceNameItems(text string, line, column int, idx ResourceIndexer, uri 
 			}
 			namespace := doc.Metadata.Namespace
 			if namespace == "" {
-				if u, e := url.Parse(uri); e == nil && pathutil.IsOpenRitiResourceScheme(u.Scheme) {
+				if u, e := url.Parse(uri); e == nil && u.Scheme == "openchoreo" {
 					parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 					if len(parts) >= 2 && parts[0] == "namespaces" {
 						namespace = parts[1]
@@ -272,7 +271,7 @@ func scopedReferenceNames(idx ResourceIndexer, kind, namespace, api, uri string)
 	var names []string
 	for _, entry := range docs {
 		d := entry.Document
-		if d != nil && d.Kind == kind && (api == "" || parser.SameAPIVersion(d.APIVersion, api)) && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Metadata.Namespace) == namespace) {
+		if d != nil && d.Kind == kind && (api == "" || d.APIVersion == api) && (strings.HasPrefix(kind, "Cluster") || indexer.NamespaceOrDefault(d.Metadata.Namespace) == namespace) {
 			names = append(names, d.Metadata.Name)
 		}
 	}

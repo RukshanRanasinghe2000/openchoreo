@@ -16,7 +16,6 @@ func TestHasOpenChoreoAPIVersion(t *testing.T) {
 		want bool
 	}{
 		{"exact v1alpha1", "apiVersion: openchoreo.dev/v1alpha1\nkind: Component\n", true},
-		{"OpenRiti v1alpha1", "apiVersion: openriti.dev/v1alpha1\nkind: Component\n", true},
 		{"future version", "apiVersion: openchoreo.dev/v2\nkind: Component\n", true},
 		{"quoted value", `apiVersion: "openchoreo.dev/v1alpha1"` + "\n", true},
 		{"single-quoted", `apiVersion: 'openchoreo.dev/v1alpha1'` + "\n", true},
@@ -34,16 +33,6 @@ func TestHasOpenChoreoAPIVersion(t *testing.T) {
 				t.Errorf("HasOpenChoreoAPIVersion(%q) = %v, want %v", tt.data, got, tt.want)
 			}
 		})
-	}
-}
-
-func TestSameAPIVersion(t *testing.T) {
-	if !parser.SameAPIVersion(parser.OpenRitiV1Alpha1, parser.OpenChoreoV1Alpha1) ||
-		!parser.SameAPIVersion(parser.OpenChoreoV1Alpha1, parser.OpenRitiV1Alpha1) {
-		t.Fatal("the two platform groups should match at the same API version")
-	}
-	if parser.SameAPIVersion(parser.OpenRitiV1Alpha1, "openchoreo.dev/v2") || parser.SameAPIVersion("apps/v1", "") {
-		t.Fatal("different API versions or unrelated API groups must not match")
 	}
 }
 

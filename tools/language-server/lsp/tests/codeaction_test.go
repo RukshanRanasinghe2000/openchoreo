@@ -75,7 +75,7 @@ func TestCodeActionMissingAPIVersion(t *testing.T) {
 	// A file without an OpenChoreo apiVersion is not an OpenChoreo document, so
 	// no validation runs and no apiVersion creation fix is offered.
 	actions := codeActions(t, "file:///a.yaml", "kind: Project\nmetadata:\n  name: default\n")
-	if hasTitle(actions, "Add apiVersion: openchoreo.dev/v1alpha1") || hasTitle(actions, "Add apiVersion: openriti.dev/v1alpha1") {
+	if hasTitle(actions, "Add apiVersion: openchoreo.dev/v1alpha1") {
 		t.Fatalf("expected no apiVersion fix for a non-OpenChoreo file, got: %+v", actions)
 	}
 }

@@ -75,25 +75,6 @@ func target(kind, name, namespace string) clusterLocation {
 	}
 	return clusterLocation{Kind: kind, Name: name, Namespace: namespace, URI: "openchoreo://ctx" + path}
 }
-
-func TestDefinitionRecognizesBothResourceURISchemes(t *testing.T) {
-	for _, scheme := range []string{"openriti", "openchoreo"} {
-		t.Run(scheme, func(t *testing.T) {
-			s := NewServer()
-			remote := target("ComponentType", "service", clusterTestNamespace)
-			remote.URI = strings.Replace(remote.URI, "openchoreo:", scheme+":", 1)
-			putLocations(t, s, "ctx", 1, remote)
-			virtual := strings.Replace(referenceURI, "openchoreo:", scheme+":", 1)
-			source := strings.Replace(definitionSource("ComponentType", "service", clusterTestNamespace),
-				"openchoreo.dev/v1alpha1", "openriti.dev/v1alpha1", 1)
-			got := callDefinition(t, s, virtual, source, "service")
-			if len(got) != 1 || got[0].URI != remote.URI {
-				t.Fatalf("expected definition %s, got %+v", remote.URI, got)
-			}
-		})
-	}
-}
-
 func TestDefinitionLocalAndClusterPriority(t *testing.T) {
 	for _, kind := range []string{"ComponentType", "ClusterComponentType", "Trait", "ClusterTrait"} {
 		t.Run(kind, func(t *testing.T) {

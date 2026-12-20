@@ -13,7 +13,6 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
@@ -34,7 +33,7 @@ type resourceReference struct {
 // after a successful, complete list of the corresponding kind.
 func (s *Server) referenceChecks(uri, text string) []resourceReference {
 	u, err := url.Parse(uri)
-	if err != nil || (u.Scheme != uriSchemeFile && !pathutil.IsOpenRitiResourceScheme(u.Scheme)) || !parser.HasOpenChoreoAPIVersion([]byte(text)) {
+	if err != nil || (u.Scheme != uriSchemeFile && u.Scheme != uriSchemeOpenChoreo) || !parser.HasOpenChoreoAPIVersion([]byte(text)) {
 		return nil
 	}
 	docs, err := parser.ParseYAML([]byte(text))
@@ -48,7 +47,7 @@ func (s *Server) referenceChecks(uri, text string) []resourceReference {
 	s.cluster.mu.RLock()
 	clusterStarted := s.cluster.names != nil || s.cluster.schemas != nil
 	s.cluster.mu.RUnlock()
-	if pathutil.IsOpenRitiResourceScheme(u.Scheme) && (snapshot.ContextID == nil || *snapshot.ContextID != u.Host) {
+	if u.Scheme == uriSchemeOpenChoreo && (snapshot.ContextID == nil || *snapshot.ContextID != u.Host) {
 		return nil
 	}
 	var local []indexer.SnapshotDocument
@@ -63,7 +62,7 @@ func (s *Server) referenceChecks(uri, text string) []resourceReference {
 			continue
 		}
 		namespace := indexer.NamespaceOrDefault(doc.Metadata.Namespace)
-		if pathutil.IsOpenRitiResourceScheme(u.Scheme) {
+		if u.Scheme == uriSchemeOpenChoreo {
 			parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 			if len(parts) == 4 && parts[0] == uriNamespaces {
 				if doc.Metadata.Namespace != "" && doc.Metadata.Namespace != parts[1] {

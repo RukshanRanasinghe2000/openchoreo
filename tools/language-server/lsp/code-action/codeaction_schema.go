@@ -54,14 +54,14 @@ func schemaFixes(uri string, text string, root *schema.FieldSchema, clientDiags 
 		if doc.Root == nil || doc.Root.Kind != yaml.MappingNode {
 			continue
 		}
-		walkMap(uri, lines, root, doc.Root, parser.PlatformAPIPrefix(doc.APIVersion), &actions, clientDiags)
+		walkMap(uri, lines, root, doc.Root, &actions, clientDiags)
 	}
 	return actions
 }
 
 // walkMap inspects a mapping node against a schema object and emits fixes for
 // its children, recursing into nested objects/arrays.
-func walkMap(uri string, lines []string, sc *schema.FieldSchema, m *yaml.Node, prefix string, actions *[]protocol.CodeAction, clientDiags []protocol.Diagnostic) {
+func walkMap(uri string, lines []string, sc *schema.FieldSchema, m *yaml.Node, actions *[]protocol.CodeAction, clientDiags []protocol.Diagnostic) {
 	if sc == nil || m == nil || m.Kind != yaml.MappingNode {
 		return
 	}
@@ -104,7 +104,7 @@ func walkMap(uri string, lines []string, sc *schema.FieldSchema, m *yaml.Node, p
 		if _, ok := existing[name]; ok {
 			continue
 		}
-		edit := insertSiblingEdit(lines, m, mappingIndent, name, prefix, child)
+		edit := insertSiblingEdit(lines, m, mappingIndent, name, child)
 		if edit == nil {
 			continue
 		}
@@ -145,13 +145,13 @@ func walkMap(uri string, lines []string, sc *schema.FieldSchema, m *yaml.Node, p
 		switch valNode.Kind {
 		case yaml.MappingNode:
 			if childSchema != nil {
-				walkMap(uri, lines, childSchema, valNode, prefix, actions, clientDiags)
+				walkMap(uri, lines, childSchema, valNode, actions, clientDiags)
 			}
 		case yaml.SequenceNode:
 			if childSchema != nil && childSchema.Items != nil {
 				for _, item := range valNode.Content {
 					if item.Kind == yaml.MappingNode {
-						walkMap(uri, lines, childSchema.Items, item, prefix, actions, clientDiags)
+						walkMap(uri, lines, childSchema.Items, item, actions, clientDiags)
 					}
 				}
 			}
@@ -169,7 +169,7 @@ func indentOfMap(m *yaml.Node) string {
 
 // insertSiblingEdit builds a TextEdit that inserts `key:` (with its fully
 // expanded structure) as the next sibling line after a mapping.
-func insertSiblingEdit(lines []string, m *yaml.Node, indent, name, prefix string, child *schema.FieldSchema) *protocol.TextEdit {
+func insertSiblingEdit(lines []string, m *yaml.Node, indent, name string, child *schema.FieldSchema) *protocol.TextEdit {
 	if m == nil || len(m.Content) == 0 {
 		return nil
 	}
@@ -186,7 +186,7 @@ func insertSiblingEdit(lines []string, m *yaml.Node, indent, name, prefix string
 	if bottomLine < 0 {
 		return nil
 	}
-	body := "\n" + indent + name + ":" + lsputil.ExpandObjectBody(name, child, indent+"  ", prefix)
+	body := "\n" + indent + name + ":" + lsputil.ExpandObjectBody(name, child, indent+"  ")
 	edit := &protocol.TextEdit{
 		Range: protocol.Range{
 			Start: protocol.Position{Line: lsputil.PositionIndex(bottomLine), Character: lsputil.PositionIndex(utf16Len(lines[bottomLine]))},

@@ -58,8 +58,8 @@ Usage:
   occ lint <target> --otext           print the result as text
   occ lint help                      show this help (same as -h/--h/--help)
 
-Only YAML files that declare an OpenRiti or legacy OpenChoreo apiVersion
-(apiVersion: openriti.dev/v1alpha1 or apiVersion: openchoreo.dev/v1alpha1) are
+Only YAML files that declare an OpenChoreo apiVersion
+(apiVersion: openchoreo.dev/v1alpha1 or apiVersion: openchoreo.dev/...) are
 validated. Every other YAML file is ignored.
 
 Template versions:
@@ -563,7 +563,7 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 		return failedFile(path, "file-read-error", err.Error())
 	}
 	if !parser.HasOpenChoreoAPIVersion(data) {
-		return failedFile(path, "not-openchoreo", "expected an OpenRiti or OpenChoreo apiVersion (openriti.dev/... or openchoreo.dev/...)")
+		return failedFile(path, "not-openchoreo", "not an OpenChoreo CRD file: expected apiVersion: openchoreo.dev/v1alpha1 (or apiVersion: openchoreo.dev/...)")
 	}
 	out.isOpenChoreo = true
 	if names == nil {

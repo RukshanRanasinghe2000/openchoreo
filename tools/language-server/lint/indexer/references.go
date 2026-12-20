@@ -29,7 +29,7 @@ func (idx *Indexer) Snapshot(sourceURI string) []SnapshotDocument {
 // DefinitionSnapshot treats virtual sources as resource identities, never paths.
 func (idx *Indexer) DefinitionSnapshot(sourceURI string) []SnapshotDocument {
 	u, err := url.Parse(sourceURI)
-	return idx.snapshot(sourceURI, err == nil && pathutil.IsOpenRitiResourceScheme(u.Scheme))
+	return idx.snapshot(sourceURI, err == nil && u.Scheme == "openchoreo")
 }
 
 func (idx *Indexer) snapshot(sourceURI string, unscoped bool) []SnapshotDocument {
