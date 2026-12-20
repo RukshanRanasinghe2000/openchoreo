@@ -4,8 +4,8 @@
 package ruleengine
 
 import (
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // Diagnostic codes seen when the CEL rule itself cannot run: the document's

@@ -15,7 +15,7 @@ import (
 	"github.com/sourcegraph/jsonrpc2"
 	"github.com/tliron/glsp"
 
-	completion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
+	completion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
 )
 
 func TestClusterNotificationSnapshots(t *testing.T) {

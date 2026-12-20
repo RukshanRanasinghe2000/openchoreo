@@ -12,10 +12,10 @@ import (
 	"github.com/sourcegraph/jsonrpc2"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	postrendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
-	prerendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	postrendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
+	prerendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 func TestDiagnosticPositionConversions(t *testing.T) {

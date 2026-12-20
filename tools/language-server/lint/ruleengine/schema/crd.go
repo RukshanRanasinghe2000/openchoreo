@@ -24,8 +24,8 @@ import (
 	celconfig "k8s.io/apiserver/pkg/apis/cel"
 	sigyaml "sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/crdschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 type CRD struct {

@@ -1,12 +1,12 @@
 {
-  "openchoreo.dev/v1alpha1/AuthzRole": {
+  "openriti.dev/v1alpha1/AuthzRole": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "AuthzRoleSpec defines the desired state of AuthzRole",
     "spec.actions": "Actions is the list of actions this role can perform",
     "spec.description": "Description is a human-readable description of the role"
   },
-  "openchoreo.dev/v1alpha1/AuthzRoleBinding": {
+  "openriti.dev/v1alpha1/AuthzRoleBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "AuthzRoleBindingSpec defines the desired state of AuthzRoleBinding",
@@ -28,14 +28,14 @@
     "spec.roleMappings[].scope.project": "Project scopes to a specific project (optional)",
     "spec.roleMappings[].scope.resource": "Resource scopes to a specific resource (optional)"
   },
-  "openchoreo.dev/v1alpha1/ClusterAuthzRole": {
+  "openriti.dev/v1alpha1/ClusterAuthzRole": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterAuthzRoleSpec defines the desired state of ClusterAuthzRole",
     "spec.actions": "Actions is the list of actions this role can perform",
     "spec.description": "Description is a human-readable description of the role"
   },
-  "openchoreo.dev/v1alpha1/ClusterAuthzRoleBinding": {
+  "openriti.dev/v1alpha1/ClusterAuthzRoleBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterAuthzRoleBindingSpec defines the desired state of ClusterAuthzRoleBinding",
@@ -58,7 +58,7 @@
     "spec.roleMappings[].scope.project": "Project scopes to a specific project (optional, requires namespace)",
     "spec.roleMappings[].scope.resource": "Resource scopes to a specific resource (optional, requires project)"
   },
-  "openchoreo.dev/v1alpha1/ClusterComponentType": {
+  "openriti.dev/v1alpha1/ClusterComponentType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterComponentTypeSpec defines the desired state of ClusterComponentType.",
@@ -123,7 +123,7 @@
     "spec.workloadType": "WorkloadType must be one of: deployment, statefulset, cronjob, job, proxy\nThis determines the primary workload resource type for this component type",
     "status": "ClusterComponentTypeStatus defines the observed state of ClusterComponentType."
   },
-  "openchoreo.dev/v1alpha1/ClusterDataPlane": {
+  "openriti.dev/v1alpha1/ClusterDataPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterDataPlaneSpec defines the desired state of ClusterDataPlane.\nThis is a cluster-scoped version of DataPlaneSpec, allowing platform admins\nto define data planes that can be referenced across namespaces.",
@@ -221,7 +221,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration reflects the generation of the most recently observed ClusterDataPlane."
   },
-  "openchoreo.dev/v1alpha1/ClusterEndpointType": {
+  "openriti.dev/v1alpha1/ClusterEndpointType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterEndpointTypeSpec defines the desired state of ClusterEndpointType.\nCurrently mirrors EndpointTypeSpec; may diverge as cluster-scoped concerns emerge.",
@@ -229,7 +229,7 @@
     "spec.environmentConfigs.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
     "spec.parameters": "Parameters is the schema for Endpoint.spec.parameters values supplied by\nEndpoint authors (e.g. hostnames, path prefixes). Validated against this\nschema.",
     "spec.parameters.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
-    "spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the ClusterEndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment.",
+    "spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the ClusterEndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment. rules[] lists the\nsame backends as routing rules: one per backend with a match, in order,\nthen the default rule that splits by weight.",
     "spec.resources[]": "ResourceTemplate defines a template for generating Kubernetes resources",
     "spec.resources[].forEach": "ForEach enables generating multiple resources from a list using CEL expression\nExample: \"${spec.configurations}\" to iterate over a list",
     "spec.resources[].id": "ID uniquely identifies this resource within the component type\nFor the primary workload resource, this must match the workloadType",
@@ -288,7 +288,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "ClusterEndpointTypeStatus defines the observed state of ClusterEndpointType."
   },
-  "openchoreo.dev/v1alpha1/ClusterObservabilityPlane": {
+  "openriti.dev/v1alpha1/ClusterObservabilityPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterObservabilityPlaneSpec defines the desired state of ClusterObservabilityPlane.\nThis is a cluster-scoped version of ObservabilityPlaneSpec, allowing platform admins\nto define observability planes that can be referenced across namespaces.",
@@ -323,7 +323,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration reflects the generation of the most recently observed ClusterObservabilityPlane."
   },
-  "openchoreo.dev/v1alpha1/ClusterProjectType": {
+  "openriti.dev/v1alpha1/ClusterProjectType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterProjectTypeSpec defines the desired state of ClusterProjectType.\nCurrently mirrors ProjectTypeSpec; may diverge as cluster-scoped concerns emerge.",
@@ -345,7 +345,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "ClusterProjectTypeStatus defines the observed state of ClusterProjectType."
   },
-  "openchoreo.dev/v1alpha1/ClusterResourceType": {
+  "openriti.dev/v1alpha1/ClusterResourceType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterResourceTypeSpec defines the desired state of ClusterResourceType.\nCurrently mirrors ResourceTypeSpec; may diverge as cluster-scoped concerns emerge.",
@@ -368,7 +368,7 @@
     "spec.retainPolicy": "RetainPolicy is the default retention for ResourceBindings of this type.\nPer-env override is available via ResourceBinding.spec.retainPolicy.",
     "status": "ClusterResourceTypeStatus defines the observed state of ClusterResourceType."
   },
-  "openchoreo.dev/v1alpha1/ClusterTrait": {
+  "openriti.dev/v1alpha1/ClusterTrait": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterTraitSpec defines the desired state of ClusterTrait.",
@@ -432,7 +432,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "ClusterTraitStatus defines the observed state of ClusterTrait."
   },
-  "openchoreo.dev/v1alpha1/ClusterWorkflow": {
+  "openriti.dev/v1alpha1/ClusterWorkflow": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterWorkflowSpec defines the desired state of ClusterWorkflow.\nClusterWorkflow is a cluster-scoped version of Workflow that can be\nreferenced by Components across all namespaces via ClusterComponentType.",
@@ -464,7 +464,7 @@
     "status.conditions[].status": "status of the condition, one of True, False, Unknown.",
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase."
   },
-  "openchoreo.dev/v1alpha1/ClusterWorkflowPlane": {
+  "openriti.dev/v1alpha1/ClusterWorkflowPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ClusterWorkflowPlaneSpec defines the desired state of ClusterWorkflowPlane.\nThis is a cluster-scoped version of WorkflowPlaneSpec, allowing platform admins\nto define workflow planes that can be referenced across namespaces.",
@@ -499,7 +499,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration reflects the generation of the most recently observed ClusterWorkflowPlane."
   },
-  "openchoreo.dev/v1alpha1/Component": {
+  "openriti.dev/v1alpha1/Component": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ComponentSpec defines the desired state of Component.",
@@ -532,7 +532,7 @@
     "status.latestRelease.name": "Name of the ComponentRelease resource",
     "status.latestRelease.releaseHash": "ReleaseHash record the hash value of the spec of ComponentRelease."
   },
-  "openchoreo.dev/v1alpha1/ComponentRelease": {
+  "openriti.dev/v1alpha1/ComponentRelease": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ComponentReleaseSpec defines the desired state of ComponentRelease.",
@@ -727,7 +727,7 @@
     "spec.workload.source.repository": "Repository is the VCS repository URL the commit belongs to. Bounded but not\nformat-checked, since both https and scp-style SSH forms\n(git@host:org/repo.git) are legitimate here.",
     "status": "ComponentReleaseStatus defines the observed state of ComponentRelease."
   },
-  "openchoreo.dev/v1alpha1/ComponentType": {
+  "openriti.dev/v1alpha1/ComponentType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ComponentTypeSpec defines the desired state of ComponentType.",
@@ -792,7 +792,7 @@
     "spec.workloadType": "WorkloadType must be one of: deployment, statefulset, cronjob, job, proxy\nThis determines the primary workload resource type for this component type",
     "status": "ComponentTypeStatus defines the observed state of ComponentType."
   },
-  "openchoreo.dev/v1alpha1/DataPlane": {
+  "openriti.dev/v1alpha1/DataPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "DataPlaneSpec defines the desired state of a DataPlane.",
@@ -889,7 +889,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "INSERT ADDITIONAL STATUS FIELD - define observed state of cluster\nImportant: Run \"make\" to regenerate code after modifying this file"
   },
-  "openchoreo.dev/v1alpha1/DeploymentPipeline": {
+  "openriti.dev/v1alpha1/DeploymentPipeline": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "DeploymentPipelineSpec defines the desired state of DeploymentPipeline.",
@@ -913,7 +913,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration represents the .metadata.generation that the condition was set based upon"
   },
-  "openchoreo.dev/v1alpha1/Endpoint": {
+  "openriti.dev/v1alpha1/Endpoint": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "EndpointSpec defines the desired state of Endpoint.",
@@ -925,6 +925,21 @@
     "spec.backendRefs[].component.name": "Name is the name of the Component that serves this backend, in the\nEndpoint's project.",
     "spec.backendRefs[].component.releaseLine": "ReleaseLine is the component's release line to route to. Empty routes to\nits main line. Backends of one Endpoint may name different lines of the\nsame component, to split traffic between them.",
     "spec.backendRefs[].kind": "Kind is the kind of backend this entry references.",
+    "spec.backendRefs[].match": "Match sends every request that meets all of its conditions to this\nbackend, whatever its weight. Other requests are split by weight, so a\nbackend at weight 0 with a match receives only the requests it matches:\ntesters, a preview path, or an A/B cookie group. When several backends\nmatch a request, the most specific match gets it, as Gateway API ranks\nthem: an exact path, then the longer path, then more headers and\ncookies, then the first in the list.",
+    "spec.backendRefs[].match.cookies": "Cookies the request must carry, by exact value. EndpointTypes render a\ncookie as a match on the Cookie header.",
+    "spec.backendRefs[].match.cookies[]": "EndpointCookieMatch is a cookie condition.",
+    "spec.backendRefs[].match.cookies[].name": "Name is the cookie name.",
+    "spec.backendRefs[].match.cookies[].value": "Value is the exact cookie value. Kept to safe characters, because types\nembed it in a regular expression on the Cookie header.",
+    "spec.backendRefs[].match.headers": "Headers the request must carry.",
+    "spec.backendRefs[].match.headers[]": "EndpointHeaderMatch is a header condition.",
+    "spec.backendRefs[].match.headers[].name": "Name is the header name, case-insensitive.",
+    "spec.backendRefs[].match.headers[].type": "Type is how the value is compared.",
+    "spec.backendRefs[].match.headers[].value": "Value is the expected value, or the regular expression.",
+    "spec.backendRefs[].match.path": "Path the request must be for, relative to where the Endpoint is served:\na path of /next on an Endpoint served at /checkout matches /checkout/next.",
+    "spec.backendRefs[].match.path.type": "Type is how the path is compared.",
+    "spec.backendRefs[].match.path.value": "Value is the path, relative to where the Endpoint is served.",
+    "spec.backendRefs[].mirror": "Mirror sends this backend a copy of a share of the requests the Endpoint\nsplits by weight, and discards its responses. Only a backend at weight 0\nwithout a match can be a mirror, so everything it receives is a copy.",
+    "spec.backendRefs[].mirror.percent": "Percent of the requests to copy, from 0 to 100.",
     "spec.backendRefs[].name": "Name identifies this backend within the Endpoint. It is the list's map key,\nthe handle status reports resolution against, and what a template uses to\nsingle out one backend.",
     "spec.backendRefs[].weight": "Weight is the proportion of traffic sent to this backend relative to the\nsum of all backend weights. Follows Gateway API backendRef weight semantics:\n0 sends no traffic to this backend.",
     "spec.owner": "Owner identifies what this Endpoint belongs to, and so what deleting\nremoves it. Its project is fixed; its component and release line are set\nonly while every backend routes to them, so deleting one component or line\nnever deletes a route that still serves another.",
@@ -952,10 +967,10 @@
     "status.latestRelease.name": "Name of the EndpointRelease resource.",
     "status.observedGeneration": "ObservedGeneration is the most recent generation observed by the controller."
   },
-  "openchoreo.dev/v1alpha1/EndpointRelease": {
+  "openriti.dev/v1alpha1/EndpointRelease": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-    "spec": "EndpointReleaseSpec defines the desired state of EndpointRelease.\nAn EndpointRelease is an immutable snapshot of Endpoint.spec and the\nreferenced EndpointType (or ClusterEndpointType) spec at the time it was cut.\nCreated exclusively by the Endpoint controller.",
+    "spec": "EndpointReleaseSpec defines the desired state of EndpointRelease.\nAn EndpointRelease is an immutable snapshot of Endpoint.spec and the\nreferenced EndpointType (or ClusterEndpointType) spec at the time it was cut.\nCreated exclusively by the Endpoint controller.\nEquality ignores the order of a map-type list, and backendRefs order breaks\nties between matches, so it is checked on its own.",
     "spec.backendRefs": "BackendRefs holds the snapshot of backend references and weights from the\nEndpoint spec at release time.",
     "spec.backendRefs[]": "EndpointBackendRef is one traffic backend of an Endpoint. It is a\ndiscriminated union on kind; exactly the payload matching kind must be set.",
     "spec.backendRefs[].component": "Component references a workload endpoint of a Component in the Endpoint's\nproject. Required when kind is Component.",
@@ -963,6 +978,21 @@
     "spec.backendRefs[].component.name": "Name is the name of the Component that serves this backend, in the\nEndpoint's project.",
     "spec.backendRefs[].component.releaseLine": "ReleaseLine is the component's release line to route to. Empty routes to\nits main line. Backends of one Endpoint may name different lines of the\nsame component, to split traffic between them.",
     "spec.backendRefs[].kind": "Kind is the kind of backend this entry references.",
+    "spec.backendRefs[].match": "Match sends every request that meets all of its conditions to this\nbackend, whatever its weight. Other requests are split by weight, so a\nbackend at weight 0 with a match receives only the requests it matches:\ntesters, a preview path, or an A/B cookie group. When several backends\nmatch a request, the most specific match gets it, as Gateway API ranks\nthem: an exact path, then the longer path, then more headers and\ncookies, then the first in the list.",
+    "spec.backendRefs[].match.cookies": "Cookies the request must carry, by exact value. EndpointTypes render a\ncookie as a match on the Cookie header.",
+    "spec.backendRefs[].match.cookies[]": "EndpointCookieMatch is a cookie condition.",
+    "spec.backendRefs[].match.cookies[].name": "Name is the cookie name.",
+    "spec.backendRefs[].match.cookies[].value": "Value is the exact cookie value. Kept to safe characters, because types\nembed it in a regular expression on the Cookie header.",
+    "spec.backendRefs[].match.headers": "Headers the request must carry.",
+    "spec.backendRefs[].match.headers[]": "EndpointHeaderMatch is a header condition.",
+    "spec.backendRefs[].match.headers[].name": "Name is the header name, case-insensitive.",
+    "spec.backendRefs[].match.headers[].type": "Type is how the value is compared.",
+    "spec.backendRefs[].match.headers[].value": "Value is the expected value, or the regular expression.",
+    "spec.backendRefs[].match.path": "Path the request must be for, relative to where the Endpoint is served:\na path of /next on an Endpoint served at /checkout matches /checkout/next.",
+    "spec.backendRefs[].match.path.type": "Type is how the path is compared.",
+    "spec.backendRefs[].match.path.value": "Value is the path, relative to where the Endpoint is served.",
+    "spec.backendRefs[].mirror": "Mirror sends this backend a copy of a share of the requests the Endpoint\nsplits by weight, and discards its responses. Only a backend at weight 0\nwithout a match can be a mirror, so everything it receives is a copy.",
+    "spec.backendRefs[].mirror.percent": "Percent of the requests to copy, from 0 to 100.",
     "spec.backendRefs[].name": "Name identifies this backend within the Endpoint. It is the list's map key,\nthe handle status reports resolution against, and what a template uses to\nsingle out one backend.",
     "spec.backendRefs[].weight": "Weight is the proportion of traffic sent to this backend relative to the\nsum of all backend weights. Follows Gateway API backendRef weight semantics:\n0 sends no traffic to this backend.",
     "spec.endpointType": "EndpointType is a frozen snapshot of the EndpointType or ClusterEndpointType\nresource at the time of the release. Records the kind and name of the\noriginal resource alongside its full spec so consumers can distinguish\nnamespace-scoped EndpointTypes from cluster-scoped ClusterEndpointTypes.",
@@ -973,7 +1003,7 @@
     "spec.endpointType.spec.environmentConfigs.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
     "spec.endpointType.spec.parameters": "Parameters is the schema for Endpoint.spec.parameters values supplied by\nEndpoint authors (e.g. hostnames, path prefixes). Validated against this\nschema.",
     "spec.endpointType.spec.parameters.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
-    "spec.endpointType.spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the EndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment.",
+    "spec.endpointType.spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the EndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment. rules[] lists the\nsame backends as routing rules: one per backend with a match, in order,\nthen the default rule that splits by weight.",
     "spec.endpointType.spec.resources[]": "ResourceTemplate defines a template for generating Kubernetes resources",
     "spec.endpointType.spec.resources[].forEach": "ForEach enables generating multiple resources from a list using CEL expression\nExample: \"${spec.configurations}\" to iterate over a list",
     "spec.endpointType.spec.resources[].id": "ID uniquely identifies this resource within the component type\nFor the primary workload resource, this must match the workloadType",
@@ -1039,10 +1069,29 @@
     "spec.visibility[]": "EndpointVisibility defines the visibility scope for an endpoint.\nIt determines which components can access the endpoint and how that access is enforced at runtime.",
     "status": "EndpointReleaseStatus defines the observed state of EndpointRelease."
   },
-  "openchoreo.dev/v1alpha1/EndpointReleaseBinding": {
+  "openriti.dev/v1alpha1/EndpointReleaseBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "EndpointReleaseBindingSpec defines the desired state of EndpointReleaseBinding.\nPins an EndpointRelease to an Environment and carries per-env overrides.\nBindings are authored externally (kubectl, GitOps, API server), except the\nfirst-environment binding of an Endpoint with spec.autoDeploy, which the\nEndpoint controller creates and advances to each new EndpointRelease.",
+    "spec.backendOverrides": "BackendOverrides sets environment-specific values for the release's\nbackends, matched by name: a backend's weight, its match and its mirror\nshare, so each environment can run its own traffic split (a canary step,\na blue/green switch, its own testers) while the release stays the same. An entry for a\nbackend the pinned release does not have is ignored and reported in the\nBackendOverridesApplied condition, so a release that retired a backend\ncan still be promoted.",
+    "spec.backendOverrides[]": "EndpointBackendOverride sets environment-specific values for one backend.\nFields use the names of the EndpointBackendRef fields they replace.",
+    "spec.backendOverrides[].match": "Match replaces the release's match for this backend in this\nenvironment. The backend must have a match in the release.",
+    "spec.backendOverrides[].match.cookies": "Cookies the request must carry, by exact value. EndpointTypes render a\ncookie as a match on the Cookie header.",
+    "spec.backendOverrides[].match.cookies[]": "EndpointCookieMatch is a cookie condition.",
+    "spec.backendOverrides[].match.cookies[].name": "Name is the cookie name.",
+    "spec.backendOverrides[].match.cookies[].value": "Value is the exact cookie value. Kept to safe characters, because types\nembed it in a regular expression on the Cookie header.",
+    "spec.backendOverrides[].match.headers": "Headers the request must carry.",
+    "spec.backendOverrides[].match.headers[]": "EndpointHeaderMatch is a header condition.",
+    "spec.backendOverrides[].match.headers[].name": "Name is the header name, case-insensitive.",
+    "spec.backendOverrides[].match.headers[].type": "Type is how the value is compared.",
+    "spec.backendOverrides[].match.headers[].value": "Value is the expected value, or the regular expression.",
+    "spec.backendOverrides[].match.path": "Path the request must be for, relative to where the Endpoint is served:\na path of /next on an Endpoint served at /checkout matches /checkout/next.",
+    "spec.backendOverrides[].match.path.type": "Type is how the path is compared.",
+    "spec.backendOverrides[].match.path.value": "Value is the path, relative to where the Endpoint is served.",
+    "spec.backendOverrides[].mirror": "Mirror replaces the release's mirror share for this backend in this\nenvironment. The backend must have a mirror in the release.",
+    "spec.backendOverrides[].mirror.percent": "Percent of the requests to copy, from 0 to 100.",
+    "spec.backendOverrides[].name": "Name is the name of the backend in the release.",
+    "spec.backendOverrides[].weight": "Weight replaces the release's weight for this backend in this\nenvironment, with the same semantics: relative to the other backends'\nweights, and 0 sends no traffic. When any backend has a weight\noverride, a backend without one gets 0 in this environment.\nstatus.backends reports the effective weight.",
     "spec.endpointRelease": "EndpointRelease is the name of the EndpointRelease pinned by this binding.\nUnset before the first EndpointRelease is cut; the controller leaves the\nbinding pending until set.",
     "spec.endpointTypeEnvironmentConfigs": "EndpointTypeEnvironmentConfigs provides per-environment values for the schema\ndeclared on the referenced EndpointType (or ClusterEndpointType). Validated\nagainst EndpointType.spec.environmentConfigs by the binding controller;\nfailures surface via status.conditions.",
     "spec.environment": "Environment is the name of the Environment this binding targets.",
@@ -1054,6 +1103,8 @@
     "status.backends[]": "ResolvedEndpointBackend is the resolution of a single EndpointBackendRef in an\nenvironment, populated by the binding controller.",
     "status.backends[].kind": "Kind is the kind of the resolved backend.",
     "status.backends[].message": "Message is a human-readable explanation accompanying Reason.",
+    "status.backends[].mirror": "Mirror is the effective mirror share applied to this backend, when it is\na mirror.",
+    "status.backends[].mirror.percent": "Percent of the requests to copy, from 0 to 100.",
     "status.backends[].name": "Name matches the name of the EndpointBackendRef this entry resolves.",
     "status.backends[].reason": "Reason is a CamelCase code explaining why the backend could not be\nresolved. Set only when resolved is false.",
     "status.backends[].resolved": "Resolved indicates whether the backend was found and can receive traffic\nin this environment.",
@@ -1114,7 +1165,7 @@
     "status.urls.project.security.apiKey.name": "Name is the header or query parameter name carrying the key.",
     "status.urls.project.security.scheme": "Scheme is the authentication scheme clients must use."
   },
-  "openchoreo.dev/v1alpha1/EndpointType": {
+  "openriti.dev/v1alpha1/EndpointType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "EndpointTypeSpec defines the desired state of EndpointType.",
@@ -1122,7 +1173,7 @@
     "spec.environmentConfigs.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
     "spec.parameters": "Parameters is the schema for Endpoint.spec.parameters values supplied by\nEndpoint authors (e.g. hostnames, path prefixes). Validated against this\nschema.",
     "spec.parameters.openAPIV3Schema": "OpenAPIV3Schema defines the schema using standard OpenAPI V3 / JSON Schema format.",
-    "spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the EndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment.",
+    "spec.resources": "Resources are the routing manifests (e.g. HTTPRoute, Ingress, OpenShift\nRoute) the EndpointType emits on the data plane for each\nEndpointReleaseBinding. Uses the same templating engine as ComponentType.\nAt render time the CEL context exposes metadata.*, parameters.*,\nenvironmentConfigs.*, dataplane.*, environment.* (aliased gateway.*),\nand backends[] resolved for the binding's environment. rules[] lists the\nsame backends as routing rules: one per backend with a match, in order,\nthen the default rule that splits by weight.",
     "spec.resources[]": "ResourceTemplate defines a template for generating Kubernetes resources",
     "spec.resources[].forEach": "ForEach enables generating multiple resources from a list using CEL expression\nExample: \"${spec.configurations}\" to iterate over a list",
     "spec.resources[].id": "ID uniquely identifies this resource within the component type\nFor the primary workload resource, this must match the workloadType",
@@ -1181,7 +1232,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "EndpointTypeStatus defines the observed state of EndpointType."
   },
-  "openchoreo.dev/v1alpha1/Environment": {
+  "openriti.dev/v1alpha1/Environment": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "EnvironmentSpec defines the desired state of Environment.",
@@ -1265,7 +1316,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "INSERT ADDITIONAL STATUS FIELD - define observed state of cluster\nImportant: Run \"make\" to regenerate code after modifying this file"
   },
-  "openchoreo.dev/v1alpha1/ObservabilityAlertRule": {
+  "openriti.dev/v1alpha1/ObservabilityAlertRule": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ObservabilityAlertRuleSpec defines the desired state of ObservabilityAlertRule.",
@@ -1305,7 +1356,7 @@
     "status.observedGeneration": "ObservedGeneration represents the .metadata.generation that the controller last handled.",
     "status.phase": "Phase indicates the current lifecycle phase."
   },
-  "openchoreo.dev/v1alpha1/ObservabilityAlertsNotificationChannel": {
+  "openriti.dev/v1alpha1/ObservabilityAlertsNotificationChannel": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ObservabilityAlertsNotificationChannelSpec defines the desired state of ObservabilityAlertsNotificationChannel.",
@@ -1327,7 +1378,7 @@
     "spec.emailConfig.template.contentType": "ContentType specifies the MIME type of the rendered email body.\nSupported values are \"text/plain\" and \"text/html\".",
     "spec.emailConfig.template.subject": "Subject is the email subject line template using CEL expressions\nExample: \"[${alert.severity}] - ${alert.name} Triggered\"",
     "spec.emailConfig.to": "To is the list of recipient email addresses\nRequired when type is \"email\"",
-    "spec.environment": "Environment is the name of the openchoreo environment this notification channel belongs to",
+    "spec.environment": "Environment is the name of the openriti environment this notification channel belongs to",
     "spec.isEnvDefault": "IsEnvDefault marks this channel as the default notification channel for the environment.\nIf several channels of an environment are marked, the most recently created one is used.\nIf none is marked, the environment has no default notification channel.",
     "spec.type": "Type specifies the type of notification channel\nCurrently \"email\" and \"webhook\" are supported",
     "spec.webhookConfig": "WebhookConfig contains the webhook notification channel configuration\nRequired when type is \"webhook\"",
@@ -1351,7 +1402,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration is the generation observed by the controller"
   },
-  "openchoreo.dev/v1alpha1/ObservabilityPlane": {
+  "openriti.dev/v1alpha1/ObservabilityPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ObservabilityPlaneSpec defines the desired state of ObservabilityPlane.",
@@ -1386,7 +1437,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration is the generation observed by the controller"
   },
-  "openchoreo.dev/v1alpha1/Project": {
+  "openriti.dev/v1alpha1/Project": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ProjectSpec defines the desired state of Project.",
@@ -1411,7 +1462,7 @@
     "status.latestRelease.name": "Name is the name of the ProjectRelease.",
     "status.observedGeneration": "ObservedGeneration reflects the generation of the most recently observed Project."
   },
-  "openchoreo.dev/v1alpha1/ProjectRelease": {
+  "openriti.dev/v1alpha1/ProjectRelease": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ProjectReleaseSpec defines the desired state of ProjectRelease.\nA ProjectRelease is an immutable snapshot of Project.spec and the referenced\nProjectType (or ClusterProjectType) spec at the time it was cut. Authored\nexternally (kubectl, GitOps, API server, or a future Project controller).",
@@ -1440,7 +1491,7 @@
     "spec.projectType.spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "ProjectReleaseStatus defines the observed state of ProjectRelease."
   },
-  "openchoreo.dev/v1alpha1/ProjectReleaseBinding": {
+  "openriti.dev/v1alpha1/ProjectReleaseBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ProjectReleaseBindingSpec defines the desired state of ProjectReleaseBinding.\nPins a ProjectRelease to an Environment and carries per-env overrides for\nthe schema declared on the inlined (Cluster)ProjectType environmentConfigs.\nOwns the cell namespace for (Project, Environment); applies the inlined\n(Cluster)ProjectType.spec.resources to that namespace. In Observe mode it\nmaps the environment to an existing namespace and writes nothing to it.\nAn empty projectRelease pin is seeded once by the Project controller with\nthe project's latest release; advancing the pin afterwards is manual\n(e.g. via `occ project promote` or kubectl edit).",
@@ -1469,7 +1520,7 @@
     "status.namespace": "Namespace is the data-plane namespace of this binding. In Manage mode it\nis the generated namespace the binding owns (dp-{ns}-{project}-{env}-{hash}).\nIn Observe mode it is spec.observe.namespace, set only while the\nenvironment allows observing it.",
     "status.observedGeneration": "ObservedGeneration is the most recent generation observed by the controller."
   },
-  "openchoreo.dev/v1alpha1/ProjectType": {
+  "openriti.dev/v1alpha1/ProjectType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ProjectTypeSpec defines the desired state of ProjectType.",
@@ -1491,7 +1542,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "ProjectTypeStatus defines the observed state of ProjectType."
   },
-  "openchoreo.dev/v1alpha1/ReleaseBinding": {
+  "openriti.dev/v1alpha1/ReleaseBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ReleaseBindingSpec defines the desired state of ReleaseBinding.",
@@ -1631,7 +1682,7 @@
     "status.resourceDependencyTargets[].resourceName": "ResourceName is the name of the target Resource.",
     "status.secretReferenceNames": "SecretReferenceNames lists the names of SecretReferences used by this ReleaseBinding's workload.\nUsed as an index source for finding affected ReleaseBindings when a SecretReference changes."
   },
-  "openchoreo.dev/v1alpha1/ReleaseLine": {
+  "openriti.dev/v1alpha1/ReleaseLine": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ReleaseLineSpec defines the desired state of ReleaseLine.\nValues set here are layered on top of the owning Component's spec for this line only.",
@@ -1668,13 +1719,13 @@
     "status.latestRelease.releaseHash": "ReleaseHash record the hash value of the spec of ComponentRelease.",
     "status.observedGeneration": "ObservedGeneration is the most recent generation observed."
   },
-  "openchoreo.dev/v1alpha1/RenderedRelease": {
+  "openriti.dev/v1alpha1/RenderedRelease": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "RenderedReleaseSpec defines the desired state of RenderedRelease.",
     "spec.interval": "Interval watch interval for the release resources when stable.\nDefaults to the controller's stable interval (1m unless configured) if not\nspecified. Set to 0 to stop periodic checks.",
     "spec.mode": "Mode decides whether the manifests in spec.resources are applied. Manage\napplies them. Observe does not, and deletes what this release applied earlier,\nexcept objects protected by observedResources. Observed resources are read in\nboth modes. Defaults to Manage.",
-    "spec.observedResources": "ObservedResources lists objects on the target plane that the release reads and\nreports in status.observedResources, in both modes. Listing an object does not\ncreate, change or delete it.\n\nAn object can be listed here and also be in spec.resources. In Manage mode the\nrelease then applies it:\n  - If it does not exist, it is created.\n  - If it exists and no release manages it, the release takes it over. It sets\n    the fields in its manifest and leaves the others as they are. The takeover is\n    dry-run first, and if the API server rejects it, for example because it\n    changes an immutable field, the release applies nothing.\n  - If another release manages it, the release applies nothing.\n\nListing an object also protects it. An object that the release applies while it\nis listed gets the label openchoreo.dev/claimed, before the apply if it exists, or\nright after it if the release creates it. From then on the release never deletes\nit, even when it is no longer listed. When the release stops applying it (it is\ndropped from spec.resources, the release moves to Observe mode, or the release is\ndeleted), the release removes its labels and its managedFields entry, and leaves\neverything else as it is.",
+    "spec.observedResources": "ObservedResources lists objects on the target plane that the release reads and\nreports in status.observedResources, in both modes. Listing an object does not\ncreate, change or delete it.\n\nAn object can be listed here and also be in spec.resources. In Manage mode the\nrelease then applies it:\n  - If it does not exist, it is created.\n  - If it exists and no release manages it, the release takes it over. It sets\n    the fields in its manifest and leaves the others as they are. The takeover is\n    dry-run first, and if the API server rejects it, for example because it\n    changes an immutable field, the release applies nothing.\n  - If another release manages it, the release applies nothing.\n\nListing an object also protects it. An object that the release applies while it\nis listed gets the label openriti.dev/claimed, before the apply if it exists, or\nright after it if the release creates it. From then on the release never deletes\nit, even when it is no longer listed. When the release stops applying it (it is\ndropped from spec.resources, the release moves to Observe mode, or the release is\ndeleted), the release removes its labels and its managedFields entry, and leaves\neverything else as it is.",
     "spec.observedResources[]": "ObservedResource names an existing object on the target plane for a\nRenderedRelease to read.",
     "spec.observedResources[].apiVersion": "APIVersion is the object's API version, such as \"apps/v1\" or \"v1\".",
     "spec.observedResources[].id": "ID identifies this entry in status.observedResources. It is unique within\nobservedResources.",
@@ -1729,7 +1780,7 @@
     "status.resources[].status": "Status captures the entire .status field of the resource on the target plane.",
     "status.resources[].version": "Version is the API version of the resource (e.g., \"v1\", \"v1beta1\")"
   },
-  "openchoreo.dev/v1alpha1/Resource": {
+  "openriti.dev/v1alpha1/Resource": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ResourceSpec defines the desired state of Resource.",
@@ -1753,7 +1804,7 @@
     "status.latestRelease.name": "Name of the ResourceRelease resource.",
     "status.observedGeneration": "ObservedGeneration is the most recent generation observed by the controller."
   },
-  "openchoreo.dev/v1alpha1/ResourceRelease": {
+  "openriti.dev/v1alpha1/ResourceRelease": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ResourceReleaseSpec defines the desired state of ResourceRelease.\nA ResourceRelease is an immutable snapshot of Resource.spec and the referenced\nResourceType (or ClusterResourceType) spec at the time it was cut. Created\nexclusively by the Resource controller; deleted by the Resource finalizer when\nthe parent Resource is torn down.",
@@ -1784,7 +1835,7 @@
     "spec.resourceType.spec.retainPolicy": "RetainPolicy is the default retention for ResourceBindings of this type.\nPer-env override is available via ResourceBinding.spec.retainPolicy.",
     "status": "ResourceReleaseStatus defines the observed state of ResourceRelease."
   },
-  "openchoreo.dev/v1alpha1/ResourceReleaseBinding": {
+  "openriti.dev/v1alpha1/ResourceReleaseBinding": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ResourceReleaseBindingSpec defines the desired state of ResourceReleaseBinding.\nPins a ResourceRelease to an Environment and carries per-env overrides, or,\nin Observe mode, lists the objects the resource already runs as.\nThe Resource controller never creates or modifies ResourceReleaseBindings;\nthey are authored externally (kubectl, GitOps, API server).\nThe resourceRelease pin is advanced manually via `occ resource promote` or\nkubectl edit.",
@@ -1818,7 +1869,7 @@
     "status.outputs[].secretKeyRef": "SecretKeyRef is the resolved {name, key} reference to a DP-side Secret.\nUsed for sensitive credentials; the underlying value never leaves the data\nplane.",
     "status.outputs[].value": "Value is the resolved literal value when the ResourceType output is declared\nwith `value:`. Only used for non-sensitive data; the resolved value transits\nto the control plane."
   },
-  "openchoreo.dev/v1alpha1/ResourceType": {
+  "openriti.dev/v1alpha1/ResourceType": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "ResourceTypeSpec defines the desired state of ResourceType.",
@@ -1841,7 +1892,7 @@
     "spec.retainPolicy": "RetainPolicy is the default retention for ResourceBindings of this type.\nPer-env override is available via ResourceBinding.spec.retainPolicy.",
     "status": "ResourceTypeStatus defines the observed state of ResourceType."
   },
-  "openchoreo.dev/v1alpha1/SecretReference": {
+  "openriti.dev/v1alpha1/SecretReference": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "SecretReferenceSpec defines the desired state of SecretReference.",
@@ -1877,7 +1928,7 @@
     "status.secretStores[].name": "Name of the secret store",
     "status.secretStores[].namespace": "Namespace where the ExternalSecret was created"
   },
-  "openchoreo.dev/v1alpha1/Trait": {
+  "openriti.dev/v1alpha1/Trait": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "TraitSpec defines the desired state of Trait.",
@@ -1941,7 +1992,7 @@
     "spec.validations[].rule": "Rule is a CEL expression wrapped in ${...} that must evaluate to true.\nUses the same syntax as includeWhen and where fields.",
     "status": "TraitStatus defines the observed state of Trait."
   },
-  "openchoreo.dev/v1alpha1/Workflow": {
+  "openriti.dev/v1alpha1/Workflow": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "spec defines the desired state of Workflow",
@@ -1973,7 +2024,7 @@
     "status.conditions[].status": "status of the condition, one of True, False, Unknown.",
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase."
   },
-  "openchoreo.dev/v1alpha1/WorkflowPlane": {
+  "openriti.dev/v1alpha1/WorkflowPlane": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "WorkflowPlaneSpec defines the desired state of WorkflowPlane.",
@@ -2008,7 +2059,7 @@
     "status.conditions[].type": "type of condition in CamelCase or in foo.example.com/CamelCase.",
     "status.observedGeneration": "ObservedGeneration is the generation observed by the controller"
   },
-  "openchoreo.dev/v1alpha1/WorkflowRun": {
+  "openriti.dev/v1alpha1/WorkflowRun": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec": "spec defines the desired state of WorkflowRun",
@@ -2047,7 +2098,7 @@
     "status.tasks[].phase": "Phase represents the current execution phase of the task.",
     "status.tasks[].startedAt": "StartedAt is the timestamp when the task started execution."
   },
-  "openchoreo.dev/v1alpha1/Workload": {
+  "openriti.dev/v1alpha1/Workload": {
     "apiVersion": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
     "kind": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
     "spec.container": "Container defines the container specification for this workload.",

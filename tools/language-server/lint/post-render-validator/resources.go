@@ -4,7 +4,7 @@
 package postrendervalidator
 
 import (
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/renderer"
 )
 
 // containerInfo is the parts of a container the policy rules look at.

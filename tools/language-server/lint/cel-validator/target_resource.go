@@ -11,7 +11,7 @@ import (
 	apiservercel "k8s.io/apiserver/pkg/cel"
 	"k8s.io/apiserver/pkg/cel/common"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 func withTargetResource(env *cel.Env, target *yaml.Node) *cel.Env {

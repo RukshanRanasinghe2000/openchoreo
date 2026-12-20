@@ -14,11 +14,11 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	post "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
-	pre "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	util "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	post "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
+	pre "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
+	util "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func TestIntegerSafetySubtractBeforeClamping(t *testing.T) {

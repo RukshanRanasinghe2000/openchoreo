@@ -137,5 +137,6 @@ var KnownKinds = map[string]bool{
 
 // ValidAPIVersions lists accepted apiVersion values.
 var ValidAPIVersions = map[string]bool{
-	"openchoreo.dev/v1alpha1": true,
+	OpenChoreoV1Alpha1: true,
+	OpenRitiV1Alpha1:   true,
 }

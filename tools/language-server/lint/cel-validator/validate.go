@@ -16,9 +16,9 @@ import (
 	"gopkg.in/yaml.v3"
 	apiservercel "k8s.io/apiserver/pkg/cel"
 
-	"github.com/openchoreo/openchoreo/internal/template"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/internal/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 // Diagnostic codes reported for CEL expressions. Each is unique across the

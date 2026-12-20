@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 type dynamicTestIndex struct{ docs []indexer.SnapshotDocument }

@@ -3,7 +3,7 @@
 
 package ruleengine
 
-import "github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+import "github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 
 // Severity represents the severity level of a diagnostic.
 type Severity int

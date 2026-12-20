@@ -6,9 +6,9 @@ package template_test
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/strdist"
 )
 
 func mustDoc(t *testing.T, yaml string) *parser.DocumentNode {

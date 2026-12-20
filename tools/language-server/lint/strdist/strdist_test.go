@@ -6,7 +6,7 @@ package strdist_test
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/strdist"
 )
 
 func TestDistance(t *testing.T) {

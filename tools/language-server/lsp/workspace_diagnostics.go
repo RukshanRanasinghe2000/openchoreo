@@ -9,7 +9,7 @@ import (
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 func (s *Server) workspaceRootsSnapshot() []string {

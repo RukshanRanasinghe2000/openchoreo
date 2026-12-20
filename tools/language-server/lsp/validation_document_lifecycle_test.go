@@ -12,9 +12,9 @@ import (
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	post "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	post "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
 )
 
 func lifecycleOpen(t *testing.T, s *Server, uri, text string) []protocol.Diagnostic {

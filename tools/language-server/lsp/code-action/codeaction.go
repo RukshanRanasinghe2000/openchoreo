@@ -11,10 +11,10 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 // Handle computes the quick fixes for a code action request. serverDiags are
@@ -177,24 +177,32 @@ func fixMissingAPIVersion(uri, text string, diag protocol.Diagnostic) *protocol.
 	return quickFix("Add apiVersion: openchoreo.dev/v1alpha1", uri, diag, []protocol.TextEdit{insert})
 }
 
-// fixInvalidAPIVersion replaces a malformed top-level apiVersion value with the
-// canonical value accepted by OpenChoreo.
+// fixInvalidAPIVersion repairs the diagnosed declaration within its API group.
 func fixInvalidAPIVersion(uri, text string, diag protocol.Diagnostic) *protocol.CodeAction {
 	lines := splitLines(text)
-	for i, ln := range lines {
-		trimmed := strings.TrimPrefix(ln, " ")
-		if strings.HasPrefix(trimmed, "apiVersion:") && !strings.HasPrefix(trimmed, " ") {
-			edit := protocol.TextEdit{
-				Range: protocol.Range{
-					Start: protocol.Position{Line: lsputil.PositionIndex(i), Character: 0},
-					End:   protocol.Position{Line: lsputil.PositionIndex(i), Character: lsputil.PositionIndex(utf16Len(ln))},
-				},
-				NewText: "apiVersion: openchoreo.dev/v1alpha1",
-			}
-			return quickFix("Fix apiVersion to openchoreo.dev/v1alpha1", uri, diag, []protocol.TextEdit{edit})
-		}
+	line := diag.Range.Start.Line
+	if uint64(line) >= uint64(len(lines)) {
+		return nil
 	}
-	return nil
+	textLine := lines[line]
+	trimmed := strings.TrimLeft(textLine, " ")
+	value, ok := strings.CutPrefix(trimmed, "apiVersion:")
+	if !ok {
+		return nil
+	}
+	version := parser.OpenChoreoV1Alpha1
+	value = strings.TrimLeft(strings.TrimSpace(value), `"'`)
+	if value == "openriti.dev" || strings.HasPrefix(value, parser.OpenRitiAPIPrefix) {
+		version = parser.OpenRitiV1Alpha1
+	}
+	edit := protocol.TextEdit{
+		Range: protocol.Range{
+			Start: protocol.Position{Line: line, Character: lsputil.PositionIndex(len(textLine) - len(trimmed))},
+			End:   protocol.Position{Line: line, Character: lsputil.PositionIndex(utf16Len(textLine))},
+		},
+		NewText: "apiVersion: " + version,
+	}
+	return quickFix("Fix apiVersion to "+version, uri, diag, []protocol.TextEdit{edit})
 }
 
 // fixMissingMetadataName inserts a `name` field as the first member of a

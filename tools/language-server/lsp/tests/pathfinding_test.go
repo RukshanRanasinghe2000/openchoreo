@@ -8,7 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func parseDocument(t *testing.T, doc string) *yaml.Node {

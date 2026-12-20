@@ -11,7 +11,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // relationship describes API-defined reference and value paths, not arbitrary
@@ -43,7 +44,7 @@ func (relationshipValidator) Validate(ctx context.Context, r Resource, snapshot 
 		return nil
 	}
 	d := r.Document
-	if !strings.HasPrefix(d.APIVersion, "openchoreo.dev/") {
+	if !parser.IsOpenChoreoAPIVersion(d.APIVersion) {
 		return nil
 	}
 	if additionalDefinitions[d.Kind] {

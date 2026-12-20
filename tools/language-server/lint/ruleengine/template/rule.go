@@ -5,10 +5,9 @@ package template
 
 import (
 	"fmt"
-	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // SchemaRule validates a document against an embedded CRD schema. It is the
@@ -25,7 +24,7 @@ func (r *SchemaRule) Evaluate(doc *parser.DocumentNode) ruleengine.Diagnostics {
 	if resource := resourceSchema(doc.APIVersion, r.kind); resource != nil {
 		return resource.Validate(doc.ValidationContext, doc.Root, r.prefix)
 	}
-	if doc.Kind != r.kind || (doc.APIVersion != "" && !strings.HasPrefix(doc.APIVersion, "openchoreo.dev/")) {
+	if doc.Kind != r.kind || (doc.APIVersion != "" && !parser.IsOpenChoreoAPIVersion(doc.APIVersion)) {
 		return nil
 	}
 	position := doc.Range.Start

@@ -8,7 +8,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator/internal/contextdocs"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator/internal/contextdocs"
 )
 
 func main() {

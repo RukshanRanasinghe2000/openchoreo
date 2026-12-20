@@ -15,8 +15,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/crdschema"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/crdschema"
 )
 
 const (

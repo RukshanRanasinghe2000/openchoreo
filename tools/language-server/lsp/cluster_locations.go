@@ -15,9 +15,9 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	codedefinition "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-definition"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	codedefinition "github.com/openriti-platform/openriti/tools/language-server/lsp/code-definition"
 )
 
 const resourceLocationsMethod = "openchoreo/updateResourceLocations"

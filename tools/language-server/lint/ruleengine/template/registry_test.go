@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templatever"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templatever"
 )
 
 // TestLoadError verifies the registry loads cleanly and reports no error.
@@ -180,5 +181,13 @@ func TestConcurrentSchemaLookupUsesCachedFields(t *testing.T) {
 				t.Fatal("unsupported API version resolved to a schema")
 			}
 		})
+	}
+}
+
+func TestOpenRitiAndLegacyComponentSchemas(t *testing.T) {
+	for _, version := range []string{parser.OpenRitiV1Alpha1, parser.OpenChoreoV1Alpha1} {
+		if !SupportsAPIVersion(version) || SchemaForResource(version, "Component") == nil {
+			t.Errorf("the embedded Component schema is unavailable for %s", version)
+		}
 	}
 }

@@ -20,9 +20,9 @@ import (
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	completion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	completion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func referenceSource(kind string) string {
