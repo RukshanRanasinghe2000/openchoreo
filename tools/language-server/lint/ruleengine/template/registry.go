@@ -11,9 +11,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templatever"
-	"github.com/openchoreo/openchoreo/tools/language-server/templates"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templatever"
+	"github.com/openriti-platform/openriti/tools/language-server/templates"
 )
 
 // schemaFS is the embedded copy of the generated schema sets. The files live in

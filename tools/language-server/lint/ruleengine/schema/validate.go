@@ -11,8 +11,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // Validate checks a YAML document root against a schema and returns

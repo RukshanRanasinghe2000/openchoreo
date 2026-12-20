@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/openchoreo/openchoreo/internal/occ/auth"
-	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	server "github.com/openchoreo/openchoreo/tools/language-server/lsp"
+	"github.com/openriti-platform/openriti/internal/occ/auth"
+	"github.com/openriti-platform/openriti/internal/occ/cmd/config"
+	server "github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
 
 // NewLSPCmd runs the language server in the CLI process.

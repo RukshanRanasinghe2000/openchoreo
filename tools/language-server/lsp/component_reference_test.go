@@ -11,8 +11,8 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func TestPostgresWorkspaceDefinitionAndSchema(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"github.com/sourcegraph/jsonrpc2"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
 
 // Debounced diagnostics are published over the retained JSON-RPC connection

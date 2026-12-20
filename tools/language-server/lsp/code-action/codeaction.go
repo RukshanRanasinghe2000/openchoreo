@@ -11,9 +11,9 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 // Handle computes the quick fixes for a code action request. serverDiags are

@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/strdist"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 var undefinedTargetField = regexp.MustCompile(`undefined field '([^']+)'`)

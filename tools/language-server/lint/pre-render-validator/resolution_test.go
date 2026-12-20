@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 func parseResources(t *testing.T, text string) []Resource {

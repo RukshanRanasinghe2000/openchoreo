@@ -11,9 +11,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
 )
 
 // RequiredPreview uses the existing completion context resolver, but generates

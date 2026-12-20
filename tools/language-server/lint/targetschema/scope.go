@@ -17,9 +17,9 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/model"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	schemas "github.com/openchoreo/openchoreo/internal/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	schemas "github.com/openriti-platform/openriti/internal/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 const ConfigName = ".openchoreo-lint.yaml"

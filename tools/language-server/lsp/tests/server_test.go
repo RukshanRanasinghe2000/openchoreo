@@ -9,8 +9,8 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func TestDidOpenStoresDocument(t *testing.T) {

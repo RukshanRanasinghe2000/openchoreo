@@ -9,7 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
 func TestBottomLineEmptyContainers(t *testing.T) {

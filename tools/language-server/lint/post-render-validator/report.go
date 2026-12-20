@@ -9,8 +9,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // Finding is one post-render validation issue attributed to a source file.

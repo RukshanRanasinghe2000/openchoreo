@@ -13,12 +13,12 @@ import (
 	exprpb "google.golang.org/genproto/googleapis/api/expr/v1alpha1"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	pipelinecontext "github.com/openchoreo/openchoreo/internal/pipeline/component/context"
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
-	"github.com/openchoreo/openchoreo/internal/schema"
-	"github.com/openchoreo/openchoreo/internal/template"
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	pipelinecontext "github.com/openriti-platform/openriti/internal/pipeline/component/context"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/renderer"
+	"github.com/openriti-platform/openriti/internal/schema"
+	"github.com/openriti-platform/openriti/internal/template"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
 )
 
 // Runtime checks are deliberately restricted to roots whose concrete values

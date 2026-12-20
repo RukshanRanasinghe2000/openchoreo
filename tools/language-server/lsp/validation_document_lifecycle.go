@@ -11,9 +11,9 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	post "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	post "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
 )
 
 // Virtual documents are resource identities, never filesystem paths.

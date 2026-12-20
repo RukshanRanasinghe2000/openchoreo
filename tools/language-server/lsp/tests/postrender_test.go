@@ -14,8 +14,8 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
 
 const postRenderTestCommand = "openchoreo.runPostRenderValidation"

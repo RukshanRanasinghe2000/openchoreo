@@ -14,7 +14,7 @@ import (
 // it must not try to set up an OpenChoreo context first.
 //
 // occ bootstraps a context for commands that talk to a control plane, which
-// means writing $HOME/.openchoreo/config and usually stopping to log in. Forcing
+// means writing $HOME/.openriti/config and usually stopping to log in. Forcing
 // that on validation would break the two places a linter matters most: a
 // pre-commit hook and a clean CI job, neither of which has a context. The
 // SkipContextBootstrapAnnotation is what suppresses it, and this is the test that
@@ -35,7 +35,7 @@ func TestLintDoesNotBootstrapContext(t *testing.T) {
 	}
 
 	// The strongest form of the assertion: nothing at all was created under HOME.
-	if _, err := os.Stat(filepath.Join(home, ".openchoreo")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".openriti")); !os.IsNotExist(err) {
 		t.Fatalf("occ lint created a context directory on a clean machine (stat err = %v)", err)
 	}
 	entries, err := os.ReadDir(home)

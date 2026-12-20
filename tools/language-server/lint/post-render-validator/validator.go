@@ -11,9 +11,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/openchoreo/openchoreo/internal/pipeline/component"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/internal/pipeline/component"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // ValidateBundle renders the bundle and reports the post-render findings: the

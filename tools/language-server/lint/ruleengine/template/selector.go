@@ -4,8 +4,8 @@
 package template
 
 import (
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 // celKinds are the kinds whose templates carry ${...} CEL expressions that the

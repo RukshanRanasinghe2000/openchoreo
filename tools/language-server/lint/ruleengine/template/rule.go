@@ -4,9 +4,9 @@
 package template
 
 import (
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
 // SchemaRule validates a document against an embedded JSON schema. It is the

@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 const (

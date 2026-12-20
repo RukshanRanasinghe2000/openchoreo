@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 // projectRoots is a shared, concurrency-safe cache mapping a file's directory

@@ -39,22 +39,22 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/openchoreo/openchoreo/internal/occ/cmd/config"
-	"github.com/openchoreo/openchoreo/internal/occ/testutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templateconfig"
+	"github.com/openriti-platform/openriti/internal/occ/cmd/config"
+	"github.com/openriti-platform/openriti/internal/occ/testutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templateconfig"
 )
 
 var updateGolden = flag.Bool("update", false, "rewrite the CLI contract golden file")
 
 // modulePath is the fork's occ entry point. The linter has no binary of its own;
 // it is reached as `occ lint`, so the contract is exercised through this one.
-const modulePath = "github.com/openchoreo/openchoreo/cmd/occ"
+const modulePath = "github.com/openriti-platform/openriti/cmd/occ"
 
 // versionPackage is linked so that `occ lint version` reports a real semver.
 // internal/version defaults to "not-set", which the version normalizer would not
 // mask and which would therefore make the golden depend on how the test binary
 // happened to be built.
-const versionPackage = "github.com/openchoreo/openchoreo/internal/version.version"
+const versionPackage = "github.com/openriti-platform/openriti/internal/version.version"
 
 var binPath string
 

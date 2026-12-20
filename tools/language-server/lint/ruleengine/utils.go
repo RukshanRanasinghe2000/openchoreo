@@ -6,7 +6,7 @@ package ruleengine
 import (
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // PointRange returns a zero-length range at the given position.

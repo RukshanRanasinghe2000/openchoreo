@@ -13,8 +13,8 @@ import (
 	"github.com/fsnotify/fsnotify"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 // watchDebounceDelay coalesces filesystem events: editors stage writes in

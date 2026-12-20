@@ -10,10 +10,10 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	celvalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/cel-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
 )
 
 func dynamicItems(text string, line, col int, idx ResourceIndexer, uri string, resolved ...func(string, *schema.FieldSchema)) ([]protocol.CompletionItem, bool) {

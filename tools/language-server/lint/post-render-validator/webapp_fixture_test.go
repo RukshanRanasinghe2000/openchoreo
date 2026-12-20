@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/renderer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // TestWebappFixture_AutoscalingConflict exercises the webapp fixture:

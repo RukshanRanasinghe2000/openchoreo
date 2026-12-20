@@ -8,7 +8,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	codecompletion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
+	codecompletion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
 )
 
 func completionLabelsOf(anyResult any) map[string]bool {

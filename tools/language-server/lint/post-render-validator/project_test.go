@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 func writeProject(t *testing.T, files map[string]string) (string, []string) {

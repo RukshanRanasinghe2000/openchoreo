@@ -12,7 +12,7 @@ import (
 	"bytes"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // DefaultMaxDistance is the largest edit distance a candidate name may have

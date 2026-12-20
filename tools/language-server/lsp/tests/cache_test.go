@@ -8,7 +8,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
 
 // Black-box tests for the validation cache: it must reuse the parse and

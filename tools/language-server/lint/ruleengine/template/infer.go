@@ -6,8 +6,8 @@ package template
 import (
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/strdist"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/strdist"
 )
 
 // inferMaxDistance is the largest edit distance a spec field name may have from

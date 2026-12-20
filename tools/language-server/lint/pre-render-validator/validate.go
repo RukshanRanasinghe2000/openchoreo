@@ -15,9 +15,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	openapierrors "k8s.io/kube-openapi/pkg/validation/errors"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	"github.com/openchoreo/openchoreo/internal/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	"github.com/openriti-platform/openriti/internal/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // ValidateFiles validates Component parameters and trait instance parameters

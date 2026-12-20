@@ -7,7 +7,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // SourceDocument is a parsed file snapshot, including unsaved editor content.

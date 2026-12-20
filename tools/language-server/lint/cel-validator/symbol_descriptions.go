@@ -10,7 +10,7 @@ import (
 
 	structural "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
 
 //go:embed context_descriptions.json

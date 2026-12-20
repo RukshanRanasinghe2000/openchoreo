@@ -20,11 +20,11 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/model"
 	apiservercel "k8s.io/apiserver/pkg/cel"
 
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/context"
-	projectpipeline "github.com/openchoreo/openchoreo/internal/pipeline/project"
-	resourcepipeline "github.com/openchoreo/openchoreo/internal/pipeline/resource"
-	"github.com/openchoreo/openchoreo/internal/template"
-	"github.com/openchoreo/openchoreo/internal/validation/component/decltype"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/context"
+	projectpipeline "github.com/openriti-platform/openriti/internal/pipeline/project"
+	resourcepipeline "github.com/openriti-platform/openriti/internal/pipeline/resource"
+	"github.com/openriti-platform/openriti/internal/template"
+	"github.com/openriti-platform/openriti/internal/validation/component/decltype"
 )
 
 // schemaBasedFields are populated from user-provided schemas, not reflection.

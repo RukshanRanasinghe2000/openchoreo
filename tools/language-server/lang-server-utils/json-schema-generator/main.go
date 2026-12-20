@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templatever"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templatever"
 )
 
 // changelogVersionRE matches a release heading like "## v1.2.0-rc.1".

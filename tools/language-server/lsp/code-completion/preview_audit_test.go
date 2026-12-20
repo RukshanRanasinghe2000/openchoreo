@@ -12,11 +12,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/schema"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine/template"
-	"github.com/openchoreo/openchoreo/tools/language-server/templates"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/schema"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine/template"
+	"github.com/openriti-platform/openriti/tools/language-server/templates"
 )
 
 func acceptAuditPreview(text, preview string, line int) string {

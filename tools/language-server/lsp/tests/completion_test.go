@@ -9,9 +9,9 @@ import (
 	protocol "github.com/tliron/glsp/protocol_3_16"
 	"gopkg.in/yaml.v3"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	codecompletion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	codecompletion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func completionLabels(res any) map[string]bool {

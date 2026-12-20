@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/templatever"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/templatever"
 )
 
 func TestLatestVersionFromChangelog(t *testing.T) {

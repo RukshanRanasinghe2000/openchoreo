@@ -8,7 +8,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp/hover/internal/catalog"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp/hover/internal/catalog"
 )
 
 func main() {

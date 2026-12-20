@@ -19,14 +19,14 @@ import (
 	"github.com/tliron/glsp"
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/indexer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
-	postrendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/post-render-validator"
-	prerendervalidator "github.com/openchoreo/openchoreo/tools/language-server/lint/pre-render-validator"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/targetschema"
-	codecompletion "github.com/openchoreo/openchoreo/tools/language-server/lsp/code-completion"
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	postrendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/post-render-validator"
+	prerendervalidator "github.com/openriti-platform/openriti/tools/language-server/lint/pre-render-validator"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
+	codecompletion "github.com/openriti-platform/openriti/tools/language-server/lsp/code-completion"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 const (

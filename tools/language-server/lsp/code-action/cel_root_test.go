@@ -10,7 +10,7 @@ import (
 
 	protocol "github.com/tliron/glsp/protocol_3_16"
 
-	lsputil "github.com/openchoreo/openchoreo/tools/language-server/lsp/lsp-util"
+	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
 func TestCELRootQuickFix(t *testing.T) {

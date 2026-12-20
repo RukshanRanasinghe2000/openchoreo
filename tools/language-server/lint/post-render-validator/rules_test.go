@@ -6,8 +6,8 @@ package postrendervalidator
 import (
 	"testing"
 
-	"github.com/openchoreo/openchoreo/internal/pipeline/component/renderer"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/ruleengine"
+	"github.com/openriti-platform/openriti/internal/pipeline/component/renderer"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 )
 
 func rendered(resource map[string]any) renderer.RenderedResource {

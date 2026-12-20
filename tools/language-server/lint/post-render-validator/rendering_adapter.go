@@ -10,10 +10,10 @@ import (
 	yamlv3 "gopkg.in/yaml.v3"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	"github.com/openchoreo/openchoreo/api/v1alpha1"
-	componentpipeline "github.com/openchoreo/openchoreo/internal/pipeline/component"
-	pipelinecontext "github.com/openchoreo/openchoreo/internal/pipeline/component/context"
-	"github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/api/v1alpha1"
+	componentpipeline "github.com/openriti-platform/openriti/internal/pipeline/component"
+	pipelinecontext "github.com/openriti-platform/openriti/internal/pipeline/component/context"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
 // Bundle holds the set of OpenChoreo resources needed to render a Component.

@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
-	"github.com/openchoreo/openchoreo/tools/language-server/lsp"
+	"github.com/openriti-platform/openriti/internal/pathutil"
+	"github.com/openriti-platform/openriti/tools/language-server/lsp"
 )
 
 func TestNormalizeWorkspaceRootsKeepsSiblings(t *testing.T) {

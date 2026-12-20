@@ -3,7 +3,7 @@
 
 package ruleengine
 
-import "github.com/openchoreo/openchoreo/tools/language-server/lint/parser"
+import "github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 
 // Rule defines a single validation rule that can evaluate a DocumentNode.
 type Rule interface {

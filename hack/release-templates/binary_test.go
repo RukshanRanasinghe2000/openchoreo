@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openchoreo/openchoreo/internal/pathutil"
+	"github.com/openriti-platform/openriti/internal/pathutil"
 )
 
 const (
@@ -121,9 +121,9 @@ func smokeReleaseBinary(t *testing.T, binary string) {
 		switch r.URL.Path {
 		case "/.well-known/oauth-protected-resource":
 			payload = map[string]any{
-				"openchoreo_security_enabled": false,
-				"authorization_servers":       []string{base},
-				"openchoreo_clients":          []map[string]any{{nameKey: "cli", "client_id": testIdentity, "scopes": []string{}}},
+				"openriti_security_enabled": false,
+				"authorization_servers":     []string{base},
+				"openriti_clients":          []map[string]any{{nameKey: "cli", "client_id": testIdentity, "scopes": []string{}}},
 			}
 		case "/.well-known/openid-configuration":
 			payload = map[string]string{
@@ -145,10 +145,10 @@ func smokeReleaseBinary(t *testing.T, binary string) {
 			nameKey: testIdentity, "controlplane": testIdentity, "credentials": testIdentity, "namespace": "default",
 		}},
 	}
-	if err := os.Mkdir(filepath.Join(home, ".openchoreo"), 0o755); err != nil {
+	if err := os.Mkdir(filepath.Join(home, ".openriti"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeJSON(filepath.Join(home, ".openchoreo", "config"), config); err != nil {
+	if err := writeJSON(filepath.Join(home, ".openriti", "config"), config); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
