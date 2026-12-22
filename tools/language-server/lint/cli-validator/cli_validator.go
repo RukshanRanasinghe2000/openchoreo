@@ -42,10 +42,7 @@ func ValidateYAML(data []byte, resolvers ...targetschema.Resolver) ([]DocumentRe
 func ValidateDocuments(docs []*parser.DocumentNode) []DocumentResult {
 	results := make([]DocumentResult, 0, len(docs))
 	for _, doc := range docs {
-		e := ruleengine.NewEngine(ruleengine.EnumRules{
-			ServesAPIVersion: template.SupportsAPIVersion,
-			RecognizesKind:   func(kind string) bool { return template.SchemaFor(kind) != nil },
-		})
+		e := ruleengine.NewEngine(template.ResourceChecks())
 		if kindRules := template.RulesForKind(doc.Kind); len(kindRules) > 0 {
 			e.AddKindRules(doc.Kind, kindRules)
 		} else if inferred := template.InferKind(doc); inferred != "" {

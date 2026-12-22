@@ -122,7 +122,7 @@ func TestPreviewReferenceKindsSatisfySharedRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range (&ruleengine.ReferenceRules{}).Evaluate(docs[0]) {
+	for _, d := range (&ruleengine.ReferenceRules{RecognizesKind: template.RecognizesKind}).Evaluate(docs[0]) {
 		if d.Code == "missing-ref-kind" || d.Code == "unknown-ref-kind" {
 			t.Fatalf("generated invalid reference: %+v", d)
 		}
@@ -180,7 +180,7 @@ func TestAcceptedComponentPreviewPassesStructuralRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	engine := ruleengine.NewEngine()
+	engine := ruleengine.NewEngine(template.ResourceChecks())
 	engine.AddKindRules("Component", template.RulesForKind("Component"))
 	for _, finding := range engine.Evaluate(docs[0]) {
 		if finding.Severity == ruleengine.SeverityError {
@@ -214,7 +214,7 @@ func TestAcceptedEnvironmentPreviewPassesStructuralRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	engine := ruleengine.NewEngine()
+	engine := ruleengine.NewEngine(template.ResourceChecks())
 	engine.AddKindRules("Environment", template.RulesForKind("Environment"))
 	for _, finding := range engine.Evaluate(docs[0]) {
 		if finding.Severity == ruleengine.SeverityError {
@@ -280,7 +280,7 @@ func TestDescriptivePlaceholders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	engine := ruleengine.NewEngine()
+	engine := ruleengine.NewEngine(template.ResourceChecks())
 	engine.AddKindRules("Component", template.RulesForKind("Component"))
 	for _, finding := range engine.Evaluate(docs[0]) {
 		if finding.Severity == ruleengine.SeverityError {

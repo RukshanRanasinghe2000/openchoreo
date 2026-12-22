@@ -94,53 +94,6 @@ func (d *DocumentNode) GetField(key string) *Field {
 	return d.Fields[key]
 }
 
-// KnownKinds lists all OpenChoreo resource kinds the LSP knows about.
-var KnownKinds = map[string]bool{
-	"Project":                                true,
-	"Component":                              true,
-	"ComponentType":                          true,
-	"ClusterComponentType":                   true,
-	"Environment":                            true,
-	"DeploymentPipeline":                     true,
-	"ProjectReleaseBinding":                  true,
-	"ReleaseBinding":                         true,
-	"ReleaseLine":                            true,
-	"Workflow":                               true,
-	"ClusterWorkflow":                        true,
-	"WorkflowRun":                            true,
-	"Workload":                               true,
-	"ClusterProjectType":                     true,
-	"ClusterResourceType":                    true,
-	"ClusterEndpointType":                    true,
-	"ResourceType":                           true,
-	"ClusterDataPlane":                       true,
-	"ClusterObservabilityPlane":              true,
-	"Trait":                                  true,
-	"ClusterTrait":                           true,
-	"AuthzRole":                              true,
-	"AuthzRoleBinding":                       true,
-	"ClusterAuthzRole":                       true,
-	"ClusterAuthzRoleBinding":                true,
-	"ClusterWorkflowPlane":                   true,
-	"ComponentRelease":                       true,
-	"DataPlane":                              true,
-	"Endpoint":                               true,
-	"EndpointRelease":                        true,
-	"EndpointReleaseBinding":                 true,
-	"EndpointType":                           true,
-	"ObservabilityAlertRule":                 true,
-	"ObservabilityAlertsNotificationChannel": true,
-	"ObservabilityPlane":                     true,
-	"ProjectRelease":                         true,
-	"ProjectType":                            true,
-	"RenderedRelease":                        true,
-	"Resource":                               true,
-	"ResourceRelease":                        true,
-	"ResourceReleaseBinding":                 true,
-	"SecretReference":                        true,
-	"WorkflowPlane":                          true,
-}
-
 // ValidAPIVersions lists accepted apiVersion values.
 var ValidAPIVersions = map[string]bool{
 	OpenChoreoV1Alpha1: true,

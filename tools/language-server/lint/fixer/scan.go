@@ -52,6 +52,9 @@ func schemaFor(doc *parser.DocumentNode) *schema.FieldSchema {
 	if s := template.SchemaForResource(doc.APIVersion, doc.Kind); s != nil {
 		return s
 	}
+	if template.RecognizesKind(doc.Kind) {
+		return nil
+	}
 	if inferred := template.InferKind(doc); inferred != "" {
 		return template.SchemaFor(inferred)
 	}
@@ -207,7 +210,7 @@ func (s *scanner) fixRootKind(valNode *yaml.Node) {
 	if valNode == nil || valNode.Kind != yaml.ScalarNode || valNode.Value == "" {
 		return
 	}
-	if parser.KnownKinds[valNode.Value] {
+	if template.RecognizesKind(valNode.Value) {
 		return
 	}
 	if s.opts.skip(valNode.Line, codeUnknownKind) {

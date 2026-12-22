@@ -109,7 +109,7 @@ func readMessage(reader *bufio.Reader) (rpcMessage, error) {
 	return result, err
 }
 
-func smokeReleaseBinary(t *testing.T, binary string) {
+func smokeReleaseBinary(t *testing.T, binary, generatedKind string) {
 	t.Helper()
 	binary, err := filepath.Abs(binary)
 	if err != nil {
@@ -289,6 +289,47 @@ spec:
 	})
 	writeTestFile(t, filepath.Join(home, "componenttype.yaml"), componentType)
 	assertCLIValidation(t, binary, home, text, env)
+	if generatedKind == "" {
+		return
+	}
+
+	const probeHeader = "apiVersion: openchoreo.dev/v1alpha1\nkind: "
+	send("textDocument/didChange", map[string]any{
+		textDocumentKey:  map[string]any{uriKey: uri, "version": 4},
+		"contentChanges": []map[string]string{{"text": probeHeader}},
+	}, 0)
+	send("textDocument/completion", map[string]any{
+		textDocumentKey: map[string]string{uriKey: uri}, "position": map[string]int{"line": 1, "character": 6},
+	}, 4)
+	completed = wait(func(m rpcMessage) bool { return string(m.ID) == "4" })
+	if !bytes.Contains(completed.Result, []byte(`"label":"`+generatedKind+`"`)) {
+		t.Fatalf("generated kind not offered in completion: %s", completed.Result)
+	}
+	assertGeneratedKindCLI(t, binary, home, env, generatedKind, probeHeader)
+}
+
+func assertGeneratedKindCLI(t *testing.T, binary, home string, env map[string]string, kind, header string) {
+	t.Helper()
+	c := &coordinator{log: io.Discard}
+	path := filepath.Join(home, "generated-kind.yaml")
+	base := header + kind + "\nmetadata: {name: example}\nspec:\n  replicas: "
+	writeTestFile(t, path, base+"2\n")
+	if data, err := c.runCommand(home, env, binary, "lint", path, "-ojson"); err != nil {
+		t.Fatalf("compiled linter rejected the generated kind: %s, %v", data, err)
+	}
+	writeTestFile(t, path, base+"bad\n")
+	if data, err := c.runCommand(home, env, binary, "lint", path, "-ojson"); err == nil ||
+		!bytes.Contains(data, []byte("replicas")) || bytes.Contains(data, []byte("unknown-kind")) {
+		t.Fatalf("compiled linter did not validate the generated schema: %s, %v", data, err)
+	}
+	writeTestFile(t, path, strings.Replace(base+"2\n", kind, kind[:len(kind)-1], 1))
+	if data, err := c.runCommand(home, env, binary, "lint", "--fix", path, "-ojson"); err != nil {
+		t.Fatalf("compiled linter failed to fix a generated kind typo: %s, %v", data, err)
+	}
+	fixed, err := os.ReadFile(path)
+	if err != nil || !bytes.Contains(fixed, []byte("kind: "+kind+"\n")) {
+		t.Fatalf("generated kind was not restored by --fix: %s, %v", fixed, err)
+	}
 }
 
 func assertCLIValidation(t *testing.T, binary, home, text string, env map[string]string) {
@@ -312,5 +353,5 @@ func TestReleaseBinary(t *testing.T) {
 	if binary == "" {
 		t.Skip("set OCC_RELEASE_BINARY to smoke test a native release executable")
 	}
-	smokeReleaseBinary(t, binary)
+	smokeReleaseBinary(t, binary, "")
 }

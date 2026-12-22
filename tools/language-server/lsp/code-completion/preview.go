@@ -138,11 +138,11 @@ func referenceKindHint(parent *schema.FieldSchema, name string, child *schema.Fi
 	if name != valueKind || child == nil || child.Type != valueString || parent.Properties["name"] == nil {
 		return false
 	}
-	if parser.KnownKinds[child.Default] {
+	if template.RecognizesKind(child.Default) {
 		return true
 	}
 	for _, kind := range child.Enum {
-		if parser.KnownKinds[kind] {
+		if template.RecognizesKind(kind) {
 			return true
 		}
 	}

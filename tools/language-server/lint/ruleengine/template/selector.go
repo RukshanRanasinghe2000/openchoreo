@@ -24,31 +24,33 @@ var celKinds = map[string]bool{
 	celvalidator.KindClusterWorkflow:      true,
 }
 
+// ResourceChecks connects the common rules to the embedded CRD registry.
+func ResourceChecks() ruleengine.EnumRules {
+	return ruleengine.EnumRules{
+		ServesAPIVersion: SupportsAPIVersion,
+		RecognizesKind:   RecognizesKind,
+	}
+}
+
 // RulesForKind returns the validation rules for a given Kubernetes kind name
 // in the active template version. If the kind has no specific rules, it
 // returns nil.
 func RulesForKind(kind string) []ruleengine.Rule {
-	_ = load()
-
-	rules := make([]ruleengine.Rule, 0, 2)
-	ks, registered := kindIndex[kind]
-	if registered || SchemaFor(kind) != nil {
-		if !registered {
-			ks = kindSpec{kind: kind, prefix: strings.ToLower(kind), ruleName: strings.ToLower(kind) + "-rules"}
-		}
-		rules = append(rules, &SchemaRule{name: ks.ruleName, prefix: ks.prefix, kind: kind})
+	if !RecognizesKind(kind) {
+		return nil
 	}
+	ks, registered := kindIndex[kind]
+	if !registered {
+		ks = kindSpec{kind: kind, prefix: strings.ToLower(kind), ruleName: strings.ToLower(kind) + "-rules"}
+	}
+	rules := []ruleengine.Rule{&SchemaRule{name: ks.ruleName, prefix: ks.prefix, kind: kind}}
 	if celKinds[kind] {
 		rules = append(rules, &ruleengine.CELRules{})
-	}
-	if len(rules) == 0 {
-		return nil
 	}
 	return rules
 }
 
-// AllKinds returns the names of every kind that has registered rules. It is
-// used by tests and tooling to enumerate the full kind surface.
+// AllKinds returns the sorted kinds from the selected release's CRD schemas.
 func AllKinds() []string {
 	return knownKinds()
 }

@@ -20,7 +20,9 @@ import (
 //
 // Cross-document resolution is handled by the indexer; this rule
 // validates structural correctness of the references.
-type ReferenceRules struct{}
+type ReferenceRules struct {
+	RecognizesKind func(string) bool
+}
 
 func (r *ReferenceRules) Name() string { return "references" }
 
@@ -59,7 +61,7 @@ func (r *ReferenceRules) validateKindNameRef(doc *parser.DocumentNode, field str
 			Code:     "missing-ref-kind",
 			Message:  fmt.Sprintf("spec.%s.kind is required", field),
 		})
-	} else if !parser.KnownKinds[kindNode.Value] {
+	} else if r.RecognizesKind != nil && !r.RecognizesKind(kindNode.Value) {
 		diags = append(diags, Diagnostic{
 			Range:    nodeRange(kindNode),
 			Severity: SeverityWarning,
