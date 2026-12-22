@@ -14,6 +14,7 @@ import (
 	"github.com/openriti-platform/openriti/api/v1alpha1"
 	pipelinecontext "github.com/openriti-platform/openriti/internal/pipeline/component/context"
 	"github.com/openriti-platform/openriti/internal/template"
+	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
 )
 
 // validateEmbeddedBindings resolves only bindings with concrete, available
@@ -38,7 +39,10 @@ func validateEmbeddedBindings(ctx context.Context, r Resource, source ruleDefini
 		roots[valueEnvironmentConfigs] = true
 		activation[valueEnvironmentConfigs] = env
 	}
-	engine := template.NewEngineWithOptions(template.WithCELExtensions(pipelinecontext.CELExtensions()...))
+	engine := template.NewEngineWithOptions(
+		template.WithCELExtensions(pipelinecontext.CELExtensions()...),
+		template.WithCELExtensions(celvalidator.WithLegacyTemplateHelpers),
+	)
 	bindingResource := r
 	bindingResource.Path = source.path
 	var findings []Finding

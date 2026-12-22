@@ -4,6 +4,7 @@
 package codecompletion
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -52,6 +53,28 @@ func TestRootKindDropdown(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestRootKindDropdownUsesSelectedRelease(t *testing.T) {
+	original := template.CurrentVersion()
+	t.Cleanup(func() { _ = template.SetVersion(original) })
+	for _, version := range template.AvailableVersions() {
+		if err := template.SetVersion(version); err != nil {
+			t.Fatal(err)
+		}
+		result, err := Handle("apiVersion: openchoreo.dev/v1alpha1\nkind: ", 2, 7)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items := result.(protocol.CompletionList).Items
+		labels := make([]string, 0, len(items))
+		for _, item := range items {
+			labels = append(labels, item.Label)
+		}
+		if want := template.AllKinds(); !slices.Equal(labels, want) {
+			t.Errorf("completion for %s offered %v, want %v", version, labels, want)
+		}
 	}
 }
 

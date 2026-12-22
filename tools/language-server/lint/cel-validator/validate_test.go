@@ -97,6 +97,31 @@ func TestValidateDocumentComponentClean(t *testing.T) {
 	}
 }
 
+func TestValidateDocumentLegacyTemplateHelpers(t *testing.T) {
+	for _, expr := range []string{
+		"has(workload.container.command) ? workload.container.command : oc_omit()",
+		"oc_merge(metadata.labels, {'a': 'b'}, {'c': 'd'})",
+		"oc_merge({}, {})",
+		"oc_generate_name('app', 'worker')",
+		"oc_dns_label('app')",
+		"oc_generate_name_limit(30, 'app', 'worker')",
+		"oc_hash('app')",
+	} {
+		t.Run(expr, func(t *testing.T) {
+			input := strings.Replace(cleanComponent, "${parameters.weight}", "\"${"+expr+"}\"", 1)
+			if findings := validateParses(t, input); len(findings) != 0 {
+				t.Fatalf("unexpected CEL findings: %+v", findings)
+			}
+		})
+	}
+	for _, expr := range []string{"oc_omit('unexpected argument')", "oc_merge(1, 2)", "oc_unknown()"} {
+		input := strings.Replace(cleanComponent, "${parameters.weight}", "\"${"+expr+"}\"", 1)
+		if findings := validateParses(t, input); len(findings) == 0 {
+			t.Errorf("expected a CEL finding for %s", expr)
+		}
+	}
+}
+
 func TestValidateDocumentComponentUnknownField(t *testing.T) {
 	body := strings.Replace(cleanComponent, "{entry.name}", "{entry.nmae}", 1)
 	findings := validateParses(t, body)

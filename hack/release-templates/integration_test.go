@@ -49,6 +49,20 @@ func TestReleaseIntegration(t *testing.T) {
 		version = "1.5.0"
 	}
 	writeTestFile(t, filepath.Join(buildSource, "VERSION"), version+"\n")
+	const generatedKind = "GeneratedSchemaProbe"
+	const crdFile = "openchoreo.dev_generatedschemaprobes.yaml"
+	crd := strings.NewReplacer(
+		"projects", "generatedschemaprobes", "kind: Project", "kind: "+generatedKind,
+		"properties: {spec: {type: object}}",
+		"properties: {spec: {type: object, required: [replicas], properties: {replicas: {type: integer}}}}",
+	).Replace(testCRD)
+	writeTestFile(t, filepath.Join(buildSource, "config", "crd", "bases", crdFile), crd)
+	kustomization := filepath.Join(buildSource, "config", "crd", "kustomization.yaml")
+	data, err := os.ReadFile(kustomization)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, kustomization, strings.Replace(string(data), "resources:\n", "resources:\n  - bases/"+crdFile+"\n", 1))
 	demo, err := newCoordinator(buildSource, io.Discard)
 	if err != nil {
 		t.Fatal(err)
@@ -90,7 +104,7 @@ func TestReleaseIntegration(t *testing.T) {
 		}
 		binary = executable
 	}
-	smokeReleaseBinary(t, binary)
+	smokeReleaseBinary(t, binary, generatedKind)
 	after, err := inventory(filepath.Join(c.root, "tools", "language-server", "templates"))
 	if err != nil || !maps.Equal(before, after) {
 		t.Fatal("release build changed historical templates in the checkout")

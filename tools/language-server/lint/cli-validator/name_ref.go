@@ -74,21 +74,26 @@ func ResourceNames(folder string, recursive bool) (map[string]bool, error) {
 		if err != nil {
 			continue
 		}
-		for _, doc := range docs {
-			if doc.Metadata.Name != "" {
-				names[doc.Metadata.Name] = true
-				// Component types are referenced by their composite
-				// "{workloadType}/{name}" form, so index that too.
-				if doc.Kind == "ComponentType" || doc.Kind == "ClusterComponentType" {
-					if wt := workloadTypeOf(doc); wt != "" {
-						names[wt+"/"+doc.Metadata.Name] = true
-					}
-				}
-			}
-		}
+		AddResourceNames(names, docs)
 	}
 
 	return names, nil
+}
+
+// AddResourceNames indexes names from documents already read by the caller.
+func AddResourceNames(names map[string]bool, docs []*parser.DocumentNode) {
+	for _, doc := range docs {
+		if doc.Metadata.Name == "" {
+			continue
+		}
+		names[doc.Metadata.Name] = true
+		// ComponentTypes are also referenced as "{workloadType}/{name}".
+		if doc.Kind == "ComponentType" || doc.Kind == "ClusterComponentType" {
+			if wt := workloadTypeOf(doc); wt != "" {
+				names[wt+"/"+doc.Metadata.Name] = true
+			}
+		}
+	}
 }
 
 // workloadTypeOf reads the spec.workloadType scalar of a ComponentType resource.

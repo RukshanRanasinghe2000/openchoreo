@@ -47,7 +47,7 @@ func TestAuditEveryKindHeader(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				engine := ruleengine.NewEngine()
+				engine := ruleengine.NewEngine(template.ResourceChecks())
 				engine.AddKindRules(kind, template.RulesForKind(kind))
 				for _, finding := range engine.Evaluate(docs[0]) {
 					if finding.Severity == ruleengine.SeverityError {
@@ -130,7 +130,11 @@ func TestAuditEveryEmbeddedTemplate(t *testing.T) {
 				t.Fatal(err)
 			}
 			diags := schema.Validate(docs[0].Root, root, kind)
-			diags = append(diags, ruleengine.NewEngine().Evaluate(docs[0])...)
+			checks := template.ResourceChecks()
+			checks.RecognizesKind = func(candidate string) bool {
+				return candidate == kind || template.RecognizesKind(candidate)
+			}
+			diags = append(diags, ruleengine.NewEngine(checks).Evaluate(docs[0])...)
 			for _, finding := range diags {
 				if finding.Severity == ruleengine.SeverityError {
 					t.Errorf("%s: %s", finding.Code, finding.Message)

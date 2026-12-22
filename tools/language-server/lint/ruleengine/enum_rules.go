@@ -56,7 +56,7 @@ func (r *EnumRules) validateKind(doc *parser.DocumentNode) Diagnostics {
 		return nil
 	}
 
-	if !parser.KnownKinds[doc.Kind] && (r.RecognizesKind == nil || !r.RecognizesKind(doc.Kind)) {
+	if r.RecognizesKind != nil && !r.RecognizesKind(doc.Kind) {
 		f := doc.GetField("kind")
 		rr := doc.Range
 		if f != nil {

@@ -81,8 +81,8 @@ endef
 ##@ Golang
 
 .PHONY: release.templates
-release.templates: ## Generate a validated latest-only template snapshot from VERSION
-	$(GO) run ./hack/release-templates generate
+release.templates: ## Generate release templates and publish them to the source catalog
+	$(GO) run ./hack/release-templates generate --publish-source
 
 .PHONY: go.build.release.occ
 go.build.release.occ: ## Build occ in an isolated workspace with only VERSION's templates

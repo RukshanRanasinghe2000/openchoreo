@@ -18,16 +18,12 @@ type Engine struct {
 }
 
 // NewEngine creates an Engine with all default rules registered.
-func NewEngine(resourceChecks ...EnumRules) *Engine {
+func NewEngine(resourceChecks EnumRules) *Engine {
 	e := &Engine{kindRules: make(map[string][]Rule)}
 	e.rules = append(e.rules, &NamingRules{})
 	e.rules = append(e.rules, &RequiredFieldsRules{})
-	enums := EnumRules{}
-	if len(resourceChecks) > 0 {
-		enums = resourceChecks[0]
-	}
-	e.rules = append(e.rules, &enums)
-	e.rules = append(e.rules, &ReferenceRules{})
+	e.rules = append(e.rules, &resourceChecks)
+	e.rules = append(e.rules, &ReferenceRules{RecognizesKind: resourceChecks.RecognizesKind})
 	e.rules = append(e.rules, &MetadataRules{})
 	e.rules = append(e.rules, &EmptyLinesRules{})
 	e.rules = append(e.rules, &RuntimeRules{})

@@ -138,11 +138,11 @@ func referenceKindHint(parent *schema.FieldSchema, name string, child *schema.Fi
 	if name != valueKind || child == nil || child.Type != valueString || parent.Properties["name"] == nil {
 		return false
 	}
-	if parser.KnownKinds[child.Default] {
+	if template.RecognizesKind(child.Default) {
 		return true
 	}
 	for _, kind := range child.Enum {
-		if parser.KnownKinds[kind] {
+		if template.RecognizesKind(kind) {
 			return true
 		}
 	}
@@ -306,6 +306,9 @@ func (e *previewExpander) expand(n *schema.FieldSchema, prefix, objectPath strin
 	for _, name := range previewFieldNames(n) {
 		child := n.Properties[name]
 		childPath := joinSchemaPath(objectPath, name)
+		if !child.Required && !e.includeOptionalField(childPath) {
+			continue
+		}
 		body := ""
 		if child.Type == valueObject {
 			body = e.expand(child, prefix+e.indent, childPath)
@@ -356,6 +359,25 @@ func (e *previewExpander) expand(n *schema.FieldSchema, prefix, objectPath strin
 		out += prefix + name + ": " + value + "\n"
 	}
 	return out
+}
+
+func (e *previewExpander) includeOptionalField(path string) bool {
+	switch {
+	case e.kind == "ProjectReleaseBinding" && path == "spec.observe":
+		// Observe settings are forbidden in the default Manage mode.
+		root := e.document
+		if root.Kind == yaml.DocumentNode {
+			root = root.Content[0]
+		}
+		mode := mappingValue(mappingValue(root, "spec"), "mode")
+		return mode != nil && mode.Value == "Observe"
+	case (e.kind == "Endpoint" || e.kind == "EndpointRelease") && path == "spec.backendRefs[].item.mirror":
+		// Preview an ordinary traffic backend. A mirror is a separate
+		// configuration that requires weight zero and forbids match.
+		return false
+	default:
+		return true
+	}
 }
 
 func (e *previewExpander) scalarValue(child *schema.FieldSchema, name, childPath string) (string, bool) {

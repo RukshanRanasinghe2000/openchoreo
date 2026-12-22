@@ -232,12 +232,23 @@ func load() error {
 				return
 			}
 			schemasByVersion[version] = catalog
+			for kind := range catalog.defaults {
+				embeddedKinds[kind] = true
+			}
 		}
 	})
 	return loadErr
 }
 
 var schemasByVersion map[string]releaseSchemas
+var embeddedKinds = make(map[string]bool)
+
+// RecognizesKind reports whether any packaged release declares the kind.
+// Schema lookup and completion still use the selected release.
+func RecognizesKind(kind string) bool {
+	_ = load()
+	return embeddedKinds[kind]
+}
 
 func activeCatalog() releaseSchemas {
 	_ = load()
@@ -269,8 +280,9 @@ func SupportsAPIVersion(apiVersion string) bool {
 }
 
 func knownKinds() []string {
-	kinds := make([]string, 0, len(activeCatalog().defaults))
-	for kind := range activeCatalog().defaults {
+	catalog := activeCatalog()
+	kinds := make([]string, 0, len(catalog.defaults))
+	for kind := range catalog.defaults {
 		kinds = append(kinds, kind)
 	}
 	slices.Sort(kinds)

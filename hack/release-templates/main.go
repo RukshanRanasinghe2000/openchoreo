@@ -29,6 +29,7 @@ func execute(args []string, log io.Writer) error {
 	flags.SetOutput(log)
 	root := flags.String("root", ".", "OpenChoreo source root containing VERSION")
 	snapshot := flags.String("snapshot", "", "Validated snapshot (default: <root>/bin/release-templates)")
+	publishSource := flags.Bool("publish-source", false, "Publish the generated version to the source template catalog (generate only)")
 	workspace := flags.String("workspace", "", "New isolated source directory for prepare")
 	binary := flags.String("binary", "", "Native occ executable for verify")
 	output := flags.String("output", "", "Binary output directory (default: <root>/bin/dist)")
@@ -41,6 +42,9 @@ func execute(args []string, log io.Writer) error {
 	}
 	if flags.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments: %v", flags.Args())
+	}
+	if *publishSource && args[0] != "generate" {
+		return fmt.Errorf("--publish-source requires generate")
 	}
 	c, err := newCoordinator(*root, log)
 	if err != nil {
@@ -55,7 +59,7 @@ func execute(args []string, log io.Writer) error {
 	}
 	switch args[0] {
 	case "generate":
-		return c.generate(snapshotPath)
+		return c.generateSnapshot(snapshotPath, *publishSource)
 	case "validate":
 		_, err := c.validate(snapshotPath)
 		return err

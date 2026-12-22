@@ -2,7 +2,7 @@
 
 Use `occ lint` to check OpenChoreo YAML before applying it or submitting a pull request. It checks resource schemas, references, and supported CEL expressions, can repair common typos, and can run pre-render and post-render validation.
 The linter is part of the `occ` executable. No separate linter or language-server process is needed.
-Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate), [flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation), [repairs](#repair-common-mistakes), [output](#read-validation-results), [CI](#exit-codes-and-ci), [suppressions](#suppress-a-document-diagnostic), or [troubleshooting](#troubleshooting).
+Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate), [flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation), [rendered manifests](#render-kubernetes-manifests-locally), [repairs](#repair-common-mistakes), [output](#read-validation-results), [CI](#exit-codes-and-ci), [suppressions](#suppress-a-document-diagnostic), or [troubleshooting](#troubleshooting).
 
 ## Quick start
 
@@ -36,6 +36,7 @@ Use `occ login --help` for connection and login options. Existing security-disab
 | `occ lint <file>` | Validate one file. |
 | `occ lint --batch <folder>` | Validate YAML directly inside a folder. |
 | `occ lint --recursive <folder>` | Validate YAML in a folder and all subfolders. |
+| `occ lint template [file\|folder]` | Render local Components as Kubernetes YAML. |
 | `occ lint --help` or `occ lint help` | Show validation options. |
 
 `occ lint --help`, `occ lint -h`, and `occ lint --h` also show the overview. Use `occ version` for the installed CLI version.
@@ -139,6 +140,24 @@ To save render findings as a structured report:
 ```sh
 occ lint ./directory -ojson > lint-report.json
 ```
+
+## Render Kubernetes manifests locally
+
+`occ lint template` validates local inputs and runs the Component renderer after authentication. Run `occ login` first when security is enabled. Validation and rendering use local files and require no Kubernetes cluster connection. It writes the generated Kubernetes manifests as a multi-document YAML stream. Each manifest starts with a `# Source:` comment naming the Component YAML file relative to the scanned directory. For single-file input, the comment shows the filename. `occ lint -oyaml` writes a validation report in YAML.
+
+```sh
+occ lint template
+occ lint template ./directory > rendered.yaml
+occ lint template ./component.yaml
+occ lint template ./directory --environment development
+occ lint template ./directory --project doclet --namespace default --environment development
+```
+
+With no target, the command recursively scans the current directory. A directory renders all selected Components in its tree. A file renders the Components declared in that file and checks relevant YAML in the same directory for dependencies. Before filtering by environment, the command applies the same YAML, schema, and pre-render checks used by `occ lint` to the input scope. Include the Workloads, types, Traits, and any environment resources needed for rendering. The renderer resolves namespaced resources within each Component's namespace and can use cluster-scoped definitions from the scan. It uses local metadata defaults when cluster values are unavailable.
+
+When a Component has one ReleaseBinding, the command uses it. When it has several, pass `--environment` to select a binding. With that flag, the command renders only Components bound to the named environment. No matches or multiple matches for one Component cause an error. Use `--project` and `--namespace` together to render only that project’s Components. The scan still validates its full input directory and makes shared dependencies available.
+
+Validation diagnostics go to stderr. Warnings allow rendering to continue. Successful rendering returns `0` and prints any post-render policy findings to stderr. Input, validation, dependency, render, and duplicate-manifest failures return `1` with empty stdout. Invalid command usage returns `2`.
 
 ## Repair common mistakes
 

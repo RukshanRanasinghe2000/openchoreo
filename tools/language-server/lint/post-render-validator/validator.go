@@ -26,9 +26,14 @@ func ValidateBundle(ctx context.Context, b *Bundle) (ruleengine.Diagnostics, err
 }
 
 func validateBundle(ctx context.Context, b *Bundle, splitRuleErrors bool) (ruleengine.Diagnostics, error) {
-	var diags ruleengine.Diagnostics
-
 	out, failures, err := RenderBundle(ctx, b)
+	return renderedDiagnostics(out, failures, err, splitRuleErrors), nil
+}
+
+func renderedDiagnostics(
+	out *component.RenderOutput, failures []component.PostRenderFailure, err error, splitRuleErrors bool,
+) ruleengine.Diagnostics {
+	var diags ruleengine.Diagnostics
 	for _, f := range failures {
 		diags = append(diags, ruleengine.Diagnostic{
 			Severity: ruleengine.SeverityError,
@@ -48,15 +53,15 @@ func validateBundle(ctx context.Context, b *Bundle, splitRuleErrors bool) (rulee
 				Message:  message,
 			})
 		}
-		return diags, nil
+		return diags
 	}
 	if out == nil {
-		return diags, nil
+		return diags
 	}
 	for _, r := range defaultRules() {
 		diags = append(diags, r.Evaluate(out.Resources)...)
 	}
-	return diags, nil
+	return diags
 }
 
 // Report each joined pre-render rule error separately so a duplicate can be

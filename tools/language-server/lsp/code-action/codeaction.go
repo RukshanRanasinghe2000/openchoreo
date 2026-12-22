@@ -85,6 +85,9 @@ func schemaForDocument(text string) *schema.FieldSchema {
 		if fields := template.SchemaForResource(document.APIVersion, document.Kind); fields != nil {
 			return fields
 		}
+		if template.RecognizesKind(document.Kind) {
+			return nil
+		}
 		kind = ""
 	}
 	if kind != "" {

@@ -51,6 +51,7 @@ Usage:
   occ lint                             recursively validate the current directory
   occ lint <folder>                    recursively validate the folder
   occ lint <file.yaml>          validate a configuration YAML file
+  occ lint template [file|folder]  render local Components and print Kubernetes YAML
   occ lint -b <folder>          validate YAML files directly in the folder only
   occ lint -r <folder>     validate YAML files in the folder and all subfolders
   occ lint <target> -ojson            print the result as JSON
@@ -310,7 +311,10 @@ func collectFileReport(path string, cfg fixConfig) ValidationReport {
 // about. It returns the diagnostics with the file they belong to; a diagnostic
 // that cannot be attributed to one document is attached to the first file.
 func runPostRenderValidation(files []string) []diagnosticJSON {
-	findings := postrendervalidator.ValidateFiles(context.Background(), files)
+	return postRenderDiagnostics(postrendervalidator.ValidateFiles(context.Background(), files))
+}
+
+func postRenderDiagnostics(findings []postrendervalidator.Finding) []diagnosticJSON {
 	if len(findings) == 0 {
 		return nil
 	}
@@ -332,7 +336,10 @@ func runPostRenderValidation(files []string) []diagnosticJSON {
 }
 
 func runPreRenderValidation(files []string) []diagnosticJSON {
-	findings := schemavalidator.ValidateFiles(context.Background(), files)
+	return preRenderDiagnostics(schemavalidator.ValidateFiles(context.Background(), files))
+}
+
+func preRenderDiagnostics(findings []schemavalidator.Finding) []diagnosticJSON {
 	if len(findings) == 0 {
 		return nil
 	}

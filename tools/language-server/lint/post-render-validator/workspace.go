@@ -5,8 +5,10 @@ package postrendervalidator
 
 import (
 	"context"
+	"slices"
 	"strings"
 
+	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
@@ -18,12 +20,7 @@ type SourceDocument struct {
 
 // ValidateWorkspace renders every Component/binding independently without reading disk.
 func ValidateWorkspace(ctx context.Context, sources []SourceDocument) []Finding {
-	var all []projectDocument
-	for _, s := range sources {
-		if s.Document != nil && parser.IsOpenChoreoAPIVersion(s.Document.APIVersion) {
-			all = append(all, projectDocument{file: s.Path, doc: s.Document})
-		}
-	}
+	all := workspaceDocuments(sources)
 	var out []Finding
 	for _, source := range sources {
 		if ctx.Err() != nil {
@@ -39,13 +36,7 @@ func ValidateWorkspace(ctx context.Context, sources []SourceDocument) []Finding 
 			out = append(out, errorFinding(source.Path, err)...)
 			continue
 		}
-		var component *componentEntry
-		for i := range index.components {
-			if index.components[i].doc == source.Document {
-				component = &index.components[i]
-				break
-			}
-		}
+		component := index.componentByDoc(source.Document)
 		if component == nil {
 			continue
 		}
@@ -58,42 +49,10 @@ func ValidateWorkspace(ctx context.Context, sources []SourceDocument) []Finding 
 			}
 		}
 		for _, target := range targets {
-			selected, err := index.selectRelated(*component, target)
+			selected, bundle, err := buildWorkspaceBundle(index, *component, target)
 			if err != nil {
 				out = append(out, errorFinding(source.Path, err)...)
 				continue
-			}
-			for _, embedded := range selected.componentType.obj.Spec.Traits {
-				kind := string(embedded.Kind)
-				if kind == "" {
-					kind = valueTrait
-				}
-				found := false
-				for _, t := range selected.traits {
-					if t.kind == kind && t.name == embedded.Name {
-						found = true
-					}
-				}
-				if !found {
-					t, e := index.selectTrait(kind, embedded.Name)
-					if e != nil {
-						err = e
-						break
-					}
-					selected.traits = append(selected.traits, t)
-				}
-			}
-			if err != nil {
-				out = append(out, errorFinding(source.Path, err)...)
-				continue
-			}
-			bundle, err := BundleFromDocuments(selected.documents())
-			if err != nil {
-				out = append(out, errorFinding(source.Path, err)...)
-				continue
-			}
-			if selected.clusterDataPlane != nil {
-				bundle.DataPlane = clusterDataPlaneToDataPlane(selected.clusterDataPlane.obj)
 			}
 			diags, err := ValidateBundle(ctx, bundle)
 			if err != nil {
@@ -109,10 +68,54 @@ func ValidateWorkspace(ctx context.Context, sources []SourceDocument) []Finding 
 	return dedupeFindings(out)
 }
 
+func workspaceDocuments(sources []SourceDocument) []projectDocument {
+	var all []projectDocument
+	for _, s := range sources {
+		if s.Document != nil && parser.IsOpenChoreoAPIVersion(s.Document.APIVersion) {
+			all = append(all, projectDocument{file: s.Path, doc: s.Document})
+		}
+	}
+	return all
+}
+
+func buildWorkspaceBundle(
+	index *projectIndex, component componentEntry, target *parser.DocumentNode,
+) (selectedProject, *Bundle, error) {
+	selected, err := index.selectRelated(component, target)
+	if err != nil {
+		return selectedProject{}, nil, err
+	}
+	for _, embedded := range selected.componentType.obj.Spec.Traits {
+		kind := string(embedded.Kind)
+		if kind == "" {
+			kind = valueTrait
+		}
+		if slices.ContainsFunc(selected.traits, func(t traitEntry) bool {
+			return t.kind == kind && t.name == embedded.Name
+		}) {
+			continue
+		}
+		trait, err := index.selectTrait(kind, embedded.Name)
+		if err != nil {
+			return selectedProject{}, nil, err
+		}
+		selected.traits = append(selected.traits, trait)
+	}
+	bundle, err := BundleFromDocuments(selected.documents())
+	if err != nil {
+		return selectedProject{}, nil, err
+	}
+	if selected.clusterDataPlane != nil {
+		bundle.DataPlane = clusterDataPlaneToDataPlane(*selected.clusterDataPlane.obj.DeepCopy())
+	}
+	return selected, bundle, nil
+}
+
 func namespaceDocuments(all []projectDocument, namespace string) []projectDocument {
+	namespace = indexer.NamespaceOrDefault(namespace)
 	var scoped []projectDocument
 	for _, d := range all {
-		if d.doc.Metadata.Namespace == namespace || strings.HasPrefix(d.doc.Kind, "Cluster") {
+		if indexer.NamespaceOrDefault(d.doc.Metadata.Namespace) == namespace || strings.HasPrefix(d.doc.Kind, "Cluster") {
 			scoped = append(scoped, d)
 		}
 	}

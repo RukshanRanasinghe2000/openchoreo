@@ -32,7 +32,7 @@ func parse(t *testing.T, yaml string) *parser.DocumentNode {
 func eval(t *testing.T, yaml string) ruleengine.Diagnostics {
 	t.Helper()
 	doc := parse(t, yaml)
-	e := ruleengine.NewEngine()
+	e := ruleengine.NewEngine(template.ResourceChecks())
 	return e.Evaluate(doc)
 }
 
@@ -291,7 +291,7 @@ func TestEngine_EvaluateAll(t *testing.T) {
 		t.Fatalf("parse error: %v", err)
 	}
 
-	e := ruleengine.NewEngine()
+	e := ruleengine.NewEngine(template.ResourceChecks())
 	diags := e.EvaluateAll(docs)
 
 	if diags.HasErrors() {
@@ -395,7 +395,7 @@ func TestDiagnostics_HasErrors(t *testing.T) {
 func evalWithKindRules(t *testing.T, yamlStr string) ruleengine.Diagnostics {
 	t.Helper()
 	doc := parse(t, yamlStr)
-	e := ruleengine.NewEngine()
+	e := ruleengine.NewEngine(template.ResourceChecks())
 	for _, k := range template.AllKinds() {
 		e.AddKindRules(k, template.RulesForKind(k))
 	}

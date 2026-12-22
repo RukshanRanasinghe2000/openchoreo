@@ -208,6 +208,10 @@ func validateContent(directory, path, version string) error {
 }
 
 func (c *coordinator) generate(output string) error {
+	return c.generateSnapshot(output, false)
+}
+
+func (c *coordinator) generateSnapshot(output string, publishSource bool) error {
 	version, template, err := readVersion(c.root)
 	if err != nil {
 		return err
@@ -303,6 +307,13 @@ func (c *coordinator) generate(output string) error {
 	}
 	if _, err := c.validate(assets); err != nil {
 		return err
+	}
+	if publishSource {
+		// Stage from the private snapshot so a concurrent generation cannot
+		// replace its contents while the source catalog is being prepared.
+		if err := c.publishSourceTemplates(assets, template); err != nil {
+			return err
+		}
 	}
 	if err := publishSnapshot(assets, output, backup); err != nil {
 		return err
