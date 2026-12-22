@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/google/cel-go/cel"
 
 	"github.com/openriti-platform/openriti/api/v1alpha1"
 	"github.com/openriti-platform/openriti/internal/labels"
@@ -53,6 +54,13 @@ const externalSecretsGroup = "external-secrets.io"
 
 // Option is a function that configures a Pipeline.
 type Option func(*Pipeline)
+
+// WithTemplateCELExtensions adds CEL options to this pipeline's template engine.
+func WithTemplateCELExtensions(options ...cel.EnvOption) Option {
+	return func(p *Pipeline) {
+		p.celExtensions = append(p.celExtensions, options...)
+	}
+}
 
 // WithCostLimit sets the maximum accumulated cost for a single CEL expression
 // evaluated by this pipeline's template engine. Zero selects the engine's
@@ -93,6 +101,7 @@ func NewPipeline(opts ...Option) *Pipeline {
 	if p.templateEngine == nil {
 		p.templateEngine = template.NewEngineWithOptions(
 			template.WithCELExtensions(pipelinecontext.CELExtensions()...),
+			template.WithCELExtensions(p.celExtensions...),
 			template.WithCostLimit(p.celCostLimit),
 		)
 	}

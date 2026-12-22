@@ -169,6 +169,70 @@ func TestGenerationDeterminismAndFailurePreservesPreviousSnapshot(t *testing.T) 
 	}
 }
 
+func TestGenerateAndPublishSourceTemplates(t *testing.T) {
+	c, snapshotPath := fixture(t)
+	source := filepath.Join(c.root, "tools", "language-server", "templates")
+	writeTestFile(t, filepath.Join(source, manifestFile), `{"latest":"v1.3.0","versions":["v1.3.0"]}`)
+	writeTestFile(t, filepath.Join(source, "template-v1.3.0", "historical.yaml"), "historical CRD")
+	writeTestFile(t, filepath.Join(source, "cel-envs", "1.3.0", "historical.json"), "historical CEL")
+	writeTestFile(t, filepath.Join(source, "embed.go"), "package templates\n")
+	writeTestFile(t, filepath.Join(c.root, "VERSION"), "1.5.0-rc.1\n")
+	before, err := inventory(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, failure := range []string{failureSchema, failureCEL} {
+		c.run = fakeGenerator(t, failure)
+		if err := c.generateSnapshot(snapshotPath, true); err == nil {
+			t.Fatalf("ignored %s generator failure", failure)
+		}
+		after, err := inventory(source)
+		if err != nil || !maps.Equal(before, after) {
+			t.Fatalf("%s generator failure changed the source catalog", failure)
+		}
+	}
+
+	c.run = fakeGenerator(t, "")
+	if err := c.generateSnapshot(snapshotPath, true); err != nil {
+		t.Fatal(err)
+	}
+	meta, err := c.validate(snapshotPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := inventory(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, hash := range before {
+		if path != manifestFile && first[path] != hash {
+			t.Errorf("publication changed %s", path)
+		}
+	}
+	for path, hash := range meta.Files {
+		if path != manifestFile && first[path] != hash {
+			t.Errorf("published %s differs from release snapshot", path)
+		}
+	}
+	var catalog manifest
+	if err := readJSON(filepath.Join(source, manifestFile), &catalog); err != nil {
+		t.Fatal(err)
+	}
+	if catalog.Latest != testTemplate || !slices.Equal(catalog.Versions, []string{"v1.3.0", testTemplate}) {
+		t.Fatalf("unexpected source catalog: %+v", catalog)
+	}
+
+	writeTestFile(t, filepath.Join(source, "template-"+testTemplate, "stale.yaml"), "obsolete file")
+	if err := c.generateSnapshot(snapshotPath, true); err != nil {
+		t.Fatal(err)
+	}
+	second, err := inventory(source)
+	if err != nil || !maps.Equal(first, second) {
+		t.Fatal("republishing did not reproduce the same source catalog")
+	}
+}
+
 func TestPrereleaseUsesNormalizedTemplateAndFullBinaryVersion(t *testing.T) {
 	c, path := fixture(t)
 	writeTestFile(t, filepath.Join(c.root, "VERSION"), "1.5.0-rc.1+build.2")

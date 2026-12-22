@@ -152,7 +152,10 @@ func evaluateRulesAt(ctx context.Context, r Resource, source ruleDefinition, val
 		roots[valueEnvironmentConfigs] = true
 		activation[valueEnvironmentConfigs] = configs
 	}
-	engine := template.NewEngineWithOptions(template.WithCELExtensions(pipelinecontext.CELExtensions()...))
+	engine := template.NewEngineWithOptions(
+		template.WithCELExtensions(pipelinecontext.CELExtensions()...),
+		template.WithCELExtensions(celvalidator.WithLegacyTemplateHelpers),
+	)
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	celParser, _ := cel.NewEnv()

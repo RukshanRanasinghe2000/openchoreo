@@ -86,3 +86,25 @@ func TestCreateResourceBaseEnvOmitsComponentMacros(t *testing.T) {
 		t.Fatal("component receiver macro must NOT resolve without the context extensions")
 	}
 }
+
+func TestLegacyTemplateHelpersFollowRegisteredFunctions(t *testing.T) {
+	env, err := cel.NewEnv(
+		cel.Function("riti_new_helper", cel.Overload("riti_new_helper_int", []*cel.Type{cel.IntType}, cel.IntType)),
+		cel.Function("riti_existing", cel.Overload("riti_existing_int", []*cel.Type{cel.IntType}, cel.IntType)),
+		cel.Function("oc_existing", cel.Overload("oc_existing_string", []*cel.Type{cel.StringType}, cel.StringType)),
+		WithLegacyTemplateHelpers,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, expr := range []string{`oc_new_helper(1)`, `oc_existing("kept")`} {
+		if err := check(t, env, expr); err != nil {
+			t.Errorf("%s: %v", expr, err)
+		}
+	}
+	for _, expr := range []string{`oc_new_helper("wrong type")`, `oc_existing(1)`} {
+		if err := check(t, env, expr); err == nil {
+			t.Errorf("%s should fail type checking", expr)
+		}
+	}
+}

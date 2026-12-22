@@ -66,6 +66,15 @@ func missingDashHint(data []byte, err error) error {
 // ParseYAML decodes raw YAML bytes into a list of DocumentNode ASTs,
 // preserving full positional information for every node.
 func ParseYAML(data []byte) ([]*DocumentNode, error) {
+	return parseYAML(data, false)
+}
+
+// ParseYAMLStrict rejects a malformed document anywhere in the YAML stream.
+func ParseYAMLStrict(data []byte) ([]*DocumentNode, error) {
+	return parseYAML(data, true)
+}
+
+func parseYAML(data []byte, strict bool) ([]*DocumentNode, error) {
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
 
 	var docs []*DocumentNode
@@ -77,7 +86,7 @@ func ParseYAML(data []byte) ([]*DocumentNode, error) {
 			if errors.Is(err, io.EOF) {
 				break
 			}
-			if len(docs) == 0 {
+			if strict || len(docs) == 0 {
 				return nil, missingDashHint(data, err)
 			}
 			break

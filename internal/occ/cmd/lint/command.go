@@ -164,6 +164,7 @@ func NewLintCmd() *cobra.Command {
 	help := newHelpCmd()
 	cmd.AddCommand(
 		help,
+		newTemplateCmd(),
 		renamedCmd("config", "'occ lint config' is not a command"),
 	)
 	cmd.SetHelpCommand(help)
