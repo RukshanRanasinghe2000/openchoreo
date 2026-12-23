@@ -86,7 +86,7 @@ func (s *Server) reportPanic(ctx *glsp.Context, name string, recovered any) erro
 	if s.logger != nil {
 		s.logger.Error(msg, "stack", callstack, "handler", name)
 	}
-	s.notifyShow(ctx, protocol.MessageTypeError, "OpenChoreo language server hit an internal error in "+name+".")
+	s.notifyShow(ctx, protocol.MessageTypeError, "OpenRiti language server hit an internal error in "+name+".")
 	s.notifyLog(ctx, protocol.MessageTypeError, msg)
 
 	return fmt.Errorf("internal error in %s: %v", name, recovered)

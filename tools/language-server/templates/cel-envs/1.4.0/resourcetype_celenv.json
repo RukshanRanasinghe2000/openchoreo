@@ -3092,12 +3092,14 @@
       "twoVarComprehensions"
     ],
     "customMacros": [
-      "oc_generate_name",
-      "oc_dns_label",
-      "oc_merge"
+      "riti_dns_label",
+      "riti_generate_name",
+      "riti_generate_name_limit",
+      "riti_merge"
     ],
     "customFunctions": [
-      "oc_omit"
+      "riti_hash",
+      "riti_omit"
     ]
   }
 }

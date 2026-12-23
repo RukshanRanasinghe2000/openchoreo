@@ -4,6 +4,7 @@
 package lsp
 
 const (
+	languageServerName   = "OpenRiti Language Server"
 	valueError           = "error"
 	severityWarning      = "warning"
 	severityInfo         = "info"

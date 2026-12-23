@@ -199,7 +199,7 @@ func loadActiveDocument(path string) (*parser.DocumentNode, []*parser.DocumentNo
 		return nil, nil, err
 	}
 	if !parser.HasOpenChoreoAPIVersion(data) {
-		return nil, nil, fmt.Errorf("active file %s does not declare an OpenChoreo apiVersion", path)
+		return nil, nil, fmt.Errorf("active file %s does not declare an OpenRiti apiVersion", path)
 	}
 	docs, err := parser.ParseYAML(data)
 	if err != nil {
@@ -215,7 +215,7 @@ func loadActiveDocument(path string) (*parser.DocumentNode, []*parser.DocumentNo
 	if len(docs) > 0 {
 		return docs[0], docs, nil
 	}
-	return nil, nil, fmt.Errorf("active file %s contains no OpenChoreo documents", path)
+	return nil, nil, fmt.Errorf("active file %s contains no OpenRiti documents", path)
 }
 
 func absolutePath(path string) string { return pathutil.Absolute(path) }

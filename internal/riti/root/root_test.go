@@ -4,6 +4,7 @@
 package root
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -91,7 +92,10 @@ func TestBuildRootCmd_Subcommands(t *testing.T) {
 
 func TestBuildRootCmd_HelpDoesNotError(t *testing.T) {
 	cmd := BuildRootCmd()
+	var output bytes.Buffer
+	cmd.SetOut(&output)
 	cmd.SetArgs([]string{"--help"})
 	err := cmd.Execute()
 	require.NoError(t, err)
+	assert.Contains(t, output.String(), "Validate OpenRiti resources")
 }

@@ -138,7 +138,7 @@ func (s *Server) clusterValidationDocument(d clusterValidationDocument) (*parser
 		return nil, nil
 	}
 	if len(docs) != 1 || !parser.IsOpenChoreoAPIVersion(docs[0].APIVersion) {
-		return nil, fmt.Errorf("cluster validation expects one OpenChoreo resource per URI")
+		return nil, fmt.Errorf("cluster validation expects one OpenRiti resource per URI")
 	}
 	return docs[0], nil
 }
@@ -168,7 +168,7 @@ func (s *Server) runClusterValidation(args []any) (any, error) {
 	s.postRenderMu.Lock()
 	if s.postRenderRunning {
 		s.postRenderMu.Unlock()
-		return postRenderResult{Message: "OpenChoreo validation is already running."}, nil
+		return postRenderResult{Message: "OpenRiti validation is already running."}, nil
 	}
 	s.postRenderRunning = true
 	s.postRenderMu.Unlock()

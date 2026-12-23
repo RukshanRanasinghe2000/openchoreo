@@ -185,7 +185,7 @@ func (s *Server) runPostRenderValidation(uri string, scopes ...*renderingProject
 	s.postRenderMu.Lock()
 	if s.postRenderRunning {
 		s.postRenderMu.Unlock()
-		return postRenderResult{Message: "OpenChoreo post-render validation is already running."}
+		return postRenderResult{Message: "OpenRiti post-render validation is already running."}
 	}
 	s.postRenderRunning = true
 	epoch := s.postRenderEpoch
@@ -299,7 +299,7 @@ func (s *Server) runPostRenderValidation(uri string, scopes ...*renderingProject
 	result := s.publishPostRenderFindings(uri, activePath, files, uniqueManualFindings(findings), &epoch, snapshotHashes)
 	result.Root = root
 	if project != nil {
-		result.Root += " (OpenChoreo project " + project.ProjectName + ")"
+		result.Root += " (OpenRiti project " + project.ProjectName + ")"
 		for _, path := range files {
 			result.ValidatedURIs = append(result.ValidatedURIs, pathToDocumentURI(path))
 		}

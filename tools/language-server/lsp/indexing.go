@@ -118,7 +118,7 @@ func (s *Server) beginIndexProgress() {
 		Token: s.indexingProgressToken(),
 		Value: protocol.WorkDoneProgressBegin{
 			Kind:  "begin",
-			Title: "Indexing OpenChoreo workspace",
+			Title: "Indexing OpenRiti workspace",
 		},
 	})
 }

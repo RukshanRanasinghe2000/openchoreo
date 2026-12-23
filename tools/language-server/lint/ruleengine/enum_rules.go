@@ -66,7 +66,7 @@ func (r *EnumRules) validateKind(doc *parser.DocumentNode) Diagnostics {
 			Range:    rr,
 			Severity: SeverityError,
 			Code:     "unknown-kind",
-			Message:  fmt.Sprintf("kind %q is not a recognized OpenChoreo resource kind", doc.Kind),
+			Message:  fmt.Sprintf("kind %q is not a recognized OpenRiti resource kind", doc.Kind),
 		}}
 	}
 	return nil
