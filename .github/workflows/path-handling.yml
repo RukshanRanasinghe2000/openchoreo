@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'internal/pathutil/**'
-      - 'internal/occ/cmd/lint/**'
+      - 'internal/riti/cmd/lint/**'
       - 'tools/language-server/lint/**'
       - 'tools/language-server/lsp/**'
       - 'go.mod'
@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - 'internal/pathutil/**'
-      - 'internal/occ/cmd/lint/**'
+      - 'internal/riti/cmd/lint/**'
       - 'tools/language-server/lint/**'
       - 'tools/language-server/lsp/**'
       - '.github/workflows/path-handling.yml'
@@ -31,12 +31,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: ./.github/actions/setup-go
       - name: Run native unit, protocol, watcher, validation and CLI contract tests
-        run: go test ./internal/pathutil ./tools/language-server/lint/... ./tools/language-server/lsp/... ./internal/occ/cmd/lint/... -count=1
+        run: go test ./internal/pathutil ./tools/language-server/lint/... ./tools/language-server/lsp/... ./internal/riti/cmd/lint/... -count=1
       - name: Check races on Unix runners
         if: runner.os != 'Windows'
         run: go test -race ./internal/pathutil ./tools/language-server/lint/... ./tools/language-server/lsp/...
   cross-build:
-    name: Compile occ (${{ matrix.goos }}/${{ matrix.goarch }})
+    name: Compile riti (${{ matrix.goos }}/${{ matrix.goarch }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -51,4 +51,4 @@ jobs:
           CGO_ENABLED: '0'
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
-        run: go build -o bin/cross/occ-${{ matrix.goos }}-${{ matrix.goarch }} ./cmd/occ
+        run: go build -o bin/cross/riti-${{ matrix.goos }}-${{ matrix.goarch }} ./cmd/riti

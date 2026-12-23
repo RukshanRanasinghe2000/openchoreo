@@ -119,7 +119,7 @@ spec:
             mount_program = "/usr/bin/fuse-overlayfs"
             EOF
 
-            # --- Step 1: Generate workload CR using occ ---
+            # --- Step 1: Generate workload CR using riti ---
             WORKLOAD_FROM_SOURCE="false"
             if [ -f "${DESCRIPTOR_PATH}/workload.yaml" ]; then
               case "$(readlink -f -- "${DESCRIPTOR_PATH}/workload.yaml")" in
@@ -133,7 +133,7 @@ spec:
               echo ">> Generating workload CR from workload descriptor"
               podman run --rm --network=none \
               -v "$DESCRIPTOR_PATH:/app:rw" -w /app \
-              ghcr.io/openriti-platform/openriti-cli@sha256:9d5e9a52205b3a9998a2af18b93aae31c2668d3832c8138f6d6875c4743b7f96 \
+              ghcr.io/openriti-platform/openriti-cli@sha256:b0cd274078fb37d3b6dae5a9269bee392a31e240704e29b44755daca7b1b0e37 \
                 workload create \
                 --namespace "${NAMESPACE_NAME}" \
                 --project "${PROJECT_NAME}" \
@@ -146,7 +146,7 @@ spec:
               echo ">> Generating default workload CR"
               podman run --rm --network=none \
               -v "$DESCRIPTOR_PATH:/app:rw" -w /app \
-              ghcr.io/openriti-platform/openriti-cli@sha256:9d5e9a52205b3a9998a2af18b93aae31c2668d3832c8138f6d6875c4743b7f96 \
+              ghcr.io/openriti-platform/openriti-cli@sha256:b0cd274078fb37d3b6dae5a9269bee392a31e240704e29b44755daca7b1b0e37 \
                 workload create \
                 --namespace "${NAMESPACE_NAME}" \
                 --project "${PROJECT_NAME}" \

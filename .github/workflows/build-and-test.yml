@@ -95,11 +95,11 @@ jobs:
           name: release-templates
           path: bin/release-templates
       - name: Prepare isolated test source
-        run: go run ./hack/release-templates prepare --workspace "$RUNNER_TEMP/occ-test-source"
+        run: go run ./hack/release-templates prepare --workspace "$RUNNER_TEMP/riti-test-source"
       - name: Running Tests
         run: |
-          make -C "$RUNNER_TEMP/occ-test-source" go.test
-          cp "$RUNNER_TEMP/occ-test-source/cover.out" cover.out
+          make -C "$RUNNER_TEMP/riti-test-source" go.test
+          cp "$RUNNER_TEMP/riti-test-source/cover.out" cover.out
 
       - name: Upload coverage to Codecov
         if: vars.CODECOV_ENABLED != 'false'
@@ -127,17 +127,17 @@ jobs:
           path: bin/release-templates
       - name: Build multiarch binaries
         run: |
-          make go.build-multiarch GO_EXCLUDE_BINARIES=occ GO_TARGET_PLATFORMS="${{ env.IMAGE_PLATFORMS }}"
+          make go.build-multiarch GO_EXCLUDE_BINARIES=riti GO_TARGET_PLATFORMS="${{ env.IMAGE_PLATFORMS }}"
           go run ./hack/release-templates build --snapshot bin/release-templates --platforms "${{ env.IMAGE_PLATFORMS }} ${{ env.CLI_EXTRA_PLATFORMS }}"
 
       - name: Smoke test compiled release outside checkout
-        run: OCC_RELEASE_BINARY="$PWD/bin/dist/linux/amd64/occ" go test ./hack/release-templates -run '^TestReleaseBinary$' -count=1
+        run: OCC_RELEASE_BINARY="$PWD/bin/dist/linux/amd64/riti" go test ./hack/release-templates -run '^TestReleaseBinary$' -count=1
 
-      - name: Upload occ binaries
+      - name: Upload riti binaries
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: occ
-          path: bin/dist/**/occ
+          name: riti
+          path: bin/dist/**/riti
 
       - name: Upload manager binaries
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -234,3 +234,18 @@ jobs:
     secrets:
       OCI_REGISTRY_USERNAME: ${{ secrets.OCI_REGISTRY_USERNAME }}
       OCI_REGISTRY_PASSWORD: ${{ secrets.OCI_REGISTRY_PASSWORD }}
+
+  # One check that reports the outcome of the pull request jobs, so branch
+  # rules can require a single name that stays the same when jobs are added
+  # or renamed. Add every new job that runs on pull requests to `needs`.
+  ci-result:
+    name: CI result
+    runs-on: ubuntu-24.04
+    # Without always() this job is skipped when a needed job fails, and a
+    # skipped required check counts as passed.
+    if: always()
+    needs: [ lint, gen-check, test, build, agent-tests, package-helm ]
+    steps:
+      - name: Fail if any needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

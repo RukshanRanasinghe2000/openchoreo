@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command release-templates coordinates the existing Go template generators and
-// builds occ from a validated, single-version snapshot in isolated source.
+// builds riti from a validated, single-version snapshot in isolated source.
 package main
 
 import (
@@ -31,7 +31,7 @@ func execute(args []string, log io.Writer) error {
 	snapshot := flags.String("snapshot", "", "Validated snapshot (default: <root>/bin/release-templates)")
 	publishSource := flags.Bool("publish-source", false, "Publish the generated version to the source template catalog (generate only)")
 	workspace := flags.String("workspace", "", "New isolated source directory for prepare")
-	binary := flags.String("binary", "", "Native occ executable for verify")
+	binary := flags.String("binary", "", "Native riti executable for verify")
 	output := flags.String("output", "", "Binary output directory (default: <root>/bin/dist)")
 	platforms := flags.String("platforms", "", "Space-separated OS/architecture targets; default: native")
 	if err := flags.Parse(args[1:]); err != nil {
@@ -86,7 +86,7 @@ func execute(args []string, log io.Writer) error {
 		if useSnapshot {
 			return c.build(snapshotPath, *platforms, *output)
 		}
-		temporary, err := os.MkdirTemp("", "occ-release-templates-")
+		temporary, err := os.MkdirTemp("", "riti-release-templates-")
 		if err != nil {
 			return err
 		}

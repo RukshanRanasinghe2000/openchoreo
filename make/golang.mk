@@ -13,7 +13,7 @@ GO_TARGET_PLATFORMS ?= linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows
 # Format: <binary_name>:<main_file_path>
 GO_BUILD_BINARIES := \
 	manager:$(PROJECT_DIR)/cmd/main.go \
-	occ:$(PROJECT_DIR)/cmd/occ/main.go \
+	riti:$(PROJECT_DIR)/cmd/riti/main.go \
 	openriti-api:$(PROJECT_DIR)/cmd/openriti-api/main.go \
 	observer:$(PROJECT_DIR)/cmd/observer/main.go \
 	event-forwarder:$(PROJECT_DIR)/cmd/event-forwarder/main.go \
@@ -50,7 +50,7 @@ define go_build
 	$(eval GO_LDFLAGS := $(GO_LDFLAGS_COMMON))
 	$(eval GO_LDFLAGS += $(GO_LDFLAGS_BUILD_DATA))
 	$(eval GO_LDFLAGS += -X $(GO_VERSION_PACKAGE).componentName=$$(COMMAND))
-	$(if $(filter occ,$(COMMAND)),$(eval GO_LDFLAGS += -X github.com/openriti-platform/openriti/tools/language-server/lsp.buildVersion=$(RELEASE_VERSION)))
+	$(if $(filter riti,$(COMMAND)),$(eval GO_LDFLAGS += -X github.com/openriti-platform/openriti/tools/language-server/lsp.buildVersion=$(RELEASE_VERSION)))
 	CGO_ENABLED=0 GOOS=$(OS) GOARCH=$(ARCH) \
 		$(GO) build -buildmode=exe $(GO_BUILD_FLAGS) -o $(OUTPUT_PATH)/$(COMMAND) -ldflags "$(GO_LDFLAGS)" \
 		$(MAIN_PACKAGE_PATH)
@@ -84,8 +84,8 @@ endef
 release.templates: ## Generate release templates and publish them to the source catalog
 	$(GO) run ./hack/release-templates generate --publish-source
 
-.PHONY: go.build.release.occ
-go.build.release.occ: ## Build occ in an isolated workspace with only VERSION's templates
+.PHONY: go.build.release.riti
+go.build.release.riti: ## Build riti in an isolated workspace with only VERSION's templates
 	$(GO) run ./hack/release-templates build
 
 #-----------------------------------------------------------------------------
@@ -94,7 +94,7 @@ go.build.release.occ: ## Build occ in an isolated workspace with only VERSION's 
 
 # Define the build target for a binary
 # This will build the binary for the current platform
-# Ex: make go.build.manager, make go.build.occ
+# Ex: make go.build.manager, make go.build.riti
 .PHONY: go.build.%
 go.build.%: ## Build a binary for the current platform. Ex: make go.build.manager
 	@if [ -z "$(filter $*,$(GO_BUILD_BINARY_NAMES))" ]; then \
@@ -107,7 +107,7 @@ go.build.%: ## Build a binary for the current platform. Ex: make go.build.manage
 go.build: $(addprefix go.build., $(GO_BUILD_BINARY_NAMES)) ## Build all binaries for the current platform.
 
 # Build the binary for the multiple platforms via cross-compilation
-# Ex: make go.build.multiarch.manager, make go.build.multiarch.occ
+# Ex: make go.build.multiarch.manager, make go.build.multiarch.riti
 .PHONY: go.build-multiarch.%
 go.build-multiarch.%: ## Build a binary for multiple platforms. Ex: make go.build-multiarch.manager
 	@if [ -z "$(filter $*,$(GO_BUILD_BINARY_NAMES))" ]; then \
@@ -126,7 +126,7 @@ go.build-multiarch: $(addprefix go.build-multiarch., $(filter-out $(GO_EXCLUDE_B
 #-----------------------------------------------------------------------------
 
 .PHONY: go.package.%
-go.package.%: ## Package the multi arch binaries. Ex: make go.package.occ
+go.package.%: ## Package the multi arch binaries. Ex: make go.package.riti
 	@if [ -z "$(filter $*,$(GO_BUILD_BINARY_NAMES))" ]; then \
 		$(call log_error, Invalid go package target '$*'); \
 		exit 1; \
@@ -143,7 +143,7 @@ go.package: $(addprefix go.package., $(GO_BUILD_BINARY_NAMES)) ## Package all bi
 #-----------------------------------------------------------------------------
 
 .PHONY: go.run.%
-go.run.%: ## Run the go program using go run. Ex: make go.run.occ GO_RUN_ARGS="version"
+go.run.%: ## Run the go program using go run. Ex: make go.run.riti GO_RUN_ARGS="version"
 	@if [ -z "$(filter $*,$(GO_BUILD_BINARY_NAMES))" ]; then \
 		$(call log_error, Invalid go run target '$*'); \
 		exit 1; \
@@ -153,7 +153,7 @@ go.run.%: ## Run the go program using go run. Ex: make go.run.occ GO_RUN_ARGS="v
 	$(GO) run $(MAIN_PACKAGE_PATH) $(GO_RUN_ARGS)
 
 .PHONY: go.install.%
-go.install.%: go.build.% ## Install the go program to the GOBIN directory. Ex: make go.install.occ
+go.install.%: go.build.% ## Install the go program to the GOBIN directory. Ex: make go.install.riti
 	@if [ -z "$(filter $*,$(GO_BUILD_BINARY_NAMES))" ]; then \
 		$(call log_error, Invalid go install target '$*'); \
 		exit 1; \
