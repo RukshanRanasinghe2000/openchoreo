@@ -12,7 +12,7 @@ import (
 	sigsyaml "sigs.k8s.io/yaml"
 
 	"github.com/openriti-platform/openriti/api/v1alpha1"
-	"github.com/openriti-platform/openriti/internal/occ/fsmode/typed"
+	"github.com/openriti-platform/openriti/internal/riti/fsmode/typed"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )

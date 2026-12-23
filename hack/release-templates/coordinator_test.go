@@ -155,7 +155,7 @@ func TestGenerationDeterminismAndFailurePreservesPreviousSnapshot(t *testing.T) 
 		if err != nil || !bytes.Equal(first, actual) {
 			t.Fatal("failed generation changed the previous snapshot")
 		}
-		entries, err := filepath.Glob(filepath.Join(filepath.Dir(path), ".occ-template-generation-*"))
+		entries, err := filepath.Glob(filepath.Join(filepath.Dir(path), ".riti-template-generation-*"))
 		if err != nil || len(entries) != 0 {
 			t.Fatal("generation did not clean staging storage")
 		}
@@ -387,7 +387,7 @@ func TestBuildUsesMakeAndCleansIsolatedWorkspace(t *testing.T) {
 			return []byte("abcd1234"), nil
 		case "make":
 			buildWorkspace = dir
-			if !slices.Contains(args, "go.build.occ") || !slices.Contains(args, "GO_BUILD_FLAGS=-trimpath -buildvcs=false") {
+			if !slices.Contains(args, "go.build.riti") || !slices.Contains(args, "GO_BUILD_FLAGS=-trimpath -buildvcs=false") {
 				t.Fatal("build bypassed existing Make infrastructure")
 			}
 			var output, target string
@@ -399,7 +399,7 @@ func TestBuildUsesMakeAndCleansIsolatedWorkspace(t *testing.T) {
 					target = strings.TrimPrefix(arg, "GO_CURRENT_PLATFORM=")
 				}
 			}
-			writeTestFile(t, filepath.Join(output, filepath.FromSlash(target), "occ"), "fake native executable")
+			writeTestFile(t, filepath.Join(output, filepath.FromSlash(target), "riti"), "fake native executable")
 			return nil, nil
 		default:
 			if dir == c.root || env["HOME"] == "" || env["USERPROFILE"] == "" {
@@ -469,7 +469,7 @@ func TestVerificationRejectsMismatchedExecutable(t *testing.T) {
 				}
 				return json.Marshal(actual)
 			}
-			if err := c.verify(path, filepath.Join(t.TempDir(), "occ.exe")); err == nil {
+			if err := c.verify(path, filepath.Join(t.TempDir(), "riti.exe")); err == nil {
 				t.Fatal("accepted mismatched compiled assets")
 			}
 		})

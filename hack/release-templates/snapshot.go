@@ -237,7 +237,7 @@ func (c *coordinator) generateSnapshot(output string, publishSource bool) error 
 	if err := os.MkdirAll(filepath.Dir(output), 0o755); err != nil {
 		return err
 	}
-	stage, err := os.MkdirTemp(filepath.Dir(output), ".occ-template-generation-")
+	stage, err := os.MkdirTemp(filepath.Dir(output), ".riti-template-generation-")
 	if err != nil {
 		return err
 	}

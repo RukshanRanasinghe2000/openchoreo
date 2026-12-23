@@ -96,7 +96,7 @@ func TestReleaseIntegration(t *testing.T) {
 	if err := demo.build(snapshotPath, platforms, output); err != nil {
 		t.Fatal(err)
 	}
-	binary := filepath.Join(output, runtime.GOOS, runtime.GOARCH, "occ")
+	binary := filepath.Join(output, runtime.GOOS, runtime.GOARCH, "riti")
 	if runtime.GOOS == windowsOS {
 		executable := binary + ".exe"
 		if err := copyFile(binary, executable, 0o755); err != nil {
@@ -113,5 +113,5 @@ func TestReleaseIntegration(t *testing.T) {
 	if err != nil || string(versionBefore) != string(versionAfter) {
 		t.Fatal("release demonstration changed the source VERSION file")
 	}
-	t.Logf("Verified occ %s with only its release templates; platforms: %s", version, strings.TrimSpace(platforms))
+	t.Logf("Verified riti %s with only its release templates; platforms: %s", version, strings.TrimSpace(platforms))
 }

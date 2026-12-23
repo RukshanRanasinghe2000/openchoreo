@@ -20,8 +20,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/openriti-platform/openriti/internal/occ/cmd/config"
-	"github.com/openriti-platform/openriti/internal/occ/testutil"
+	"github.com/openriti-platform/openriti/internal/riti/cmd/config"
+	"github.com/openriti-platform/openriti/internal/riti/testutil"
 )
 
 type jsonrpcMessage struct {
@@ -193,11 +193,11 @@ func completionKindString(kind int) string {
 }
 
 func TestCompletionE2E(t *testing.T) {
-	lspBinary := filepath.Join(t.TempDir(), "occ")
+	lspBinary := filepath.Join(t.TempDir(), "riti")
 	if runtime.GOOS == "windows" {
 		lspBinary += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", lspBinary, "github.com/openriti-platform/openriti/cmd/occ")
+	build := exec.Command("go", "build", "-o", lspBinary, "github.com/openriti-platform/openriti/cmd/riti")
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build LSP: %v\n%s", err, output)
 	}
@@ -447,7 +447,7 @@ func authenticatedHome(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	testutil.WriteOCConfig(t, home, &config.StoredConfig{
+	testutil.WriteRitiConfig(t, home, &config.StoredConfig{
 		CurrentContext: "test", ControlPlanes: []config.ControlPlane{{Name: "test", URL: "http://127.0.0.1:1"}}, Credentials: []config.Credential{{Name: "test", Token: token}},
 		Contexts: []config.Context{{Name: "test", ControlPlane: "test", Credentials: "test"}},
 	})

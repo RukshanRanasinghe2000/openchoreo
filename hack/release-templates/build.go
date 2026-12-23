@@ -32,15 +32,15 @@ func (c *coordinator) verify(snapshotPath, binary string) error {
 	if err != nil {
 		return err
 	}
-	isolated, err := os.MkdirTemp("", "occ-release-verification-")
+	isolated, err := os.MkdirTemp("", "riti-release-verification-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(isolated)
 	if runtime.GOOS == windowsOS && !strings.EqualFold(filepath.Ext(binary), ".exe") {
-		// Packaging historically expects an extensionless occ file on every OS.
+		// Packaging historically expects an extensionless riti file on every OS.
 		// Use a temporary .exe to verify it natively without renaming that artifact.
-		executable := filepath.Join(isolated, "occ.exe")
+		executable := filepath.Join(isolated, "riti.exe")
 		if err := copyFile(binary, executable, 0o755); err != nil {
 			return err
 		}
@@ -57,9 +57,9 @@ func (c *coordinator) verify(snapshotPath, binary string) error {
 	}
 	if actual.Version != meta.ReleaseVersion || actual.Latest != meta.TemplateVersion ||
 		!slices.Equal(actual.Versions, []string{meta.TemplateVersion}) || !maps.Equal(actual.Files, meta.Files) {
-		return fmt.Errorf("compiled occ does not embed exactly the validated release snapshot")
+		return fmt.Errorf("compiled riti does not embed exactly the validated release snapshot")
 	}
-	fmt.Fprintf(c.log, "Verified compiled occ: %s (%d embedded files)\n", binary, len(actual.Files))
+	fmt.Fprintf(c.log, "Verified compiled riti: %s (%d embedded files)\n", binary, len(actual.Files))
 	return nil
 }
 
@@ -123,7 +123,7 @@ func (c *coordinator) build(snapshotPath, platforms, output string) error {
 	if err != nil {
 		return err
 	}
-	temporary, err := os.MkdirTemp("", "occ-release-build-")
+	temporary, err := os.MkdirTemp("", "riti-release-build-")
 	if err != nil {
 		return err
 	}
@@ -144,7 +144,7 @@ func (c *coordinator) build(snapshotPath, platforms, output string) error {
 			destination = filepath.Join(temporary, "verifier")
 		}
 		args := []string{
-			"go.build.occ", "GO_CURRENT_PLATFORM=" + target, "GO_BUILD_OUTPUT_DIR=" + destination,
+			"go.build.riti", "GO_CURRENT_PLATFORM=" + target, "GO_BUILD_OUTPUT_DIR=" + destination,
 			"RELEASE_VERSION=" + meta.ReleaseVersion, "GIT_REV=" + metadata.revision,
 			"GO_BUILD_FLAGS=-trimpath -buildvcs=false", "GO_BUILD_TIME=" + metadata.timestamp,
 		}
@@ -154,7 +154,7 @@ func (c *coordinator) build(snapshotPath, platforms, output string) error {
 		}
 		fmt.Fprint(c.log, string(data))
 		if target == native {
-			binary := filepath.Join(destination, filepath.FromSlash(target), "occ")
+			binary := filepath.Join(destination, filepath.FromSlash(target), "riti")
 			if err := c.verify(snapshotPath, binary); err != nil {
 				return err
 			}

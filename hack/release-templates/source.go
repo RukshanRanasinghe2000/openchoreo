@@ -48,7 +48,7 @@ func (c *coordinator) publishSourceTemplates(assets, version string) error {
 		return err
 	}
 
-	stage, err := os.MkdirTemp(filepath.Dir(source), ".occ-template-publish-")
+	stage, err := os.MkdirTemp(filepath.Dir(source), ".riti-template-publish-")
 	if err != nil {
 		return err
 	}
