@@ -6,6 +6,9 @@ package postrendervalidator
 import "testing"
 
 func TestFixForDiagnostic(t *testing.T) {
+	if got := fixForDiagnostic("post-render-error", "active file config.yaml does not declare an OpenRiti apiVersion"); got != "add apiVersion openriti.dev/v1alpha1 to the active file" {
+		t.Fatalf("expected OpenRiti API version guidance, got %q", got)
+	}
 	if got := fixForDiagnostic(valueImageLatest, ""); got == "" {
 		t.Fatal("image-latest should include fix guidance")
 	}

@@ -71,10 +71,10 @@ func fixForRenderError(message string) string {
 		return "open a Component file or one of its related resources"
 	case strings.Contains(message, "cannot be resolved to a Component"):
 		return "open a Component or one of its related resources"
-	case strings.Contains(message, "does not declare an OpenChoreo apiVersion"):
-		return "add apiVersion openchoreo.dev/v1alpha1 to the active file"
-	case strings.Contains(message, "contains no OpenChoreo documents"):
-		return "add an OpenChoreo resource document to the active file"
+	case strings.Contains(message, "does not declare an OpenRiti apiVersion"):
+		return "add apiVersion openriti.dev/v1alpha1 to the active file"
+	case strings.Contains(message, "contains no OpenRiti documents"):
+		return "add an OpenRiti resource document to the active file"
 	case strings.Contains(message, "parse active file"):
 		return "fix the YAML syntax error at the reported location"
 	case strings.Contains(message, "decode "):

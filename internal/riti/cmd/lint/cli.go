@@ -45,7 +45,7 @@ import (
 // and reads "not-set" in an unlinked build.
 func linterVersion() string { return version.Get().Version }
 
-const usageText = `riti - OpenChoreo linter
+const usageText = `riti - OpenRiti linter
 
 Usage:
   riti lint                             recursively validate the current directory
@@ -59,13 +59,13 @@ Usage:
   riti lint <target> --otext           print the result as text
   riti lint help                      show this help (same as -h/--h/--help)
 
-Only YAML files that declare an OpenChoreo apiVersion
-(apiVersion: openchoreo.dev/v1alpha1 or apiVersion: openchoreo.dev/...) are
-validated. Every other YAML file is ignored.
+Validation checks YAML files that declare an OpenRiti apiVersion
+(e.g. openriti.dev/v1alpha1) or a legacy OpenChoreo apiVersion
+(e.g. openchoreo.dev/v1alpha1). Other YAML files are ignored.
 
 Template versions:
   Validation runs against a template version, which defines the JSON schema
-  used for a given OpenChoreo version. The version is resolved with this
+  used for a given OpenRiti version. The version is resolved with this
   precedence:
     1. --template-version on the validation command (also saved as current)
     2. the saved selection from a previous validation run
@@ -87,8 +87,8 @@ Commands:
                                        field is within 3 edits, the field is
                                        missing, and no sibling already uses the
                                        name. Ambiguous candidates are reported as
-                                       skipped and left alone. Only OpenChoreo
-                                       YAML is touched, and '# occ:ignore'
+                                       skipped and left alone. Only supported
+                                       resource YAML is touched, and '# occ:ignore'
                                        suppressions are honored. The file is
                                        written atomically, then validated again
                                        so the report shows what is left to do.
@@ -570,7 +570,7 @@ func analyzeFile(path string, names map[string]bool, cfg fixConfig) fileOutcome 
 		return failedFile(path, "file-read-error", err.Error())
 	}
 	if !parser.HasOpenChoreoAPIVersion(data) {
-		return failedFile(path, "not-openchoreo", "not an OpenChoreo CRD file: expected apiVersion: openchoreo.dev/v1alpha1 (or apiVersion: openchoreo.dev/...)")
+		return failedFile(path, "not-openchoreo", "not an OpenRiti resource file: expected an openriti.dev/ or legacy openchoreo.dev/ apiVersion")
 	}
 	out.isOpenChoreo = true
 	if names == nil {

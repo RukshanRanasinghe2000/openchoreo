@@ -307,7 +307,7 @@ func SetVersion(version string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("unknown template version %q (available: %s); select an available version or install an occ release containing the required templates", version, strings.Join(availableVersions, ", "))
+	return fmt.Errorf("unknown template version %q (available: %s); select an available version or install a riti release containing the required templates", version, strings.Join(availableVersions, ", "))
 }
 
 // CurrentVersion returns the active template version. When no explicit

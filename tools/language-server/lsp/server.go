@@ -123,12 +123,12 @@ type Server struct {
 	preRenderSchemaFiles map[string]struct{}
 }
 
-// NewServer creates a new OpenChoreo language server.
+// NewServer creates a new OpenRiti language server.
 func NewServer() *Server {
 	handler := protocol.Handler{}
 
 	s := &Server{
-		server:               server.NewServer(&handler, "OpenChoreo Language Server", false),
+		server:               server.NewServer(&handler, languageServerName, false),
 		documents:            make(map[string]*Document),
 		indexer:              indexer.NewIndexer(),
 		indexDone:            make(chan struct{}),
@@ -140,7 +140,7 @@ func NewServer() *Server {
 		outbox:               make(chan outboundNotification, 256),
 		logger:               slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
-	s.server = server.NewServer(&clusterHandler{Handler: &handler, feed: &s.cluster, locations: &s.locations, locationChanged: func() { s.invalidateClusterValidation("") }, changed: func() { s.revalidateOpenDocumentsExcept("") }, report: func(err error) { s.logger.Warn("invalid cluster feed", "error", err) }}, "OpenChoreo Language Server", false)
+	s.server = server.NewServer(&clusterHandler{Handler: &handler, feed: &s.cluster, locations: &s.locations, locationChanged: func() { s.invalidateClusterValidation("") }, changed: func() { s.revalidateOpenDocumentsExcept("") }, report: func(err error) { s.logger.Warn("invalid cluster feed", "error", err) }}, languageServerName, false)
 	handler.Initialize = WithRequestRecovery(s, "initialize", s.Initialize)
 	handler.Initialized = WithHandlerRecovery(s, "initialized", s.Initialized)
 	handler.SetTrace = WithHandlerRecovery(s, "setTrace", s.SetTrace)

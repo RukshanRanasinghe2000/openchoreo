@@ -380,7 +380,7 @@ func (r ValidationReport) writeText(stdout, stderr io.Writer, quiet, detailed bo
 	start := time.Now()
 	if folder := r.folder; folder != nil && !quiet {
 		if len(r.files) == 0 {
-			fmt.Fprintf(stdout, "No OpenChoreo YAML files found in %s\n", r.target)
+			fmt.Fprintf(stdout, "No OpenRiti YAML files found in %s\n", r.target)
 			return nil
 		}
 		if folder.verbose {

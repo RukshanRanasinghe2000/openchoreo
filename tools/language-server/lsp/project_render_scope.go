@@ -35,7 +35,7 @@ func selectRenderingProject(all []renderingSource, scope *renderingProjectScope)
 		return all, nil
 	} // Existing protocol callers remain compatible.
 	if strings.TrimSpace(scope.ProjectName) == "" {
-		return nil, fmt.Errorf("select an OpenChoreo project before running validation")
+		return nil, fmt.Errorf("select an OpenRiti project before running validation")
 	}
 	scopeNS := indexer.NamespaceOrDefault(scope.Namespace)
 	kinds := map[string]bool{}
@@ -80,7 +80,7 @@ func selectRenderingProject(all []renderingSource, scope *renderingProjectScope)
 		}
 	}
 	if len(queue) == 0 {
-		return nil, fmt.Errorf("no resources for OpenChoreo project %q were found in namespace %q", scope.ProjectName, scopeNS)
+		return nil, fmt.Errorf("no resources for OpenRiti project %q were found in namespace %q", scope.ProjectName, scopeNS)
 	}
 	resolve := func(kind, name, namespace string) {
 		resolveRenderingReference(all, eligible, add, kind, name, namespace)

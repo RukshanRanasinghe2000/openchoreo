@@ -215,12 +215,16 @@ func smokeReleaseBinary(t *testing.T, binary, generatedKind string) {
 	send("initialize", map[string]any{"processId": nil, "rootUri": nil, "capabilities": map[string]any{}}, 1)
 	initialized := wait(func(m rpcMessage) bool { return string(m.ID) == "1" })
 	var capabilities struct {
+		ServerInfo   struct{ Name string } `json:"serverInfo"`
 		Capabilities struct {
 			DefinitionProvider bool `json:"definitionProvider"`
 		} `json:"capabilities"`
 	}
 	if err := json.Unmarshal(initialized.Result, &capabilities); err != nil {
 		t.Fatalf("LSP initialization failed: %s, %v", initialized.Error, err)
+	}
+	if capabilities.ServerInfo.Name != "OpenRiti Language Server" {
+		t.Fatalf("unexpected LSP server name: %q", capabilities.ServerInfo.Name)
 	}
 	if !capabilities.Capabilities.DefinitionProvider {
 		t.Fatal("compiled LSP did not advertise definitions")

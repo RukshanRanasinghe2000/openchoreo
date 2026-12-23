@@ -66,7 +66,7 @@ func (r *ReferenceRules) validateKindNameRef(doc *parser.DocumentNode, field str
 			Range:    nodeRange(kindNode),
 			Severity: SeverityWarning,
 			Code:     "unknown-ref-kind",
-			Message:  fmt.Sprintf("spec.%s.kind %q is not a recognized OpenChoreo resource kind", field, kindNode.Value),
+			Message:  fmt.Sprintf("spec.%s.kind %q is not a recognized OpenRiti resource kind", field, kindNode.Value),
 		})
 	}
 

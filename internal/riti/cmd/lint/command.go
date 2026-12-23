@@ -67,7 +67,7 @@ func NewLintCmd() *cobra.Command {
 	var output outputFormat
 	cmd := &cobra.Command{
 		Use:           "lint [file|folder]",
-		Short:         "Validate OpenChoreo resources",
+		Short:         "Validate OpenRiti resources",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Annotations:   map[string]string{config.SkipContextBootstrapAnnotation: ""},

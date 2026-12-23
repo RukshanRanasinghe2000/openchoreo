@@ -79,7 +79,7 @@ func (s *Server) DidChangeConfiguration(
 	}
 	applied := applyTemplateVersion(version)
 	if applied == "" {
-		s.notifyShow(context, protocol.MessageTypeError, "Template version "+version+" is unavailable; select an available template version or install the matching occ release.")
+		s.notifyShow(context, protocol.MessageTypeError, "Template version "+version+" is unavailable; select an available template version or install the matching riti release.")
 		return nil
 	}
 	if s.logger != nil {
@@ -138,7 +138,7 @@ func (s *Server) Initialize(
 	}
 
 	if s.logger != nil {
-		s.logger.Info("OpenChoreo LSP initialized",
+		s.logger.Info("OpenRiti LSP initialized",
 			"build", buildVersion,
 			"roots", roots)
 	}
@@ -179,7 +179,7 @@ func (s *Server) Initialize(
 	return protocol.InitializeResult{
 
 		ServerInfo: &protocol.InitializeResultServerInfo{
-			Name:    "OpenChoreo Language Server",
+			Name:    languageServerName,
 			Version: &version,
 		},
 

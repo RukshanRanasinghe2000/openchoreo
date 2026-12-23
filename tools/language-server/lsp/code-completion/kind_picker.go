@@ -87,7 +87,7 @@ func rootKindChoices(text string, line, column int) ([]protocol.CompletionItem, 
 			replacement += " "
 		}
 		completionKind := protocol.CompletionItemKindEnum
-		detail := "OpenChoreo resource kind"
+		detail := "OpenRiti resource kind"
 		insert, filter, sortKey := replacement, replacement, name
 		edit := protocol.TextEdit{Range: protocol.Range{Start: protocol.Position{Line: lsputil.PositionIndex(line - 1), Character: lsputil.PositionIndex(lsputil.UTF16Length(current[:startValue]))}, End: protocol.Position{Line: lsputil.PositionIndex(line - 1), Character: lsputil.PositionIndex(lsputil.UTF16Length(current[:endValue]))}}, NewText: replacement}
 		items = append(items, protocol.CompletionItem{Label: name, Kind: &completionKind, Detail: &detail, InsertText: &insert, FilterText: &filter, SortText: &sortKey, TextEdit: &edit})
