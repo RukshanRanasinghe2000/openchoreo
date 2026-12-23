@@ -6,15 +6,19 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 
+	"github.com/google/cel-go/cel"
 	apiservercel "k8s.io/apiserver/pkg/cel"
 
 	componentctx "github.com/openriti-platform/openriti/internal/pipeline/component/context"
 	resourcepipeline "github.com/openriti-platform/openriti/internal/pipeline/resource"
+	"github.com/openriti-platform/openriti/internal/template"
 	"github.com/openriti-platform/openriti/internal/validation/component/decltype"
 )
 
@@ -56,74 +60,100 @@ func environmentFiles() []string {
 }
 
 func generateForJob(targetDir string) error {
+	baseNames, standardOptions := template.StandardCELExtensions()
+	standard, err := cel.NewEnv(standardOptions...)
+	if err != nil {
+		return fmt.Errorf("construct standard CEL environment: %w", err)
+	}
+	shared, err := cel.NewEnv(template.BaseCELExtensions()...)
+	if err != nil {
+		return fmt.Errorf("construct shared template CEL environment: %w", err)
+	}
+	component, err := shared.Extend(componentctx.CELExtensions()...)
+	if err != nil {
+		return fmt.Errorf("construct component and trait CEL environment: %w", err)
+	}
+	sharedExt := describeExtensions(baseNames, standard, shared, shared)
+	componentExt := describeExtensions(baseNames, standard, shared, component)
+
 	// Component envs
 	compFields := decltype.ExtractFields(reflect.TypeFor[componentctx.ComponentContext](), schemaBased)
 	traitFields := decltype.ExtractFields(reflect.TypeFor[componentctx.TraitContext](), schemaBased)
 	resFields := decltype.ExtractFields(reflect.TypeFor[resourcepipeline.BaseContext](), schemaBased)
 
-	if err := writeEnv(targetDir, "ComponentType", compFields, false, componentExt()); err != nil {
+	if err := writeEnv(targetDir, "ComponentType", compFields, false, componentExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "ClusterComponentType", compFields, false, componentExt()); err != nil {
+	if err := writeEnv(targetDir, "ClusterComponentType", compFields, false, componentExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "Trait", traitFields, false, componentExt()); err != nil {
+	if err := writeEnv(targetDir, "Trait", traitFields, false, componentExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "ClusterTrait", traitFields, false, componentExt()); err != nil {
+	if err := writeEnv(targetDir, "ClusterTrait", traitFields, false, componentExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "ResourceType", resFields, true, resourceExt()); err != nil {
+	if err := writeEnv(targetDir, "ResourceType", resFields, true, sharedExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "ClusterResourceType", resFields, true, resourceExt()); err != nil {
+	if err := writeEnv(targetDir, "ClusterResourceType", resFields, true, sharedExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "Workflow", workflowVars(), false, workflowExt()); err != nil {
+	if err := writeEnv(targetDir, "Workflow", workflowVars(), false, sharedExt); err != nil {
 		return err
 	}
-	if err := writeEnv(targetDir, "ClusterWorkflow", workflowVars(), false, workflowExt()); err != nil {
+	if err := writeEnv(targetDir, "ClusterWorkflow", workflowVars(), false, sharedExt); err != nil {
 		return err
 	}
 	return nil
 }
 
-func componentExt() Ext {
+// describeExtensions reports registrations added by the template runtime and
+// the selected context. The standard environment includes both CEL's built-ins
+// and platform-enabled standard extensions.
+func describeExtensions(base []string, standard, shared, target *cel.Env) Ext {
+	standardMacros := macroKeys(standard)
+	sharedMacros := macroKeys(shared)
+	customMacros := make(map[string]struct{})
+	contextMacros := make(map[string]struct{})
+	for _, macro := range target.Macros() {
+		key := macro.MacroKey()
+		if _, isStandard := standardMacros[key]; isStandard {
+			continue
+		}
+		_, isShared := sharedMacros[key]
+		if macro.IsReceiverStyle() && !isShared {
+			contextMacros[macro.Function()] = struct{}{}
+		} else {
+			customMacros[macro.Function()] = struct{}{}
+		}
+	}
+	for name := range contextMacros {
+		delete(customMacros, name)
+	}
+
+	customFunctions := make(map[string]struct{})
+	for name := range target.Functions() {
+		_, isMacro := customMacros[name]
+		_, isContextMacro := contextMacros[name]
+		if !standard.HasFunction(name) && !isMacro && !isContextMacro {
+			customFunctions[name] = struct{}{}
+		}
+	}
 	return Ext{
-		Base:            []string{"optionalTypes", "strings", "encoders", "math", "lists", "sets", "twoVarComprehensions"},
-		CustomMacros:    []string{"oc_generate_name", "oc_dns_label", "oc_merge"},
-		CustomFunctions: []string{"oc_omit"},
-		ContextMacros: []string{
-			"toConfigFileList",
-			"toSecretFileList",
-			"toContainerEnvFrom",
-			"toContainerVolumeMounts",
-			"toVolumes",
-			"toConfigEnvsByContainer",
-			"toSecretEnvsByContainer",
-			"toServicePorts",
-			"toContainerEnvs",
-			"toEndpointResources",
-		},
+		Base:            base,
+		CustomMacros:    slices.Sorted(maps.Keys(customMacros)),
+		CustomFunctions: slices.Sorted(maps.Keys(customFunctions)),
+		ContextMacros:   slices.Sorted(maps.Keys(contextMacros)),
 	}
 }
 
-func resourceExt() Ext {
-	return Ext{
-		Base:            []string{"optionalTypes", "strings", "encoders", "math", "lists", "sets", "twoVarComprehensions"},
-		CustomMacros:    []string{"oc_generate_name", "oc_dns_label", "oc_merge"},
-		CustomFunctions: []string{"oc_omit"},
-		ContextMacros:   []string{},
+func macroKeys(env *cel.Env) map[string]struct{} {
+	keys := make(map[string]struct{})
+	for _, macro := range env.Macros() {
+		keys[macro.MacroKey()] = struct{}{}
 	}
-}
-
-func workflowExt() Ext {
-	return Ext{
-		Base:            []string{"optionalTypes", "strings", "encoders", "math", "lists", "sets", "twoVarComprehensions"},
-		CustomMacros:    []string{"oc_generate_name", "oc_dns_label", "oc_merge"},
-		CustomFunctions: []string{"oc_omit"},
-		ContextMacros:   []string{},
-	}
+	return keys
 }
 
 func workflowVars() []decltype.FieldInfo {

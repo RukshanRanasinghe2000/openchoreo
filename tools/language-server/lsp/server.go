@@ -172,7 +172,7 @@ func (s *Server) SetLogger(logger *slog.Logger) {
 }
 
 func (s *Server) Initialized(context *glsp.Context, params *protocol.InitializedParams) error {
-	s.notifyShow(context, protocol.MessageTypeInfo, "OpenChoreo language server initialized.")
+	s.notifyShow(context, protocol.MessageTypeInfo, "OpenRiti language server initialized.")
 	return nil
 }
 
