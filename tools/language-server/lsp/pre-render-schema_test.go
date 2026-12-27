@@ -152,7 +152,7 @@ func TestRuntimeDiagnosticAlreadyReportedByPipeline(t *testing.T) {
 	s := NewServer()
 	uri := "file:///component.yaml"
 	s.preRenderSchemaByURI[pathutil.DocumentKey(uri)] = []protocol.Diagnostic{{Code: &protocol.IntegerOrString{Value: "pre-render-validation-failed"}, Message: "rule evaluated to false"}}
-	original := []protocol.Diagnostic{{Source: stringPtr("openchoreo-post-render"), Message: "component type validation failed: rule evaluated to false"}}
+	original := []protocol.Diagnostic{{Source: stringPtr(postRenderSource), Message: "component type validation failed: rule evaluated to false"}}
 	got := s.mergePreRenderSchemaDiagnostics(uri, original)
 	if len(got) != 1 {
 		t.Fatalf("duplicate runtime failure: %+v", got)

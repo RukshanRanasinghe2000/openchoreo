@@ -5,6 +5,8 @@ package postrendervalidator
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -90,5 +92,91 @@ spec: {}
 	got := ValidateWorkspace(context.Background(), sources)
 	if len(got) != 1 || !strings.Contains(got[0].Message, "missing") || strings.Contains(got[0].Message, "multiple ReleaseBindings") {
 		t.Fatalf("each binding must be processed independently: %+v", got)
+	}
+}
+
+func TestTemplateDependencyErrorLocations(t *testing.T) {
+	for _, tc := range []struct {
+		name, kind, wantMessage, wantPath string
+		planes                            int
+		environments                      int
+	}{
+		{"missing cluster data plane", "ClusterDataPlane", `Environment staging references ClusterDataPlane "missing-plane", but it was not found`, "staging.yaml", 0, 1},
+		{"ambiguous cluster data plane", "ClusterDataPlane", `multiple ClusterDataPlanes named "default"`, "staging.yaml", 2, 1},
+		{"missing data plane", "DataPlane", `Environment staging references DataPlane "missing-plane", but it was not found`, "staging.yaml", 0, 1},
+		{"ambiguous data plane", "DataPlane", `multiple DataPlanes named "default"`, "staging.yaml", 2, 1},
+		{"missing environment", "ClusterDataPlane", `references Environment "staging", but it was not found`, "release-binding.yaml", 0, 0},
+		{"ambiguous environment", "ClusterDataPlane", `multiple Environments named "staging"`, "release-binding.yaml", 0, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var sources []SourceDocument
+			add := func(path, text string) {
+				t.Helper()
+				docs, err := parser.ParseYAML([]byte(text))
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, doc := range docs {
+					sources = append(sources, SourceDocument{Path: path, Document: doc})
+				}
+			}
+			add("component-type.yaml", componentTypeYAML("ComponentType", "database"))
+			add("component.yaml", componentYAML("app", "ComponentType", "deployment/database"))
+			add("workload.yaml", workloadYAML("app", "postgres:16-alpine"))
+			add("release-binding.yaml", strings.Replace(releaseBindingYAML("app-staging", "app"), "environment: dev", "environment: staging", 1))
+			for i := 0; i < tc.environments; i++ {
+				path := "staging.yaml"
+				if i > 0 {
+					path = "duplicate-staging.yaml"
+				}
+				plane := "default"
+				if tc.planes == 0 {
+					plane = "missing-plane"
+				}
+				add(path, strings.Replace(environmentYAML(tc.kind, plane), "name: dev", "name: staging", 1))
+			}
+			for i := 0; i < tc.planes; i++ {
+				add(fmt.Sprintf("plane-%d.yaml", i), dataPlaneYAML(tc.kind, "default"))
+			}
+			manifests, findings, err := RenderWorkspaceTemplates(t.Context(), sources, TemplateScope{Environment: "staging"})
+			if err == nil || len(manifests) != 0 || len(findings) != 0 {
+				t.Fatalf("expected atomic dependency failure, got %v, %+v, %+v", err, manifests, findings)
+			}
+			var located *locatedError
+			if !errors.As(err, &located) {
+				t.Fatalf("source metadata was discarded: %v", err)
+			}
+			line := 7
+			if tc.wantPath == "release-binding.yaml" {
+				line = 10
+			}
+			prefix := fmt.Sprintf("%s:%d:3: ", tc.wantPath, line)
+			if !strings.HasPrefix(err.Error(), prefix) || !strings.Contains(err.Error(), tc.wantMessage) {
+				t.Fatalf("expected %q and %q, got %v", prefix, tc.wantMessage, err)
+			}
+		})
+	}
+}
+
+func TestTemplateSourceErrorFallbackAndWrapping(t *testing.T) {
+	cause := errors.New("dependency failure")
+	for _, tc := range []struct {
+		name   string
+		err    error
+		prefix string
+	}{
+		{"unlocated", cause, "component.yaml: "},
+		{"located", &locatedError{path: "staging.yaml", line: 12, column: 3, err: cause}, "staging.yaml:12:3: "},
+		{"nested", fmt.Errorf("selection failed: %w", &locatedError{path: "staging.yaml", line: 12, column: 3, err: cause}), "staging.yaml:12:3: "},
+		{"path only", &locatedError{path: "environment.yaml", err: cause}, "environment.yaml: "},
+		{"line only", &locatedError{path: "environment.yaml", line: 12, err: cause}, "environment.yaml:12: "},
+		{"missing path", &locatedError{err: cause}, "component.yaml: "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := templateSourceError("component.yaml", tc.err)
+			if !strings.HasPrefix(got.Error(), tc.prefix) || !strings.HasSuffix(got.Error(), tc.err.Error()) || !errors.Is(got, cause) {
+				t.Fatalf("unexpected location or error chain: %v", got)
+			}
+		})
 	}
 }

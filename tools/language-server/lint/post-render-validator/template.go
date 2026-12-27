@@ -5,6 +5,7 @@ package postrendervalidator
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -63,7 +64,7 @@ func RenderWorkspaceTemplates(
 			indexes[namespace] = scoped
 		}
 		if err := scoped.errors[source.doc]; err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", source.file, err)
+			return nil, nil, templateSourceError(source.file, err)
 		}
 		index := scoped.index
 		component := index.componentByDoc(source.doc)
@@ -72,18 +73,18 @@ func RenderWorkspaceTemplates(
 		}
 		target, err := selectTemplateTarget(index, *component, scope.Environment)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", source.file, err)
+			return nil, nil, templateSourceError(source.file, err)
 		}
 		if target == nil {
 			continue
 		}
 		selected, bundle, err := buildWorkspaceBundle(index, *component, target)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: %w", source.file, err)
+			return nil, nil, templateSourceError(source.file, err)
 		}
 		output, failures, err := RenderBundle(ctx, bundle)
 		if err != nil {
-			return nil, nil, fmt.Errorf("%s: render Component %s: %w", source.file, component.obj.Name, err)
+			return nil, nil, templateSourceError(source.file, fmt.Errorf("render Component %s: %w", component.obj.Name, err))
 		}
 		rendered++
 		for _, resource := range output.Resources {
@@ -120,6 +121,27 @@ func RenderWorkspaceTemplates(
 		return nil, nil, fmt.Errorf("no Components found in the selected input")
 	}
 	return manifests, dedupeFindings(findings), nil
+}
+
+// Template errors retain the resolver's source field when available; the
+// Component is only the fallback for errors without a more precise location.
+func templateSourceError(path string, err error) error {
+	line, column := 0, 0
+	var located *locatedError
+	if errors.As(err, &located) {
+		if located.path != "" {
+			path = located.path
+		}
+		line, column = located.line, located.column
+	}
+	location := path
+	if line > 0 {
+		location += fmt.Sprintf(":%d", line)
+		if column > 0 {
+			location += fmt.Sprintf(":%d", column)
+		}
+	}
+	return fmt.Errorf("%s: %w", location, err)
 }
 
 func selectTemplateTarget(

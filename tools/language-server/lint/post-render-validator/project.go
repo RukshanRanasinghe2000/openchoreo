@@ -13,6 +13,7 @@ import (
 	"github.com/openriti-platform/openriti/api/v1alpha1"
 	"github.com/openriti-platform/openriti/internal/pathutil"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/referencepolicy"
 )
 
 // activeKindPriority defines which document in a multi-document active file is
@@ -470,7 +471,7 @@ func (idx *projectIndex) selectComponentType(component componentEntry) (componen
 		matches = append(matches, ct)
 	}
 	if len(matches) == 0 {
-		return componentTypeEntry{}, locateError(component.doc, component.file, "componentType", referenceError{ownerKind: "Component", ownerName: component.obj.Name, targetKind: refKind, targetName: refName, activeDirectory: true})
+		return componentTypeEntry{}, locateError(component.doc, component.file, "componentType", requiredReferenceError(refKind, refName, referenceError{ownerKind: "Component", ownerName: component.obj.Name, targetKind: refKind, targetName: refName, activeDirectory: true}))
 	}
 	if len(matches) > 1 {
 		return componentTypeEntry{}, locateError(component.doc, component.file, "componentType", fmt.Errorf(
@@ -488,7 +489,7 @@ func (idx *projectIndex) selectTrait(kind, name string) (traitEntry, error) {
 		}
 	}
 	if len(matches) == 0 {
-		return traitEntry{}, fmt.Errorf("%s %q referenced by the Component was not found in the active directory", kind, name)
+		return traitEntry{}, requiredReferenceError(kind, name, fmt.Errorf("%s %q referenced by the Component was not found in the active directory", kind, name))
 	}
 	if len(matches) > 1 {
 		return traitEntry{}, fmt.Errorf("multiple %s resources named %q match the Component; keep only one in the active directory", kind, name)
@@ -559,6 +560,9 @@ func (idx *projectIndex) selectEnvironment(rb releaseBindingEntry) (*environment
 		}
 	}
 	if len(matches) == 0 {
+		if !referencepolicy.ReportMissing(rb.obj.Spec.Environment) {
+			return nil, nil
+		}
 		return nil, locateError(rb.doc, rb.file, "environment", fmt.Errorf("ReleaseBinding %s references Environment %q, but it was not found in the active directory",
 			rb.obj.Name, rb.obj.Spec.Environment))
 	}
@@ -587,6 +591,9 @@ func (idx *projectIndex) selectDataPlane(env environmentEntry) (*dataPlaneEntry,
 			}
 		}
 		if len(matches) == 0 {
+			if !referencepolicy.ReportMissing(ref.Name) {
+				return nil, nil, nil
+			}
 			return nil, nil, locateError(env.doc, env.file, "dataPlaneRef", referenceError{ownerKind: "Environment", ownerName: env.obj.Name, targetKind: "ClusterDataPlane", targetName: ref.Name, activeDirectory: true})
 		}
 		if len(matches) > 1 {
@@ -601,6 +608,9 @@ func (idx *projectIndex) selectDataPlane(env environmentEntry) (*dataPlaneEntry,
 			}
 		}
 		if len(matches) == 0 {
+			if !referencepolicy.ReportMissing(ref.Name) {
+				return nil, nil, nil
+			}
 			return nil, nil, locateError(env.doc, env.file, "dataPlaneRef", referenceError{ownerKind: "Environment", ownerName: env.obj.Name, targetKind: "DataPlane", targetName: ref.Name, activeDirectory: true})
 		}
 		if len(matches) > 1 {

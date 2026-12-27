@@ -15,6 +15,7 @@ import (
 
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/referencepolicy"
 	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
@@ -316,7 +317,7 @@ func (s *Server) checkedReference(text string, v *yaml.Node, kind string, idx *d
 		}
 	}
 	r.overrideLegacy = ready || clusterStarted || locationsStarted
-	r.missing = ready && len(idx.FindScopedDefinition(kind, idx.namespace, v.Value, idx.source)) == 0
+	r.missing = ready && len(idx.FindScopedDefinition(kind, idx.namespace, v.Value, idx.source)) == 0 && referencepolicy.ReportMissing(v.Value)
 	r.candidates = idx.referenceCandidates(kind)
 	return r, true
 }

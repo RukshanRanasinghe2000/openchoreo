@@ -9,6 +9,7 @@ import (
 
 	"github.com/openriti-platform/openriti/api/v1alpha1"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/referencepolicy"
 )
 
 // componentBundle is one Component together with the resources it references,
@@ -55,7 +56,7 @@ func bundleForComponent(
 	if ct == nil {
 		return componentBundle{
 			fallback: component.file,
-			err:      locateError(component.doc, component.file, "componentType", referenceError{ownerKind: "Component", ownerName: component.obj.Name, targetKind: componentTypeKind(component), targetName: component.obj.Spec.ComponentType.Name}),
+			err:      locateError(component.doc, component.file, "componentType", requiredReferenceError(componentTypeKind(component), component.obj.Spec.ComponentType.Name, referenceError{ownerKind: "Component", ownerName: component.obj.Name, targetKind: componentTypeKind(component), targetName: component.obj.Spec.ComponentType.Name})),
 			errPath:  component.file,
 		}
 	}
@@ -76,6 +77,9 @@ func bundleForComponent(
 		if trait := index.matchTrait(kind, ref.Name); trait != nil {
 			bundle.Traits = append(bundle.Traits, trait.obj)
 			docs = append(docs, trait.doc)
+		} else if !referencepolicy.ReportMissing(ref.Name) {
+			return componentBundle{fallback: component.file, errPath: component.file,
+				err: locateError(component.doc, component.file, "traits", requiredReferenceError(kind, ref.Name, nil))}
 		}
 	}
 
@@ -94,30 +98,21 @@ func bundleForComponent(
 	if rb := index.matchReleaseBinding(component); rb != nil {
 		bundle.ReleaseBinding = &rb.obj
 		docs = append(docs, rb.doc)
-		env := index.matchEnvironment(rb.obj.Spec.Environment)
-		if env == nil {
-			return componentBundle{
-				fallback: component.file,
-				err: locateError(rb.doc, rb.file, "environment", fmt.Errorf("ReleaseBinding %s references Environment %q, but it was not found",
-					rb.obj.Name, rb.obj.Spec.Environment)),
-				errPath: rb.file,
-			}
+		env, err := index.selectEnvironment(*rb)
+		if err != nil {
+			return componentBundle{fallback: component.file, err: err, errPath: rb.file}
 		}
-		bundle.Environment = &env.obj
-		docs = append(docs, env.doc)
-		if ref := env.obj.Spec.DataPlaneRef; ref != nil {
-			dp, cdp := index.matchDataPlane(env)
-			if dp == nil && cdp == nil {
-				return componentBundle{
-					fallback: component.file,
-					err:      locateError(env.doc, env.file, "dataPlaneRef", referenceError{ownerKind: "Environment", ownerName: env.obj.Name, targetKind: dataPlaneKind(env), targetName: ref.Name}),
-					errPath:  env.file,
-				}
+		if env != nil {
+			bundle.Environment = &env.obj
+			docs = append(docs, env.doc)
+			dp, cdp, err := index.selectDataPlane(*env)
+			if err != nil {
+				return componentBundle{fallback: component.file, err: err, errPath: env.file}
 			}
 			if cdp != nil {
 				bundle.DataPlane = clusterDataPlaneToDataPlane(cdp.obj)
 				docs = append(docs, cdp.doc)
-			} else {
+			} else if dp != nil {
 				bundle.DataPlane = &dp.obj
 				docs = append(docs, dp.doc)
 			}
