@@ -11,6 +11,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/referencepolicy"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/ruleengine"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/targetschema"
 )
@@ -193,7 +194,7 @@ func walkForNameRefs(
 					if value != "" &&
 						!strings.HasPrefix(value, "$") &&
 						!isOwnMetadataName(doc, keyNode, valNode) &&
-						!names[value] {
+						!names[value] && referencepolicy.ReportMissing(value) {
 						*diags = append(*diags, ruleengine.Diagnostic{
 							Range: ruleengine.PointRange(parser.Position{
 								Line:   valNode.Line,

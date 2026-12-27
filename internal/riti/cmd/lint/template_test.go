@@ -381,3 +381,75 @@ func TestLintTemplateProjectScope(t *testing.T) {
 		t.Fatalf("expected usage error, got %d %q %q", code, stdout, stderr)
 	}
 }
+
+func TestLintTemplateDependencyErrorLocations(t *testing.T) {
+	home := authenticatedHome(t)
+	for _, kind := range []string{"ClusterDataPlane", "DataPlane", "Environment"} {
+		t.Run(kind, func(t *testing.T) {
+			dir := t.TempDir()
+			writeFixture(t, dir, "type.yaml", templateComponentType)
+			// The first Component renders before the later dependency fails.
+			writeFixture(t, dir, "a-good.yaml", templateInputs("good", "default"))
+			writeFixture(t, dir, "z-bad.yaml", templateInputs("bad", "default"))
+			writeFixture(t, dir, "binding.yaml", templateBinding("bad-stage", "bad", "staging", "stage"))
+			expectedPath, expectedLine := "staging.yaml", 7
+			expectedMessage := fmt.Sprintf(`Environment staging references %s "missing-plane", but it was not found`, kind)
+			if kind == "Environment" {
+				expectedPath, expectedLine = "binding.yaml", 6
+				expectedMessage = `references Environment "staging", but it was not found`
+			} else {
+				writeFixture(t, dir, "staging.yaml", fmt.Sprintf("apiVersion: openriti.dev/v1alpha1\nkind: Environment\nmetadata:\n  name: staging\n  namespace: default\nspec:\n  dataPlaneRef:\n    kind: %s\n    name: missing-plane\n", kind))
+			}
+			for _, flags := range [][]string{nil, {"--environment", "staging"}} {
+				args := append([]string{"lint", "template", "."}, flags...)
+				code, stdout, stderr := runCLIAt(t, dir, home, args...)
+				location := fmt.Sprintf("%s:%d:3: ", filepath.Join(dir, expectedPath), expectedLine)
+				if code != 1 || stdout != "" || !strings.Contains(stderr, location) || !strings.Contains(stderr, expectedMessage) {
+					t.Fatalf("args %v: expected exit 1, empty stdout, %q and %q; got %d %q %q", args, location, expectedMessage, code, stdout, stderr)
+				}
+				if strings.Contains(stderr, filepath.Join(dir, "z-bad.yaml")+": "+expectedMessage) {
+					t.Fatalf("dependency error attributed to the Component: %s", stderr)
+				}
+			}
+		})
+	}
+}
+
+func TestLintTemplateDefaultReferences(t *testing.T) {
+	home := authenticatedHome(t)
+	for _, kind := range []string{"Environment", "DataPlane", "ClusterDataPlane"} {
+		t.Run(kind, func(t *testing.T) {
+			dir := t.TempDir()
+			writeFixture(t, dir, "type.yaml", templateComponentType)
+			writeFixture(t, dir, "app.yaml", templateInputs("app", "default"))
+			environment := "staging"
+			if kind == "Environment" {
+				environment = "default"
+			}
+			writeFixture(t, dir, "binding.yaml", templateBinding("binding", "app", environment, "stage"))
+			if kind != "Environment" {
+				writeFixture(t, dir, "staging.yaml", fmt.Sprintf("apiVersion: openriti.dev/v1alpha1\nkind: Environment\nmetadata: {name: staging, namespace: default}\nspec:\n  dataPlaneRef: {kind: %s, name: default}\n", kind))
+			}
+			code, stdout, stderr := runCLIAt(t, dir, home, "lint", "template", ".", "--environment", environment)
+			assertTemplateResult(t, code, stdout, stderr, "app", "stage")
+		})
+	}
+	for _, kind := range []string{"Trait", "ClusterTrait"} {
+		t.Run("required "+kind, func(t *testing.T) {
+			dir := t.TempDir()
+			definition := strings.Replace(templateComponentType, "  workloadType: deployment", "  workloadType: deployment\n  allowedTraits: [{kind: "+kind+", name: default}]", 1)
+			source := strings.Replace(templateInputs("app", "default"), "---", "  traits: [{kind: "+kind+", name: default, instanceName: demo}]\n---", 1)
+			if kind == "Trait" {
+				definition = strings.ReplaceAll(definition, "ClusterComponentType", "ComponentType")
+				source = strings.ReplaceAll(source, "ClusterComponentType", "ComponentType")
+			}
+			writeFixture(t, dir, "type.yaml", definition)
+			writeFixture(t, dir, "app.yaml", source)
+			code, stdout, stderr := runCLIAt(t, dir, home, "lint", "template", ".")
+			want := "cannot render: required " + kind + " definition \"default\" is unavailable"
+			if code != 1 || stdout != "" || !strings.Contains(stderr, want) || strings.Contains(stderr, "[location-not-found]") {
+				t.Fatalf("expected rendering failure with no lookup diagnostic, got %d %q %q", code, stdout, stderr)
+			}
+		})
+	}
+}

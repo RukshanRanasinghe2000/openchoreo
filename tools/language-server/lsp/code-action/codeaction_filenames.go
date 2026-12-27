@@ -13,6 +13,7 @@ import (
 
 	"github.com/openriti-platform/openriti/tools/language-server/lint/indexer"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
+	"github.com/openriti-platform/openriti/tools/language-server/lint/referencepolicy"
 	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
@@ -40,6 +41,9 @@ func fileNameRefFixes(uri string, text string, clientDiags []protocol.Diagnostic
 		}
 		walkNameValues(doc.Root, func(valNode *yaml.Node) {
 			names, candidates := referencePool(doc, valNode, resourceNames, pool, scopes)
+			if !referencepolicy.ReportMissing(valNode.Value) {
+				return
+			}
 			best, ok := mostMatchingFileName(valNode.Value, names, candidates)
 			if !ok {
 				return
@@ -98,6 +102,9 @@ func FileNameRefDiagnosticsDocs(docs []*parser.DocumentNode, resourceNames, pool
 		}
 		walkNameValues(doc.Root, func(valNode *yaml.Node) {
 			names, candidates := referencePool(doc, valNode, resourceNames, pool, scopes)
+			if !referencepolicy.ReportMissing(valNode.Value) {
+				return
+			}
 			if best, ok := mostMatchingFileName(valNode.Value, names, candidates); ok {
 				severity := protocol.DiagnosticSeverity(2)
 				out = append(out, protocol.Diagnostic{
