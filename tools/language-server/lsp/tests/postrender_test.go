@@ -165,7 +165,7 @@ func waitPostRender(t *testing.T, done <-chan postRenderRun) map[string]any {
 
 func hasPostRenderDiagnostic(diags []protocol.Diagnostic, message string) bool {
 	for _, diag := range diags {
-		if diag.Source == nil || *diag.Source != "openchoreo-post-render" {
+		if diag.Source == nil || *diag.Source != "openriti-post-render" {
 			continue
 		}
 		if strings.Contains(diag.Message, message) {
@@ -402,7 +402,7 @@ func readPostRenderFinding(t *testing.T, client net.Conn) protocol.PublishDiagno
 	for {
 		params := readPublish(t, client, time.Until(deadline))
 		for _, diagnostic := range params.Diagnostics {
-			if diagnostic.Source != nil && *diagnostic.Source == "openchoreo-post-render" {
+			if diagnostic.Source != nil && *diagnostic.Source == "openriti-post-render" {
 				return params
 			}
 		}

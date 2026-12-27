@@ -187,14 +187,14 @@ spec: {}
 	}
 }
 
-func TestLintTemplateRendersLegacyCELHelpers(t *testing.T) {
+func TestLintTemplateRendersRuntimeCELHelpers(t *testing.T) {
 	dir, home := t.TempDir(), authenticatedHome(t)
 	componentType := strings.NewReplacer(
 		"openriti.dev/v1alpha1", "openchoreo.dev/v1alpha1",
 		"kind: ConfigMap", "kind: ServiceAccount",
 		"message: {type: string, default: local}", "imagePullSecrets: {type: array, items: {type: string}, default: []}",
 		"data: {message: '${environmentConfigs.message}'}", `imagePullSecrets: |
-          ${size(environmentConfigs.imagePullSecrets) > 0 ? environmentConfigs.imagePullSecrets.map(n, {"name": n}) : oc_omit()}`,
+          ${size(environmentConfigs.imagePullSecrets) > 0 ? environmentConfigs.imagePullSecrets.map(n, {"name": n}) : riti_omit()}`,
 	).Replace(templateComponentType)
 	writeFixture(t, dir, "type.yaml", componentType)
 	writeFixture(t, dir, "component.yaml", templateInputs("backend", "default"))
@@ -231,12 +231,18 @@ spec:
 			}
 			if tc.secrets == "[]" {
 				if strings.Contains(stdout, "imagePullSecrets:") {
-					t.Fatalf("oc_omit() did not omit imagePullSecrets:\n%s", stdout)
+					t.Fatalf("riti_omit() did not omit imagePullSecrets:\n%s", stdout)
 				}
 			} else if len(account.ImagePullSecrets) != 1 || account.ImagePullSecrets[0].Name != "registry" {
 				t.Fatalf("expected the configured image pull secret:\n%s", stdout)
 			}
 		})
+	}
+	// Unsupported legacy helpers must fail preflight with atomic stdout.
+	writeFixture(t, dir, "type.yaml", strings.ReplaceAll(componentType, "riti_omit", "oc_omit"))
+	code, stdout, stderr := runCLIAt(t, dir, home, "lint", "template", ".", "--environment", "development")
+	if code != 1 || stdout != "" || !strings.Contains(stderr, "cel-unknown-name") || !strings.Contains(stderr, "oc_omit") {
+		t.Fatalf("expected unsupported helper to block rendering: %d %q %q", code, stdout, stderr)
 	}
 }
 

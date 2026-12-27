@@ -104,7 +104,7 @@ func FileNameRefDiagnosticsDocs(docs []*parser.DocumentNode, resourceNames, pool
 					Range:    scalarRange(valNode, sourceLines),
 					Severity: &severity,
 					Code:     &protocol.IntegerOrString{Value: "unknown-resource-file"},
-					Source:   lsputil.StringPtr("openchoreo"),
+					Source:   lsputil.StringPtr("openriti"),
 					Message:  fmt.Sprintf("%q not found; did you mean %q?", valNode.Value, best),
 				})
 			}

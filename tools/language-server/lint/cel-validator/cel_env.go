@@ -14,10 +14,8 @@ package celvalidator
 import (
 	"fmt"
 	"reflect"
-	"strings"
 
 	"github.com/google/cel-go/cel"
-	"github.com/google/cel-go/common/ast"
 	apiextschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/model"
 	apiservercel "k8s.io/apiserver/pkg/cel"
@@ -255,7 +253,7 @@ func buildSchemaEnvironment(baseEnv *cel.Env, contextFields []decltype.FieldInfo
 // dependencies.*, workload.toServicePorts, ...). Used by the component and
 // trait environments.
 func createBaseEnv() (*cel.Env, error) {
-	baseEnvOpts := append(template.BaseCELExtensions(), WithLegacyTemplateHelpers)
+	baseEnvOpts := template.BaseCELExtensions()
 	baseEnvOpts = append(baseEnvOpts, context.CELExtensions()...)
 	return cel.NewEnv(baseEnvOpts...)
 }
@@ -265,42 +263,7 @@ func createBaseEnv() (*cel.Env, error) {
 // are component-render-time concerns with no meaning for resource templates.
 // Mirrors internal/validation/resource/cel_env.go.
 func createResourceBaseEnv() (*cel.Env, error) {
-	return cel.NewEnv(append(template.BaseCELExtensions(), WithLegacyTemplateHelpers)...)
-}
-
-// WithLegacyTemplateHelpers accepts the helper names used by released
-// OpenChoreo templates. Forward their calls to the registered Go functions
-// and reuse the original macro expansion for variadic helpers.
-func WithLegacyTemplateHelpers(env *cel.Env) (*cel.Env, error) {
-	expansions := make(map[string]cel.MacroFactory)
-	for _, macro := range env.Macros() {
-		if !macro.IsReceiverStyle() {
-			expansions[macro.Function()] = macro.Expander()
-		}
-	}
-	functions := env.Functions()
-	var aliases []cel.Macro
-	for currentName := range functions {
-		name, isTemplateHelper := strings.CutPrefix(currentName, "riti_")
-		if !isTemplateHelper || name == "" {
-			continue
-		}
-		oldName := "oc_" + name
-		if functions[oldName] != nil || expansions[oldName] != nil {
-			continue
-		}
-		expand := expansions[currentName]
-		aliases = append(aliases, cel.GlobalVarArgMacro(oldName,
-			func(helper cel.MacroExprFactory, target ast.Expr, args []ast.Expr) (ast.Expr, *cel.Error) {
-				if expand != nil {
-					if expr, issue := expand(helper, target, args); expr != nil || issue != nil {
-						return expr, issue
-					}
-				}
-				return helper.NewCall(currentName, args...), nil
-			}))
-	}
-	return cel.Macros(aliases...)(env)
+	return cel.NewEnv(template.BaseCELExtensions()...)
 }
 
 // schemaToTypeOrEmpty converts a structural schema to a DeclType,

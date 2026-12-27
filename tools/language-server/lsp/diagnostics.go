@@ -83,7 +83,7 @@ func toLSPDiagnostic(d ruleengine.Diagnostic) protocol.Diagnostic {
 		Range:    toLSPRange(d.Range),
 		Severity: &severity,
 		Code:     &protocol.IntegerOrString{Value: d.Code},
-		Source:   stringPtr("openchoreo"),
+		Source:   stringPtr("openriti"),
 		Message:  d.Message,
 	}
 }
