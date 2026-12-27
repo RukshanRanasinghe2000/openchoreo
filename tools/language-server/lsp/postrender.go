@@ -31,7 +31,7 @@ import (
 
 const (
 	postRenderCommand = "openchoreo.runPostRenderValidation"
-	postRenderSource  = "openchoreo-post-render"
+	postRenderSource  = "openriti-post-render"
 	postRenderTimeout = 60 * time.Second
 )
 
@@ -292,7 +292,7 @@ func (s *Server) runPostRenderValidation(uri string, scopes ...*renderingProject
 		sort.Strings(files)
 	}
 	for _, f := range prerendervalidator.ValidateDocuments(ctx, pre) {
-		findings = append(findings, postrendervalidator.Finding{Path: f.Path, Code: f.Code, Severity: string(f.Severity), Message: f.Message, Line: f.Line, Column: f.Column})
+		findings = append(findings, postrendervalidator.Finding{Path: f.Path, Code: f.Code, Severity: string(f.Severity), Message: f.Message, Line: f.Line, Column: f.Column, RuleLocation: f.RuleLocation})
 	}
 	findings = append(findings, postrendervalidator.ValidateWorkspace(ctx, parsed)...)
 
@@ -512,11 +512,12 @@ func postRenderDiagnostic(finding postrendervalidator.Finding) protocol.Diagnost
 		message += "\nFix: " + finding.Fix
 	}
 	return protocol.Diagnostic{
-		Range:    protocol.Range{Start: start, End: end},
-		Severity: &severity,
-		Code:     &protocol.IntegerOrString{Value: finding.Code},
-		Source:   stringPtr(postRenderSource),
-		Message:  message,
+		Range:              protocol.Range{Start: start, End: end},
+		Severity:           &severity,
+		Code:               &protocol.IntegerOrString{Value: finding.Code},
+		Source:             stringPtr(postRenderSource),
+		Message:            message,
+		RelatedInformation: ruleRelatedInformation(finding.RuleLocation),
 	}
 }
 

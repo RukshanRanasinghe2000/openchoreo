@@ -101,3 +101,41 @@ spec:
 		}
 	}
 }
+
+func TestValidateRejectsLegacyCELHelper(t *testing.T) {
+	const input = `apiVersion: openriti.dev/v1alpha1
+kind: ComponentType
+metadata: {name: secret-file}
+spec:
+  workloadType: deployment
+  resources:
+    - id: deployment
+      forEach: ${configurations.toSecretFileList()}
+      var: file
+      template:
+        apiVersion: v1
+        kind: Secret
+        metadata: {name: secret-file}
+        property: |
+          ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
+`
+	for _, api := range []string{"openriti.dev", "openchoreo.dev"} {
+		text := strings.Replace(input, "openriti.dev", api, 1)
+		diags := lsp.Validate(text)
+		d := findDiagnostic(diags, "cel-unknown-name")
+		if d == nil || !strings.Contains(d.Message, "undeclared reference to 'oc_omit'") {
+			t.Fatalf("expected undeclared helper for %s: %+v", api, diags)
+		}
+		line := strings.Split(text, "\n")[d.Range.Start.Line]
+		if int(d.Range.Start.Line) != 14 || int(d.Range.Start.Character) != strings.Index(line, "oc_omit") {
+			t.Fatalf("incorrect CEL location: %+v", d)
+		}
+		if d.Severity == nil || *d.Severity != protocol.DiagnosticSeverityError {
+			t.Fatalf("incorrect severity: %+v", d)
+		}
+		valid := lsp.Validate(strings.ReplaceAll(text, "oc_omit", "riti_omit"))
+		if len(valid) != 0 {
+			t.Fatalf("runtime helper rejected: %+v", valid)
+		}
+	}
+}

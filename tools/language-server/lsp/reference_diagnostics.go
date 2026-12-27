@@ -138,7 +138,7 @@ func replacesLegacyReference(d protocol.Diagnostic, r resourceReference) bool {
 
 func referenceDiagnostic(r resourceReference) protocol.Diagnostic {
 	severity := protocol.DiagnosticSeverityError
-	return protocol.Diagnostic{Range: r.rng, Severity: &severity, Code: &protocol.IntegerOrString{Value: missingReferenceCode}, Source: stringPtr(uriSchemeOpenChoreo), Message: fmt.Sprintf("%s '%s' was not found.", r.kind, r.name)}
+	return protocol.Diagnostic{Range: r.rng, Severity: &severity, Code: &protocol.IntegerOrString{Value: missingReferenceCode}, Source: stringPtr("openriti"), Message: fmt.Sprintf("%s '%s' was not found.", r.kind, r.name)}
 }
 
 func (s *Server) diagnosticsForCached(uri, text string) []protocol.Diagnostic {

@@ -15,7 +15,7 @@ import (
 func TestProjectDiagnosticsMergeAutomaticFindingsOnce(t *testing.T) {
 	d := protocol.Diagnostic{Message: "invalid parameter", Code: &protocol.IntegerOrString{Value: testValueSchemaParametersMismatch}, Range: protocol.Range{Start: protocol.Position{Line: 4, Character: 2}}}
 	manual := d
-	manual.Source = stringPtr("openchoreo-post-render")
+	manual.Source = stringPtr("openriti-post-render")
 	other := d
 	other.Range.Start.Line = 8
 	got := uniqueProjectDiagnostics([]protocol.Diagnostic{d, manual, other})

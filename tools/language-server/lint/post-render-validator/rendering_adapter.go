@@ -13,7 +13,6 @@ import (
 	"github.com/openriti-platform/openriti/api/v1alpha1"
 	componentpipeline "github.com/openriti-platform/openriti/internal/pipeline/component"
 	pipelinecontext "github.com/openriti-platform/openriti/internal/pipeline/component/context"
-	celvalidator "github.com/openriti-platform/openriti/tools/language-server/lint/cel-validator"
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
 )
 
@@ -247,7 +246,7 @@ func ensureGatewayEndpoints(gw *v1alpha1.GatewaySpec, namespace string) {
 
 // Render renders the bundle using the real pipeline in lint mode.
 func Render(ctx context.Context, input *componentpipeline.RenderInput) (*componentpipeline.RenderOutput, []componentpipeline.PostRenderFailure, error) {
-	p := componentpipeline.NewPipeline(componentpipeline.WithTemplateCELExtensions(celvalidator.WithLegacyTemplateHelpers))
+	p := componentpipeline.NewPipeline()
 	return p.RenderForLint(ctx, input)
 }
 

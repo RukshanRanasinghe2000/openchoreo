@@ -4,6 +4,7 @@
 package celvalidator
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -97,24 +98,29 @@ func TestValidateDocumentComponentClean(t *testing.T) {
 	}
 }
 
-func TestValidateDocumentLegacyTemplateHelpers(t *testing.T) {
+func TestValidateDocumentRuntimeTemplateHelpers(t *testing.T) {
 	for _, expr := range []string{
-		"has(workload.container.command) ? workload.container.command : oc_omit()",
-		"oc_merge(metadata.labels, {'a': 'b'}, {'c': 'd'})",
-		"oc_merge({}, {})",
-		"oc_generate_name('app', 'worker')",
-		"oc_dns_label('app')",
-		"oc_generate_name_limit(30, 'app', 'worker')",
-		"oc_hash('app')",
+		"has(workload.container.command) ? workload.container.command : riti_omit()",
+		"riti_merge(metadata.labels, {'a': 'b'}, {'c': 'd'})",
+		"riti_merge({}, {})",
+		"riti_generate_name('app', 'worker')",
+		"riti_dns_label('app')",
+		"riti_generate_name_limit(30, 'app', 'worker')",
+		"riti_hash('app')",
 	} {
 		t.Run(expr, func(t *testing.T) {
+			legacy := strings.ReplaceAll(expr, "riti_", "oc_")
+			invalid := strings.Replace(cleanComponent, "${parameters.weight}", "\"${"+legacy+"}\"", 1)
+			if findings := validateParses(t, invalid); !hasCode(findings, CodeCELUnknownName) {
+				t.Fatalf("expected undeclared helper for %s, got %+v", legacy, findings)
+			}
 			input := strings.Replace(cleanComponent, "${parameters.weight}", "\"${"+expr+"}\"", 1)
 			if findings := validateParses(t, input); len(findings) != 0 {
 				t.Fatalf("unexpected CEL findings: %+v", findings)
 			}
 		})
 	}
-	for _, expr := range []string{"oc_omit('unexpected argument')", "oc_merge(1, 2)", "oc_unknown()"} {
+	for _, expr := range []string{"riti_omit('unexpected argument')", "riti_merge(1, 2)", "riti_unknown()"} {
 		input := strings.Replace(cleanComponent, "${parameters.weight}", "\"${"+expr+"}\"", 1)
 		if findings := validateParses(t, input); len(findings) == 0 {
 			t.Errorf("expected a CEL finding for %s", expr)
@@ -515,5 +521,57 @@ func TestValidateDocumentCELSyntaxErrors(t *testing.T) {
 				t.Fatalf("expected a %s finding for %q, got %+v", CodeCELParseError, marker, findings)
 			}
 		})
+	}
+}
+
+func TestDocumentRuntimeHelpersAcrossEnvironments(t *testing.T) {
+	for _, kind := range []string{KindComponentType, KindClusterComponentType, KindTrait, KindClusterTrait, KindResourceType, KindClusterResourceType, KindWorkflow, KindClusterWorkflow} {
+		for _, helper := range []string{"oc_omit", "riti_omit"} {
+			t.Run(kind+"/"+helper, func(t *testing.T) {
+				section := "resources"
+				if kind == KindTrait || kind == KindClusterTrait {
+					section = "creates"
+				}
+				input := fmt.Sprintf("apiVersion: openriti.dev/v1alpha1\nkind: %s\nspec:\n  %s:\n  - id: config\n    template:\n      optional: '${%s()}'\n", kind, section, helper)
+				findings := validateParses(t, input)
+				if helper == "riti_omit" {
+					if len(findings) != 0 {
+						t.Fatalf("valid helper rejected: %+v", findings)
+					}
+				} else if !hasCode(findings, CodeCELUnknownName) {
+					t.Fatalf("expected undeclared helper: %+v", findings)
+				}
+			})
+		}
+	}
+}
+
+func TestRemoteRefConditionalHelperLocation(t *testing.T) {
+	const body = `apiVersion: openriti.dev/v1alpha1
+kind: ComponentType
+spec:
+  resources:
+    - id: secret-file
+      forEach: ${configurations.toSecretFileList()}
+      var: file
+      template:
+        property: |
+          ${has(file.remoteRef.property) ? file.remoteRef.property : oc_omit()}
+`
+	findings := validateParses(t, body)
+	if len(findings) != 1 || findings[0].Code != CodeCELUnknownName {
+		t.Fatalf("expected one undeclared helper: %+v", findings)
+	}
+	finding := findings[0]
+	lines := strings.Split(body, "\n")
+	line := lines[finding.Range.Start.Line-1]
+	if finding.Range.Start.Line != 10 || finding.Range.Start.Column != strings.Index(line, "oc_omit")+1 {
+		t.Fatalf("incorrect diagnostic location: %+v", finding)
+	}
+	if !strings.Contains(finding.Message, "undeclared reference to 'oc_omit'") {
+		t.Fatal(finding.Message)
+	}
+	if findings := validateParses(t, strings.ReplaceAll(body, "oc_omit", "riti_omit")); len(findings) != 0 {
+		t.Fatalf("runtime helper rejected: %+v", findings)
 	}
 }

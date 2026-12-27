@@ -7,6 +7,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/openriti-platform/openriti/tools/language-server/lint/parser"
@@ -182,3 +183,27 @@ metadata:
 spec:
   creates: []
 `
+
+func TestRenderBundleUsesRuntimeHelpers(t *testing.T) {
+	for _, helper := range []string{"riti_omit", "oc_omit"} {
+		t.Run(helper, func(t *testing.T) {
+			source := strings.Replace(ctWeb, "image: ${workload.container.image}", "image: ${workload.container.image}\n                  command: '${has(workload.container.command) ? workload.container.command : "+helper+"()}'", 1)
+			docs, err := parser.ParseYAML([]byte(source + "\n---\n" + compDemo + "\n---\n" + wlDemo))
+			if err != nil {
+				t.Fatal(err)
+			}
+			bundle, err := BundleFromDocuments(docs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, _, err := RenderBundle(t.Context(), bundle)
+			if helper == "oc_omit" {
+				if err == nil || !strings.Contains(err.Error(), "undeclared reference to 'oc_omit'") {
+					t.Fatalf("expected undeclared helper, got %v", err)
+				}
+			} else if err != nil || out == nil || len(out.Resources) == 0 {
+				t.Fatalf("runtime helper failed: %v (%+v)", err, out)
+			}
+		})
+	}
+}

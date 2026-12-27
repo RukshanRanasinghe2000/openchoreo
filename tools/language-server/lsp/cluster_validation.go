@@ -367,7 +367,7 @@ func clusterValidationFindings(ctx context.Context, request clusterValidationReq
 		}
 	}
 	for _, f := range pre.ValidateDocuments(ctx, resources) {
-		findings = append(findings, post.Finding{Path: f.Path, Severity: string(f.Severity), Code: f.Code, Message: f.Message, Line: f.Line, Column: f.Column})
+		findings = append(findings, post.Finding{Path: f.Path, Severity: string(f.Severity), Code: f.Code, Message: f.Message, Line: f.Line, Column: f.Column, RuleLocation: f.RuleLocation})
 	}
 	findings = uniqueManualFindings(append(findings, post.ValidateWorkspace(ctx, sources)...))
 	return findings, components

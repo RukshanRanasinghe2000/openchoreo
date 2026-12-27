@@ -285,7 +285,7 @@ func fakeDiag(client []protocol.Diagnostic, r protocol.Range, code, message stri
 	sev := protocol.DiagnosticSeverity(1)
 	d.Severity = &sev
 	d.Code = &protocol.IntegerOrString{Value: code}
-	d.Source = lsputil.StringPtr("openchoreo")
+	d.Source = lsputil.StringPtr("openriti")
 	for _, c := range client {
 		if c.Range.Start.Line == r.Start.Line {
 			if c.Severity != nil {

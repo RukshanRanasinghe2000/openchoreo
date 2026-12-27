@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,7 +20,7 @@ import (
 	lsputil "github.com/openriti-platform/openriti/tools/language-server/lsp/lsp-util"
 )
 
-const preRenderPreRenderSchemaValidationSource = "openchoreo-schema"
+const preRenderPreRenderSchemaValidationSource = "openriti-schema"
 
 // runPreRenderSchemaValidationFiles validates Component/trait parameters against schemas
 // for the given files and publishes diagnostics.
@@ -232,12 +233,34 @@ func schemaFindingToDiagnostic(f prerendervalidator.Finding) protocol.Diagnostic
 		severity = protocol.DiagnosticSeverityHint
 	}
 	return protocol.Diagnostic{
-		Range:    protocol.Range{Start: start, End: end},
-		Severity: &severity,
-		Code:     &protocol.IntegerOrString{Value: f.Code},
-		Source:   stringPtr(preRenderPreRenderSchemaValidationSource),
-		Message:  f.Message,
+		Range:              protocol.Range{Start: start, End: end},
+		Severity:           &severity,
+		Code:               &protocol.IntegerOrString{Value: f.Code},
+		Source:             stringPtr(preRenderPreRenderSchemaValidationSource),
+		Message:            f.Message,
+		RelatedInformation: ruleRelatedInformation(f.RuleLocation),
 	}
+}
+
+// Preserve source locations as clickable related information while keeping the
+// diagnostic itself attached to the input that violates the schema or rule.
+func ruleRelatedInformation(location *parser.SourceLocation) []protocol.DiagnosticRelatedInformation {
+	if location == nil || location.Path == "" {
+		return nil
+	}
+	uri := location.Path
+	parsed, err := url.Parse(uri)
+	if err != nil || parsed.Scheme == "" || parsed.Opaque != "" {
+		uri = pathToDocumentURI(uri)
+	}
+	if uri == "" {
+		return nil
+	}
+	start := toLSPPosition(location.Position)
+	return []protocol.DiagnosticRelatedInformation{{
+		Location: protocol.Location{URI: uri, Range: protocol.Range{Start: start, End: start}},
+		Message:  "Schema or validation rule defined here.",
+	}}
 }
 
 func (s *Server) triggerPreRenderSchemaValidationForPath(path string) {
@@ -321,7 +344,7 @@ func (s *Server) mergePreRenderSchemaDiagnostics(uri string, diags []protocol.Di
 		duplicate := false
 		if finding.Code != nil && finding.Code.Value == "pre-render-validation-failed" {
 			for _, prior := range diags {
-				if prior.Source != nil && *prior.Source == "openchoreo-post-render" && strings.Contains(prior.Message, finding.Message) {
+				if prior.Source != nil && *prior.Source == postRenderSource && strings.Contains(prior.Message, finding.Message) {
 					duplicate = true
 					break
 				}
