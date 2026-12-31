@@ -44,7 +44,7 @@
 
 </div>
 
-OpenRiti is a CNCF Sandbox project
+OpenRiti is a CNCF Sandbox project.
 
 <!-- License & Community -->
 
@@ -69,8 +69,6 @@ OpenRiti is a CNCF Sandbox project
 [![GitHub Release](https://img.shields.io/github/v/release/openriti-platform/openriti)](https://github.com/openriti-platform/openriti/releases/latest)
 [![GitHub last commit](https://img.shields.io/github/last-commit/openriti-platform/openriti.svg)](https://github.com/openriti-platform/openriti/commits/main)
 [![GitHub issues](https://img.shields.io/github/issues/openriti-platform/openriti.svg)](https://github.com/openriti-platform/openriti/issues)
-
-</div>
 
 ## Why OpenRiti?
 
