@@ -40,6 +40,53 @@ func TestCLIPathsWithSpacesUnicodeAndPercent(t *testing.T) {
 	}
 }
 
+func TestSingleFileReferenceIndexScope(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		repository    bool
+		definitionDir string
+		wantMissing   bool
+	}{
+		{"outside Git resolves descendants", false, filepath.Join("project", "types"), false},
+		{"outside Git ignores unrelated siblings", false, "unrelated", true},
+		{"Git resolves repository siblings", true, "platform", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root, home := t.TempDir(), authenticatedHome(t)
+			t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(root))
+			if tc.repository {
+				if output, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
+					t.Fatalf("initialize repository: %v\n%s", err, output)
+				}
+			}
+			project := filepath.Join(root, "project")
+			definitions := filepath.Join(root, tc.definitionDir)
+			for _, dir := range []string{project, definitions} {
+				if err := os.MkdirAll(dir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			writeFixture(t, project, "component.yaml", strings.Replace(validComponent, "deployment/service", "deployment/index-scope-service", 1))
+			writeFixture(t, definitions, "type.yaml", `apiVersion: openriti.dev/v1alpha1
+kind: ClusterComponentType
+metadata:
+  name: index-scope-service
+spec:
+  workloadType: deployment
+`)
+			argument := filepath.Join("project", "component.yaml")
+			code, stdout, stderr := runCLIAt(t, root, home, "lint", argument, "-ojson")
+			if code != 0 || !json.Valid([]byte(stdout)) {
+				t.Fatalf("exit=%d\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
+			}
+			missing := strings.Contains(stdout, `"ruleId": "location-not-found"`)
+			if missing != tc.wantMissing {
+				t.Errorf("location-not-found = %v, want %v\n%s", missing, tc.wantMissing, stdout)
+			}
+		})
+	}
+}
+
 func TestLintFixPreservesFileTargets(t *testing.T) {
 	for _, kind := range []string{"regular", "absolute symlink", "relative symlink", "symlink chain"} {
 		t.Run(kind, func(t *testing.T) {
