@@ -105,7 +105,7 @@ Resource location validation:
   the workspace. The workspace scope used to resolve references depends on the
   mode:
     <file>                    the whole repo containing the file (git root,
-                            or filesystem root when not in a git repo)
+                            or the file's containing directory if Git lookup fails)
     -b <folder>             only YAML files directly inside the folder
     <folder> / -recursive      the folder and all of its subfolders
 
@@ -491,8 +491,8 @@ func writeFileAtomic(path string, content []byte) error {
 
 // buildNamesForFile builds a workspace resource-name index for the whole repo
 // that contains the given file, so single-file validation can still flag
-// references to resources defined in sibling folders. It walks up from the
-// file to the git root (or the filesystem root when not in a git repo).
+// references to resources defined in sibling folders. If Git root detection
+// fails, it recursively indexes only the file's containing directory.
 func buildNamesForFile(file string) map[string]bool {
 	dir := filepath.Dir(file)
 	root := findRepoRoot(dir)
@@ -501,7 +501,7 @@ func buildNamesForFile(file string) map[string]bool {
 }
 
 // findRepoRoot returns the git working-tree root for dir when available;
-// otherwise it walks up to the filesystem root.
+// otherwise it returns the normalized input directory without walking upward.
 func findRepoRoot(dir string) string {
 	cmd := exec.Command("git", "-C", dir, "rev-parse", "--show-toplevel")
 	if out, err := cmd.Output(); err == nil {
@@ -514,13 +514,7 @@ func findRepoRoot(dir string) string {
 	if err != nil {
 		return dir
 	}
-	for {
-		parent := filepath.Dir(abs)
-		if parent == abs {
-			return abs
-		}
-		abs = parent
-	}
+	return abs
 }
 
 // severityName maps a ruleengine severity to its string form.

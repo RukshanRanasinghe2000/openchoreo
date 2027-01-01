@@ -80,7 +80,7 @@ Discovery is line-based: `apiVersion:` must start a YAML line after optional ind
 
 | Mode | Resource-name lookup | Referenced parameter/environment-config schemas and runtime validation inputs |
 | --- | --- | --- |
-| One file | Recursively searches the containing Git repository; outside Git, lookup can extend to the filesystem root. | Uses OpenRiti YAML directly in the file's directory. |
+| One file | Recursively searches the containing Git repository when Git root detection succeeds; otherwise, searches only the file's containing directory and its subdirectories. | Uses OpenRiti YAML directly in the file's directory. |
 | `--batch` | YAML directly in the selected directory. | Uses that same directory's selected files. |
 | `--recursive` | YAML throughout the selected directory tree. | Uses that same tree's selected files. |
 
