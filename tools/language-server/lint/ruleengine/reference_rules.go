@@ -30,7 +30,10 @@ func (r *ReferenceRules) Evaluate(doc *parser.DocumentNode) Diagnostics {
 	var diags Diagnostics
 
 	diags = append(diags, r.validateKindNameRef(doc, "componentType")...)
-	diags = append(diags, r.validateKindNameRef(doc, "workflow")...)
+	// ReleaseLine overrides workflow parameters; kind and name are inherited.
+	if doc.Kind != "ReleaseLine" {
+		diags = append(diags, r.validateKindNameRef(doc, "workflow")...)
+	}
 	diags = append(diags, r.validateKindNameRef(doc, "type")...)
 	diags = append(diags, r.validateNameRef(doc, "deploymentPipelineRef")...)
 
