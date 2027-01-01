@@ -196,6 +196,34 @@ func TestEnum_AllKnownKinds(t *testing.T) {
 
 // --- Reference Rules ---
 
+func TestReferences_Workflow(t *testing.T) {
+	for _, apiVersion := range []string{"openriti.dev/v1alpha1", "openchoreo.dev/v1alpha1"} {
+		for _, tc := range []struct {
+			name        string
+			kind        string
+			workflow    string
+			missingKind bool
+			missingName bool
+		}{
+			{"release line parameters override", "ReleaseLine", "    parameters: {repository: {revision: {branch: next}}}\n", false, false},
+			{"component parameters without reference", "Component", "    parameters: {}\n", true, true},
+			{"component missing kind", "Component", "    name: builder\n", true, false},
+			{"component missing name", "Component", "    kind: Workflow\n", false, true},
+			{"component workflow reference", "Component", "    kind: Workflow\n    name: builder\n", false, false},
+			{"component cluster workflow reference", "Component", "    kind: ClusterWorkflow\n    name: builder\n", false, false},
+		} {
+			t.Run(apiVersion+"/"+tc.name, func(t *testing.T) {
+				diags := eval(t, "apiVersion: "+apiVersion+"\nkind: "+tc.kind+"\nmetadata:\n  name: next\nspec:\n  workflow:\n"+tc.workflow)
+				for code, want := range map[string]bool{"missing-ref-kind": tc.missingKind, "missing-ref-name": tc.missingName} {
+					if got := hasCode(diags, code); got != want {
+						t.Errorf("%s = %v, want %v; diagnostics: %v", code, got, want, diags)
+					}
+				}
+			})
+		}
+	}
+}
+
 // TestReferences_ComponentType_MissingKind verifies that a componentType
 // reference without a kind field produces a missing-ref-kind error.
 func TestReferences_ComponentType_MissingKind(t *testing.T) {

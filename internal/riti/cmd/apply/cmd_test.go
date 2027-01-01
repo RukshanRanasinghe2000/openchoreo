@@ -234,6 +234,37 @@ func TestNewApplyCmd_InvalidPreflightBlocksRequests(t *testing.T) {
 	}
 }
 
+func TestNewApplyCmd_ReleaseLinesSamplePassesPreflight(t *testing.T) {
+	testutil.SetupTestHome(t)
+	testutil.SetTransport(t, testutil.RoundTripFunc(func(req *http.Request) (*http.Response, error) {
+		t.Fatalf("unauthenticated preflight attempted an HTTP request: %s", req.URL.Path)
+		return nil, nil
+	}))
+
+	sample, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "samples", "release-lines", "release-lines.yaml"))
+	require.NoError(t, err)
+	dir := t.TempDir()
+	require.NoError(t, exec.Command("git", "init", "-q", dir).Run())
+	path := filepath.Join(dir, "release-lines.yaml")
+	require.NoError(t, os.WriteFile(path, sample, 0o600))
+
+	cmd := NewApplyCmd(func() (client.Interface, error) {
+		t.Fatal("unauthenticated apply reached the client factory")
+		return nil, nil
+	})
+	var out, stderr bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&stderr)
+	cmd.SilenceErrors, cmd.SilenceUsage = true, true
+	cmd.SetArgs([]string{"-f", path})
+
+	// Valid YAML passes the preflight and reaches the existing login check.
+	require.ErrorContains(t, cmd.Execute(), "Authentication required")
+	assert.Contains(t, out.String(), "Validation passed")
+	assert.NotContains(t, out.String()+stderr.String(), "missing-ref-kind")
+	assert.NotContains(t, out.String()+stderr.String(), "missing-ref-name")
+}
+
 func TestNewApplyCmd_ApplyAfterPreflightOrSkip(t *testing.T) {
 	home := testutil.SetupTestHome(t)
 	testutil.WriteRitiConfig(t, home, config.StoredConfig{
