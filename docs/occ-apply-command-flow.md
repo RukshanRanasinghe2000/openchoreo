@@ -116,7 +116,7 @@ flowchart TD
     C3 -->|is a dir| C6["filepath.Walk — collect<br>*.yaml and *.yml recursively<br/>apply.go:259"]
     C2 & C5 & C6 --> D{"len(files) == 0?"}
     D -- yes --> D1["error: no YAML files found in: path"]
-    D -- no --> E["registry := getResourceRegistry()<br/>registry.go:54<br/>36 kinds registered"]
+    D -- no --> E["registry := getResourceRegistry()<br/>registry.go:59<br/>41 kinds registered"]
     E --> F["defaultNamespace := resolveDefaultNamespace()<br/>apply.go:232<br/>config.GetCurrentContext()"]
     F --> G["ctx := context.Background()<br/>for each file:"]
 
@@ -156,8 +156,7 @@ Important behaviours here:
 
 ## 4. Phase 3 — `applyResource`: the decision ladder
 
-This is the heart of the command. `applyResource()` runs seven guard clauses in
-order, then does a get → create-or-update.
+This is the heart of the command. `applyResource()` checks the resource identity, API group, dispatch entry, and namespace, then does a get → create-or-update.
 
 ```mermaid
 flowchart TD
@@ -174,11 +173,15 @@ flowchart TD
     E -- yes --> E1{"kind == Namespace and<br/>apiVersion == v1 and<br/>label openriti.dev/control-plane == 'true'?"}
     E1 -- no --> X4["ERR: unsupported apiVersion"]
     E1 -- yes --> F
-    E -- no --> F{"registry[kind] exists?<br/>36 kinds"}
+    E -- no --> F{"registry[kind] exists?<br/>41 kinds"}
     F -- no --> X5["ERR: unsupported kind<br/>(lists all supported kinds)"]
-    F -- yes --> G["entry := registry[kind]<br/>scope + capability + 3 funcs"]
+    F -- yes --> G["entry := registry[kind]"]
 
-    G --> H{"entry.scope == scopeNamespaced?"}
+    G --> G1{"entry.forResource set?"}
+    G1 -- yes --> G2{"entry, err = entry.forResource(resource)<br/>successful?"}
+    G2 -- no --> X11["ERR: dispatch entry construction failed<br/>ReleaseLine requires spec.owner.componentName"]
+    G2 -- yes --> H
+    G1 -- no --> H{"entry.scope == scopeNamespaced?"}
     H -- yes --> H1{"metadata.namespace set?"}
     H1 -- yes --> H2["ns = metadata.namespace"]
     H1 -- no --> H3["ns = defaultNamespace<br/>from occ config context"]
@@ -207,10 +210,10 @@ flowchart TD
     N --> Q([return nil])
     P --> Q
     W7 --> W([return applyWarning])
-    X1 & X2 & X3 & X4 & X5 & X6 & X8 & X9 & X10 --> Y([return err])
+    X1 & X2 & X3 & X4 & X5 & X6 & X8 & X9 & X10 & X11 --> Y([return err])
 
     classDef fail fill:#ffe0e0,stroke:#c00;
-    class X1,X2,X3,X4,X5,X6,X8,X9,X10 fail;
+    class X1,X2,X3,X4,X5,X6,X8,X9,X10,X11 fail;
     classDef warning fill:#fff3cd,stroke:#b8860b;
     class W7,W warning;
     classDef ok fill:#e0ffe0,stroke:#0a0;
@@ -258,46 +261,47 @@ the body away, because `apply` only needs create-vs-update.
 
 ## 5. Phase 4 — The registry table
 
-`registry.go` is the extension point. It is a `map[string]resourceEntry` where
-each entry holds three function pointers, so `applyResource` never switches on kind.
+`registry.go` is the extension point. It is a `map[string]resourceEntry` whose entries usually store the get/create/update callbacks directly, with no update callback for create-only resources. `ReleaseLine` is a dispatch exception: its registry entry stores `forResource: releaseLineEntry`, which constructs the callbacks from `spec.owner.componentName` for the owning Component's ReleaseLine endpoints. That owner field is required; dispatch returns an error if it is missing. `applyResource` invokes `forResource` when present before using the resolved entry, without switching on kind.
 
 ```mermaid
 flowchart LR
-    subgraph REG["getResourceRegistry()<br/>registry.go:54"]
-        CS["addClusterScopedResources()<br/>registry.go:63<br/>11 kinds"]
-        NS["addNamespacedScopedResources()<br/>registry.go:341<br/>25 kinds"]
+    subgraph REG["getResourceRegistry()<br/>registry.go:59<br/>41 kinds total"]
+        CS["addClusterScopedResources()<br/>registry.go:67<br/>12 kinds"]
+        NS["addNamespacedScopedResources()<br/>registry.go:370<br/>29 kinds"]
     end
 
-    ENTRY["resourceEntry<br/>registry.go:47"]
+    ENTRY["resourceEntry<br/>registry.go:48"]
     ENTRY --> SC["scope: scopeCluster<br/>or scopeNamespaced"]
     ENTRY --> CAP["capability: capCreateAndUpdate<br/>or capCreateOnly"]
     ENTRY --> G["getFn<br/>(ctx, c, ns, name) → statusCode"]
     ENTRY --> CR["createFn<br/>(ctx, c, ns, body) → statusCode, body"]
     ENTRY --> UP["updateFn<br/>nil when capCreateOnly<br/>registry.go:52"]
+    ENTRY --> FR["forResource: releaseLineEntry<br/>ReleaseLine only<br/>requires spec.owner.componentName"]
+    FR -->|builds per-resource callbacks| G & CR & UP
 
     CS --> ENTRY
     NS --> ENTRY
     G & CR & UP -.->|dispatched by| AR["applyResource()"]
 ```
 
-### Cluster-scoped kinds (11) — `registry.go:63-340`
+### Cluster-scoped kinds (12) — `registry.go:67-367`
 
 `Namespace`, `ClusterComponentType`, `ClusterTrait`, `ClusterWorkflowPlane`,
 `ClusterWorkflow`, `ClusterDataPlane`, `ClusterObservabilityPlane`,
-`ClusterAuthzRole`, `ClusterAuthzRoleBinding`, `ClusterResourceType`,
+`ClusterAuthzRole`, `ClusterAuthzRoleBinding`, `ClusterResourceType`, `ClusterEndpointType`,
 `ClusterProjectType`
 
-All three of scope, capability, and the `ns` argument are ignored for these; the
-closures take `_` for the namespace parameter.
+These callbacks ignore the `ns` argument (their closures take `_` for it). Scope and capability still govern namespace handling and create/update behavior in `applyResource`.
 
-### Namespaced kinds (25) — `registry.go:341-946`
+### Namespaced kinds (29) — `registry.go:370-1053`
 
-`Project`, `Component`, `ComponentType`, `Environment`, `DataPlane`,
+`Project`, `Component`, `ReleaseLine`, `ComponentType`, `Environment`, `DataPlane`,
 `WorkflowPlane`, `ObservabilityPlane`, `DeploymentPipeline`, `Trait`,
 `SecretReference`, `Workflow`, `Workload`, `ComponentRelease`, `ReleaseBinding`,
 `ObservabilityAlertsNotificationChannel`, `AuthzRole`, `AuthzRoleBinding`,
 `ResourceType`, `ProjectType`, `Resource`, `ResourceReleaseBinding`,
-`ProjectReleaseBinding`, `WorkflowRun`, `ResourceRelease`, `ProjectRelease`
+`ProjectReleaseBinding`, `EndpointType`, `Endpoint`, `EndpointReleaseBinding`,
+`WorkflowRun`, `ResourceRelease`, `ProjectRelease`
 
 ### Create-only kinds (4)
 
@@ -330,14 +334,14 @@ No edit to `applyResource()`, `Apply()`, or `cmd.go` is required.
 
 ```mermaid
 flowchart TD
-    A["loop finished"] --> B["applied := totalResources - len(errs)<br/>apply.go:80"]
-    B --> C["for each e in errs: print 'Error: e'<br/>apply.go:82"]
-    C --> D{"len(errs) > 0?"}
-    D -- yes --> E["print 'Applied N resource(s) from M file(s) with K error(s)'<br/>apply.go:87"]
-    E --> F["return error 'apply completed with K error(s)'<br/>apply.go:89"]
+    A["loop finished"] --> B["use accumulated applied count<br/>incremented only for nil applyResource results<br/>warnings tracked separately"]
+    B --> W["for each warning: print 'Warning: w'"]
+    W --> C["for each e in errs: print 'Error: e'"]
+    C --> S["print 'Applied N resource(s) from M file(s)'<br/>append error and warning counts when present"]
+    S --> D{"len(errs) > 0?"}
+    D -- yes --> F["return error 'apply completed with K error(s)'"]
     F --> G["main() prints 'Error: ...' and os.Exit(1)<br/>cmd/occ/main.go:60"]
-    D -- no --> H["print 'Applied N resource(s) from M file(s)'<br/>apply.go:92"]
-    H --> I["return nil → exit 0"]
+    D -- no --> I["return nil → exit 0<br/>warnings alone do not fail apply"]
 
     classDef fail fill:#ffe0e0,stroke:#c00;
     class F,G fail;
@@ -350,10 +354,7 @@ Two consequences worth knowing:
 - **Partial success is the norm on failure.** `apply` applies everything it can,
   then reports the errors at the end. Exit code 1 does *not* mean nothing was
   applied.
-- **`applied` is computed as `totalResources - len(errs)`** (apply.go:80), and
-  `errs` holds one entry per failed resource. This arithmetic is correct only
-  because every append site corresponds to exactly one resource — worth keeping in
-  mind if you add a code path that can append twice.
+- **`applied` increments only when `applyResource` returns `nil`.** Warnings, including existing create-only resources, are recorded separately and do not increment it. Resource failures add one error per failed resource; read and parse failures add one error per failed file, regardless of how many resources that file contains.
 
 Example output:
 
@@ -383,20 +384,21 @@ Applied 3 resource(s) from 1 file(s)
 | 10 | `parseYAMLResources()` | `internal/occ/cmd/apply/apply.go:308` | multi-document YAML → `[]map[string]interface{}` |
 | 11 | `resolveDefaultNamespace()` | `internal/occ/cmd/apply/apply.go:232` | namespace from `occ config` context |
 | 12 | `config.GetCurrentContext()` | `internal/occ/cmd/config/config.go:586` | reads `~/.openchoreo/config` |
-| 13 | `getResourceRegistry()` | `internal/occ/cmd/apply/registry.go:54` | builds the 36-kind table |
-| 14 | `addClusterScopedResources()` | `internal/occ/cmd/apply/registry.go:63` | 11 cluster-scoped kinds |
-| 15 | `addNamespacedScopedResources()` | `internal/occ/cmd/apply/registry.go:341` | 25 namespaced kinds |
+| 13 | `getResourceRegistry()` | `internal/riti/cmd/apply/registry.go:59` | builds the 41-kind table |
+| 14 | `addClusterScopedResources()` | `internal/riti/cmd/apply/registry.go:67` | 12 cluster-scoped kinds |
+| 15 | `addNamespacedScopedResources()` | `internal/riti/cmd/apply/registry.go:370` | 29 namespaced kinds |
 | 16 | `supportedKinds()` | `internal/occ/cmd/apply/registry.go:947` | sorted kind list for the error message |
 | 17 | `applyResource()` | `internal/occ/cmd/apply/apply.go:130` | guard ladder + get/create/update |
 | 18 | `extractResourceInfo()` | `internal/occ/cmd/apply/apply.go:97` | pulls kind/apiVersion/name/namespace |
 | 19 | `stripKindAndAPIVersion()` | `internal/occ/cmd/apply/apply.go:123` | deletes both keys, marshals to JSON |
 | 20 | `parseErrorBody()` | `internal/occ/cmd/apply/apply.go:215` | `gen.ErrorResponse` → message, 200-char fallback |
-| 21 | `resourceEntry` | `internal/occ/cmd/apply/registry.go:47` | scope + capability + 3 function pointers |
+| 21 | `resourceEntry` | `internal/riti/cmd/apply/registry.go:48` | scope + capability + callbacks or `forResource` |
 | 22 | `readOnlyKinds` | `internal/occ/cmd/apply/registry.go:35` | `RenderedRelease` rejection set |
 | 23 | `(*Handler).CreateProject()` | `internal/openchoreo-api/api/handlers/projects.go:49` | server create handler |
 | 24 | `(*Handler).UpdateProject()` | `internal/openchoreo-api/api/handlers/projects.go:124` | server update handler |
 | 25 | `projectServiceWithAuthz` | `internal/openchoreo-api/services/project/service_authz.go` | `ActionCreateProject` / `ActionUpdateProject` checks |
 | 26 | `projectService` | `internal/openchoreo-api/services/project/service.go` | controller-runtime `Create` / `Update` |
+| 27 | `releaseLineEntry()` | `internal/riti/cmd/apply/registry.go:1067` | builds ReleaseLine callbacks using required `spec.owner.componentName` |
 
 ---
 
