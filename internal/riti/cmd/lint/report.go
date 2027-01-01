@@ -365,11 +365,41 @@ func (r ValidationReport) WriteText(stdout, stderr io.Writer) error {
 	return r.writeText(stdout, stderr, false, true)
 }
 
-func (r ValidationReport) writeText(stdout, stderr io.Writer, quiet, detailed bool) error {
+// textReportWriter records the first error across both report streams and
+// prevents further writes after it, including writes made by text helpers.
+type textReportWriter struct {
+	writer io.Writer
+	err    *error
+}
+
+func (w textReportWriter) Write(data []byte) (int, error) {
+	if *w.err != nil {
+		return 0, *w.err
+	}
+	n, err := w.writer.Write(data)
+	if err == nil && n < len(data) {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
+		*w.err = err
+	}
+	return n, err
+}
+
+func (r ValidationReport) writeText(stdout, stderr io.Writer, quiet, detailed bool) (err error) {
 	totals := r.totals()
 	if quiet && totals.errors == 0 {
 		return nil
 	}
+
+	var writeErr error
+	stdout = textReportWriter{writer: stdout, err: &writeErr}
+	stderr = textReportWriter{writer: stderr, err: &writeErr}
+	defer func() {
+		if writeErr != nil {
+			err = fmt.Errorf("writing text validation report: %w", writeErr)
+		}
+	}()
 
 	yamlFindings := r.yamlFindings()
 	if r.problem != nil {
