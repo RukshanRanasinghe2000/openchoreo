@@ -244,7 +244,7 @@ jobs:
     # Without always() this job is skipped when a needed job fails, and a
     # skipped required check counts as passed.
     if: always()
-    needs: [ lint, gen-check, test, build, agent-tests, package-helm ]
+    needs: [ templates, lint, gen-check, test, build, agent-tests, package-helm ]
     steps:
       - name: Fail if any needed job failed or was cancelled
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
