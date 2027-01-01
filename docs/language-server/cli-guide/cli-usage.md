@@ -6,7 +6,11 @@ Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-val
 
 ## Quick start
 
-From a terminal where `riti` is installed:
+From a terminal where `riti` is installed, configure the intended OpenRiti control plane before logging in. A fresh installation defaults to `http://localhost:8080`. If your control plane is elsewhere, set `OPENRITI_API_ENDPOINT` to its URL before the first login creates the initial context.
+
+For an existing configuration, select a context with `riti config context use <context-name>` or update its control-plane URL with `riti config controlplane update <controlplane-name> --url <control-plane-url>`. The environment variable supplies the initial default; it does not replace a stored context's URL.
+
+Then log in and validate the current directory:
 
 ```sh
 riti login
@@ -25,7 +29,7 @@ Use `./riti` if the executable is in your current directory, or its absolute pat
 
 Validation requires the existing CLI authentication. Run `riti login` first when security is enabled. The CLI refreshes expired credentials when possible; if it cannot authenticate, it stops validation and asks you to log in. It does not open the login flow automatically.
 
-Use `riti login --help` for connection and login options. Existing security-disabled control planes follow the normal CLI policy. Help does not require a validation login.
+Use `riti login --help` for login options; configure the control-plane endpoint through the environment or context settings described above. Existing security-disabled control planes follow the normal CLI policy. Help does not require a validation login.
 
 ## Command reference
 
@@ -68,7 +72,9 @@ riti lint --recursive ./directory
 
 Directory validation is recursive by default. Run `riti lint` or `riti lint .` to scan the current directory. Use `--batch` to stay at the top level. Pass one target per invocation.
 
-Folder discovery selects `.yaml` and `.yml` files declaring an OpenRiti `apiVersion`, such as `openriti.dev/v1alpha1`. Legacy `openchoreo.dev/v1alpha1` declarations are also supported. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without a supported API declaration fails validation.
+Folder discovery selects `.yaml` and `.yml` files with a recognized OpenRiti `apiVersion` declaration, such as `openriti.dev/v1alpha1`. Legacy `openchoreo.dev/v1alpha1` declarations are also supported. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without a recognized API declaration fails validation.
+
+Discovery is line-based: `apiVersion:` must start a YAML line after optional indentation. Valid flow-style documents such as `{apiVersion: openriti.dev/v1alpha1, kind: Project}` may be skipped, allowing a folder scan to succeed without validating them. Use a block-style line such as `apiVersion: openriti.dev/v1alpha1` so discovery recognizes the file.
 
 ### Reference and dependency scope
 
@@ -143,7 +149,7 @@ riti lint ./directory -ojson > lint-report.json
 
 ## Render Kubernetes manifests locally
 
-`riti lint template` validates local inputs and runs the Component renderer after authentication. Run `riti login` first when security is enabled. Validation and rendering use local files and require no Kubernetes cluster connection. It writes the generated Kubernetes manifests as a multi-document YAML stream. Each manifest starts with a `# Source:` comment naming the Component YAML file relative to the scanned directory. For single-file input, the comment shows the filename. `riti lint -oyaml` writes a validation report in YAML.
+`riti lint template` validates local inputs and runs the Component renderer after authentication. Run `riti login` first when security is enabled. Validation and rendering use local files and require no Kubernetes cluster connection. It writes the generated Kubernetes manifests as a multi-document YAML stream. Each manifest starts with a `# Source:` comment naming the Component YAML file relative to the scanned directory. For single-file input, the comment shows the filename. `riti lint . -oyaml` writes a validation report for the current directory in YAML.
 
 ```sh
 riti lint template
@@ -316,7 +322,9 @@ This table lists common codes. Schema paths and rendering codes depend on the re
 riti apply -f ./directory/project.yaml
 ```
 
-`riti apply` validates the file before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
+`riti apply` runs local lint preflight for regular local files with a recognized OpenRiti or legacy OpenChoreo API declaration before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
+
+Local lint preflight is skipped for directories, stdin (`-`), HTTP(S) URLs, other non-regular inputs, and regular files without a recognized API declaration. For example, `riti apply -f manifests/` does not lint the directory. Run `riti lint ./manifests/` separately before applying it. To lint streamed or remote YAML, save it to a regular local file with a recognized API declaration and run `riti lint <file>` before applying it.
 
 ### Skip the local lint preflight
 

@@ -147,8 +147,8 @@ Important behaviours here:
 - **Remote URLs are first-class.** A `http://` / `https://` path bypasses
   `os.Stat` entirely and is downloaded with `http.DefaultClient` (apply.go:280).
   The `#nosec G107` annotation is there because this is intentional.
-- **Documents without `kind` are skipped silently** (apply.go:320) — a `ConfigMap`
-  mixed into a multi-doc YAML file will not be applied and will not be reported.
+- **Empty documents and documents with missing or null `kind` are skipped silently during apply parsing** (`parseYAMLResources`, apply.go:400-403).
+- **A `ConfigMap` is retained by the parser because it has a `kind`.** If it reaches `applyResource`, its `apiVersion: v1` fails the API-group check. `Apply` reports the error and returns a nonzero status, while other resources may still apply.
 - **Errors accumulate, they do not abort.** A failed read or parse is appended to
   `errs` and the loop `continue`s to the next file (apply.go:62, 68).
 
@@ -170,8 +170,10 @@ flowchart TD
 
     C --> D{"readOnlyKinds[kind]?<br/>registry.go:35 — only 'RenderedRelease'"}
     D -- yes --> X3["ERR: kind is read-only, not supported by apply"]
-    D -- no --> E{"apiVersion set and<br/>does NOT contain<br/>'openchoreo.dev'?"}
-    E -- yes --> X4["ERR: unsupported apiVersion"]
+    D -- no --> E{"apiVersion set and<br/>does NOT contain<br/>'openriti.dev'?"}
+    E -- yes --> E1{"kind == Namespace and<br/>apiVersion == v1 and<br/>label openriti.dev/control-plane == 'true'?"}
+    E1 -- no --> X4["ERR: unsupported apiVersion"]
+    E1 -- yes --> F
     E -- no --> F{"registry[kind] exists?<br/>36 kinds"}
     F -- no --> X5["ERR: unsupported kind<br/>(lists all supported kinds)"]
     F -- yes --> G["entry := registry[kind]<br/>scope + capability + 3 funcs"]
@@ -189,7 +191,7 @@ flowchart TD
     J --> K{"status code?"}
 
     K -->|"200 OK<br/>exists"| L{"entry.capability<br/>== capCreateOnly?"}
-    L -- yes --> X7["ERR: already exists and cannot be updated<br/>(create-only resource)"]
+    L -- yes --> W7["WARN: already exists; skip update<br/>(create-only resource)"]
     L -- no --> M["entry.update(ctx, c, ns, name, body)"]
     M --> M1{"code == 200?"}
     M1 -- no --> X8["ERR: update failed: parseErrorBody()"]
@@ -204,10 +206,13 @@ flowchart TD
 
     N --> Q([return nil])
     P --> Q
-    X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 --> Y([return err])
+    W7 --> W([return applyWarning])
+    X1 & X2 & X3 & X4 & X5 & X6 & X8 & X9 & X10 --> Y([return err])
 
     classDef fail fill:#ffe0e0,stroke:#c00;
-    class X1,X2,X3,X4,X5,X6,X7,X8,X9,X10 fail;
+    class X1,X2,X3,X4,X5,X6,X8,X9,X10 fail;
+    classDef warning fill:#fff3cd,stroke:#b8860b;
+    class W7,W warning;
     classDef ok fill:#e0ffe0,stroke:#0a0;
     class N,P ok;
 ```
@@ -299,11 +304,7 @@ closures take `_` for the namespace parameter.
 `ComponentRelease` (registry.go:642), `WorkflowRun` (registry.go:888),
 `ResourceRelease` (registry.go:907), `ProjectRelease` (registry.go:926)
 
-These declare `capability: capCreateOnly` and have **no `update` closure at all**
-(`update` is nil, registry.go:52). Applying one twice gives you
-`projectrelease/default-6d675ddbf6: resource already exists and cannot be updated
-(create-only resource)` — the `capCreateOnly` check at apply.go:184 fires before the
-nil dereference could happen.
+These declare `capability: capCreateOnly` and have **no `update` closure at all** (`update` is nil, registry.go:52). Applying an existing resource produces a warning such as `Warning: projectrelease/default-6d675ddbf6: resource already exists and cannot be updated (create-only resource)`. The `capCreateOnly` check at apply.go:241 returns `applyWarning` before calling the update closure. `Apply` records this warning separately and skips the update. This warning alone leaves `Apply` successful (exit status 0), so it does not fail a CI job; other errors can still cause failure.
 
 ### Read-only kinds (1)
 
@@ -412,26 +413,24 @@ flowchart TB
     end
 
     subgraph LINT["occ lint"]
-        C1["NormalizeArgs"] --> C2["local file walk"] --> C3["JSON schema validate"] --> C4["stdout report"]
+        C1["NormalizeArgs"] --> C0["RequireLogin()<br/>OIDC discovery / credential checks"] --> C2["local file walk"] --> C3["JSON schema validate"] --> C4["stdout report"]
     end
 
     PROJ & APPLY --> X["HTTP + Bearer token<br/>openchoreo-api"]
-    LINT --> Y["no network, no auth"]
+    LINT --> Y["local validation<br/>authentication may use network"]
 ```
 
 | Concern | `project list/get` | `apply` | `lint` |
 |---|---|---|---|
 | Input | flag + positional args | YAML file / directory / URL | YAML file / directory |
 | Dispatch | static method call | table of function pointers, keyed by `kind` | schema-driven rules |
-| Network | yes | yes | **no** |
-| Auth | `RequireLogin()` | `RequireLogin()` | none |
+| Network | yes | yes | validation is local; authentication may request OIDC configuration or refresh tokens |
+| Auth | `RequireLogin()` | `RequireLogin()` | `RequireLogin()` |
 | Multi-doc YAML | n/a | yes (`yaml.Decoder` loop) | yes |
 | Partial success | n/a | yes, errors accumulate | n/a |
-| Auto-fix | no | no | `-fix` / `-dry-run` |
+| Auto-fix | no | no | `--fix`; ordinary linting leaves files unchanged |
 | Exit codes | 0 / 1 | 0 / 1 | 0 clean, 1 findings, 2 usage |
 
-The three commands share only `main()` and the context bootstrap. `lint` skips the
-client, the server and auth entirely, which is why
-`config.ShouldSkipContextBootstrap()` exists in `cmd/occ/main.go:32` — without it,
-validating a local file would create a `~/.openchoreo/config` on a machine that has
-never logged in.
+`lint` validates local files but requires normal CLI authentication through `RequireLogin()`. Configure the intended control plane and context, then run `riti login` when security is enabled. Authentication may request the control plane's OIDC configuration or refresh an expired token before validation begins.
+
+`config.ShouldSkipContextBootstrap()` in `cmd/riti/main.go` prevents lint from automatically creating a context or applying context defaults; it does not bypass authentication. Ordinary linting leaves source files unchanged. Use `riti lint <path> --fix` to apply supported repairs.
