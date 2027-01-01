@@ -324,6 +324,8 @@ riti apply -f ./directory/project.yaml
 
 `riti apply` runs local lint preflight for regular local files with a recognized OpenRiti or legacy OpenChoreo API declaration before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
 
+Preflight linting accepts legacy `openchoreo.dev` declarations, but apply rejects those resources with `unsupported apiVersion`. Change the API group to `openriti.dev` before applying them; passing lint does not make a legacy declaration eligible for apply.
+
 Local lint preflight is skipped for directories, stdin (`-`), HTTP(S) URLs, other non-regular inputs, and regular files without a recognized API declaration. For example, `riti apply -f manifests/` does not lint the directory. Run `riti lint ./manifests/` separately before applying it. To lint streamed or remote YAML, save it to a regular local file with a recognized API declaration and run `riti lint <file>` before applying it.
 
 ### Skip the local lint preflight
