@@ -457,15 +457,19 @@ func fixFile(path string, original []byte, cfg fixConfig) (fixed []byte, applied
 	return res.Data, res.Applied, res.Skipped, wrote, nil
 }
 
-// writeFileAtomic writes content to path through a temporary file in the same
-// directory, so an interrupted run cannot leave a half-written YAML file, and
-// keeps the original file mode.
+// writeFileAtomic resolves symlinks and atomically repairs the resolved target.
+// The temporary file is created in the target directory so replacement stays on
+// the same filesystem. The target's permissions and input symlinks are preserved.
 func writeFileAtomic(path string, content []byte) error {
-	info, err := os.Stat(path)
+	resolvedPath, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".riti-fix-*.tmp")
+	info, err := os.Stat(resolvedPath)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(resolvedPath), ".riti-fix-*.tmp")
 	if err != nil {
 		return err
 	}
@@ -482,7 +486,7 @@ func writeFileAtomic(path string, content []byte) error {
 	if err := os.Chmod(tmpName, info.Mode().Perm()); err != nil {
 		return err
 	}
-	return os.Rename(tmpName, path)
+	return os.Rename(tmpName, resolvedPath)
 }
 
 // buildNamesForFile builds a workspace resource-name index for the whole repo
