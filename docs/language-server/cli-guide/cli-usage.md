@@ -1,53 +1,53 @@
-# OpenChoreo linter CLI guide
+# OpenRiti linter CLI guide
 
-Use `occ lint` to check OpenChoreo YAML before applying it or submitting a pull request. It checks resource schemas, references, and supported CEL expressions, can repair common typos, and can run pre-render and post-render validation.
-The linter is part of the `occ` executable. No separate linter or language-server process is needed.
+Use `riti lint` to check OpenRiti YAML before applying it or submitting a pull request. It checks resource schemas, references, and supported CEL expressions, can repair common typos, and can run pre-render and post-render validation.
+The linter is part of the `riti` executable. No separate linter or language-server process is needed.
 Jump to: [commands](#command-reference), [file/folder scope](#choose-what-to-validate), [flags](#validation-options), [rendering checks](#pre-render-and-post-render-validation), [rendered manifests](#render-kubernetes-manifests-locally), [repairs](#repair-common-mistakes), [output](#read-validation-results), [CI](#exit-codes-and-ci), [suppressions](#suppress-a-document-diagnostic), or [troubleshooting](#troubleshooting).
 
 ## Quick start
 
-From a terminal where `occ` is installed:
+From a terminal where `riti` is installed:
 
 ```sh
-occ login
-occ lint
+riti login
+riti lint
 ```
 
 This scans the current directory and its subdirectories. Pass a folder to scan it instead, or pass a file to validate it directly:
 
 ```sh
-occ lint ./directory/component.yaml
+riti lint ./directory/component.yaml
 ```
 
-Use `./occ` if the executable is in your current directory, or its absolute path for a custom build. On Windows, the executable is `occ.exe`. Quote paths containing spaces, for example `occ lint "./my directory/component.yaml"`.
+Use `./riti` if the executable is in your current directory, or its absolute path for a custom build. On Windows, the executable is `riti.exe`. Quote paths containing spaces, for example `riti lint "./my directory/component.yaml"`.
 
 ### Authentication
 
-Validation requires the existing CLI authentication. Run `occ login` first when security is enabled. The CLI refreshes expired credentials when possible; if it cannot authenticate, it stops validation and asks you to log in. It does not open the login flow automatically.
+Validation requires the existing CLI authentication. Run `riti login` first when security is enabled. The CLI refreshes expired credentials when possible; if it cannot authenticate, it stops validation and asks you to log in. It does not open the login flow automatically.
 
-Use `occ login --help` for connection and login options. Existing security-disabled control planes follow the normal CLI policy. Help does not require a validation login.
+Use `riti login --help` for connection and login options. Existing security-disabled control planes follow the normal CLI policy. Help does not require a validation login.
 
 ## Command reference
 
 | Command | Purpose |
 | --- | --- |
-| `occ lint` | Recursively validate the current directory. |
-| `occ lint <folder>` | Recursively validate the specified directory. |
-| `occ lint <file>` | Validate one file. |
-| `occ lint --batch <folder>` | Validate YAML directly inside a folder. |
-| `occ lint --recursive <folder>` | Validate YAML in a folder and all subfolders. |
-| `occ lint template [file\|folder]` | Render local Components as Kubernetes YAML. |
-| `occ lint --help` or `occ lint help` | Show validation options. |
+| `riti lint` | Recursively validate the current directory. |
+| `riti lint <folder>` | Recursively validate the specified directory. |
+| `riti lint <file>` | Validate one file. |
+| `riti lint --batch <folder>` | Validate YAML directly inside a folder. |
+| `riti lint --recursive <folder>` | Validate YAML in a folder and all subfolders. |
+| `riti lint template [file\|folder]` | Render local Components as Kubernetes YAML. |
+| `riti lint --help` or `riti lint help` | Show validation options. |
 
-`occ lint --help`, `occ lint -h`, and `occ lint --h` also show the overview. Use `occ version` for the installed CLI version.
-There is no `occ lint config`, `occ lint render`, or `occ lint completion` command.
+`riti lint --help`, `riti lint -h`, and `riti lint --h` also show the overview. Use `riti version` for the installed CLI version.
+There is no `riti lint config`, `riti lint render`, or `riti lint completion` command.
 
 ## Choose what to validate
 
 ### One file
 
 ```sh
-occ lint ./directory/component.yaml
+riti lint ./directory/component.yaml
 ```
 
 Multi-document YAML files using `---` are supported. Normal validation reads files from disk; save editor changes before running the CLI.
@@ -55,26 +55,26 @@ Multi-document YAML files using `---` are supported. Normal validation reads fil
 ### A folder without subfolders
 
 ```sh
-occ lint --batch ./directory
+riti lint --batch ./directory
 # Short form:
-occ lint -b ./directory
+riti lint -b ./directory
 ```
 
 ### A folder and all subfolders
 
 ```sh
-occ lint --recursive ./directory
+riti lint --recursive ./directory
 ```
 
-Directory validation is recursive by default. Run `occ lint` or `occ lint .` to scan the current directory. Use `--batch` to stay at the top level. Pass one target per invocation.
+Directory validation is recursive by default. Run `riti lint` or `riti lint .` to scan the current directory. Use `--batch` to stay at the top level. Pass one target per invocation.
 
-Folder discovery selects `.yaml` and `.yml` files declaring an OpenChoreo `apiVersion`, such as `openchoreo.dev/v1alpha1`. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without an OpenChoreo API declaration fails validation.
+Folder discovery selects `.yaml` and `.yml` files declaring an OpenRiti `apiVersion`, such as `openriti.dev/v1alpha1`. Legacy `openchoreo.dev/v1alpha1` declarations are also supported. Other files are skipped. An empty scan succeeds, so check your target path if you expected findings. An explicitly named file without a supported API declaration fails validation.
 
 ### Reference and dependency scope
 
 | Mode | Resource-name lookup | Referenced parameter/environment-config schemas and runtime validation inputs |
 | --- | --- | --- |
-| One file | Recursively searches the containing Git repository; outside Git, lookup can extend to the filesystem root. | Uses OpenChoreo YAML directly in the file's directory. |
+| One file | Recursively searches the containing Git repository; outside Git, lookup can extend to the filesystem root. | Uses OpenRiti YAML directly in the file's directory. |
 | `--batch` | YAML directly in the selected directory. | Uses that same directory's selected files. |
 | `--recursive` | YAML throughout the selected directory tree. | Uses that same tree's selected files. |
 
@@ -106,10 +106,10 @@ The single-dash long forms `-fix`, `-no-color`, and `-template-version` are also
 Examples:
 
 ```sh
-occ lint --recursive --parallel 4 ./directory
-occ lint -q
-occ lint --quiet --no-color ./directory
-occ lint --recursive --verbose ./directory
+riti lint --recursive --parallel 4 ./directory
+riti lint -q
+riti lint --quiet --no-color ./directory
+riti lint --recursive --verbose ./directory
 ```
 
 ## Pre-render and post-render validation
@@ -118,42 +118,42 @@ Document checks include required fields, types, unknown fields, supported refere
 
 Pre-render checks validate concrete resource inputs and cross-resource rules using the definitions available in the selected files. They run by default in folder and single-file validation in every output format.
 
-Folder scans also render the discovered resources and evaluate their post-render rules by default. This applies to both recursive and batch scans, including bare `occ lint` in the current directory.
+Folder scans also render the discovered resources and evaluate their post-render rules by default. This applies to both recursive and batch scans, including bare `riti lint` in the current directory.
 
 If the renderer encounters a rule failure already reported during pre-render validation, the report shows it once under pre-render validation. The post-render section still reports failures found only during rendering or in the generated resources.
 
 ```sh
-occ lint ./directory
-occ lint -b ./directory
+riti lint ./directory
+riti lint -b ./directory
 ```
 
-To run document and pre-render checks without rendering, use `occ lint ./directory --run-render-validation=skip` or `occ lint ./directory -rv=skip`. For a single file, add `--render` to run post-render checks.
+To run document and pre-render checks without rendering, use `riti lint ./directory --run-render-validation=skip` or `riti lint ./directory -rv=skip`. For a single file, add `--render` to run post-render checks.
 
 For example, a platform rule can reject a replica count above its allowed maximum before rendering, or a privileged container after rendering. The actual policies depend on the resource definitions; these examples are not universal defaults. Rendering validation checks the generated resources; it does not apply them.
 
 Include the necessary Component, Workload, type, and Trait definitions in the scan. Missing dependencies can cause rendering errors, such as `no Workload for Component ... was found in the active directory`.
 
-For a single-file invocation with `--render`, the linter uses OpenChoreo YAML siblings in the same directory to assemble the rendering bundle. For files distributed across subfolders, use `--recursive` on their common parent instead.
+For a single-file invocation with `--render`, the linter uses OpenRiti YAML siblings in the same directory to assemble the rendering bundle. For files distributed across subfolders, use `--recursive` on their common parent instead.
 
 To save render findings as a structured report:
 
 ```sh
-occ lint ./directory -ojson > lint-report.json
+riti lint ./directory -ojson > lint-report.json
 ```
 
 ## Render Kubernetes manifests locally
 
-`occ lint template` validates local inputs and runs the Component renderer after authentication. Run `occ login` first when security is enabled. Validation and rendering use local files and require no Kubernetes cluster connection. It writes the generated Kubernetes manifests as a multi-document YAML stream. Each manifest starts with a `# Source:` comment naming the Component YAML file relative to the scanned directory. For single-file input, the comment shows the filename. `occ lint -oyaml` writes a validation report in YAML.
+`riti lint template` validates local inputs and runs the Component renderer after authentication. Run `riti login` first when security is enabled. Validation and rendering use local files and require no Kubernetes cluster connection. It writes the generated Kubernetes manifests as a multi-document YAML stream. Each manifest starts with a `# Source:` comment naming the Component YAML file relative to the scanned directory. For single-file input, the comment shows the filename. `riti lint -oyaml` writes a validation report in YAML.
 
 ```sh
-occ lint template
-occ lint template ./directory > rendered.yaml
-occ lint template ./component.yaml
-occ lint template ./directory --environment development
-occ lint template ./directory --project doclet --namespace default --environment development
+riti lint template
+riti lint template ./directory > rendered.yaml
+riti lint template ./component.yaml
+riti lint template ./directory --environment development
+riti lint template ./directory --project doclet --namespace default --environment development
 ```
 
-With no target, the command recursively scans the current directory. A directory renders all selected Components in its tree. A file renders the Components declared in that file and checks relevant YAML in the same directory for dependencies. Before filtering by environment, the command applies the same YAML, schema, and pre-render checks used by `occ lint` to the input scope. Include the Workloads, types, Traits, and any environment resources needed for rendering. The renderer resolves namespaced resources within each Component's namespace and can use cluster-scoped definitions from the scan. It uses local metadata defaults when cluster values are unavailable.
+With no target, the command recursively scans the current directory. A directory renders all selected Components in its tree. A file renders the Components declared in that file and checks relevant YAML in the same directory for dependencies. Before filtering by environment, the command applies the same YAML, schema, and pre-render checks used by `riti lint` to the input scope. Include the Workloads, types, Traits, and any environment resources needed for rendering. The renderer resolves namespaced resources within each Component's namespace and can use cluster-scoped definitions from the scan. It uses local metadata defaults when cluster values are unavailable.
 
 When a Component has one ReleaseBinding, the command uses it. When it has several, pass `--environment` to select a binding. With that flag, the command renders only Components bound to the named environment. No matches or multiple matches for one Component cause an error. Use `--project` and `--namespace` together to render only that project’s Components. The scan still validates its full input directory and makes shared dependencies available.
 
@@ -164,8 +164,8 @@ Validation diagnostics go to stderr. Warnings allow rendering to continue. Succe
 Apply repairs to a file or directory:
 
 ```sh
-occ lint --fix ./directory/component.yaml
-occ lint --recursive --fix ./directory
+riti lint --fix ./directory/component.yaml
+riti lint --recursive --fix ./directory
 ```
 
 `--fix` can correct unambiguous misspelled field names, resource kinds, and schema-defined enum values. It also removes trailing whitespace, normalizes CRLF line endings to LF, collapses repeated blank lines, and normalizes the final newline while protecting block-scalar content.
@@ -189,8 +189,8 @@ Text, JSON, and YAML show the same validation findings. Choose one output option
 Use `--otext` to select human-readable output explicitly:
 
 ```sh
-occ lint ./directory/component.yaml --otext
-occ lint ./directory --otext
+riti lint ./directory/component.yaml --otext
+riti lint ./directory --otext
 ```
 
 Text output groups findings by validation phase. It shows the file name and 1-based line number when available. YAML findings show the message on the same line as the location. A misspelled field can include a hint below the message when there is a single close schema match and that field is absent from the mapping. Pre-render and post-render findings put both messages and hints below the location.
@@ -221,15 +221,15 @@ Render findings show the rule definition and affected input when those locations
 ### JSON and YAML output
 
 ```sh
-occ lint ./directory/component.yaml -ojson
-occ lint ./directory --output json
-occ lint -o yaml ./directory/component.yaml
-occ lint ./directory -oyaml
+riti lint ./directory/component.yaml -ojson
+riti lint ./directory --output json
+riti lint -o yaml ./directory/component.yaml
+riti lint ./directory -oyaml
 ```
 
 Use `-ojson` in place of the retired `-obj` and `--obj` flags.
 
-The report contains `linter_version`, `schema_version`, and `runs`. Each run has the tool name `occ linter` and a `results` array. Each result can contain:
+The report contains `linter_version`, `schema_version`, and `runs`. Each run currently retains the legacy tool name `occ linter` and has a `results` array. Each result can contain:
 
 | Field | Meaning |
 | --- | --- |
@@ -254,15 +254,15 @@ With `--fix`, JSON and YAML include `runs[0].fixes` when repairs are applied. Bo
 Example CI steps, after configuring the intended CLI context and providing login secrets through the runner:
 
 ```sh
-occ login --client-credentials
-occ lint ./directory -ojson > lint-report.json
+riti login --client-credentials
+riti lint ./directory -ojson > lint-report.json
 ```
 
 Let the validation command's nonzero status fail the job and upload the JSON report even when validation fails. For shell steps with several commands, use the CI runner's fail-on-error behavior. Do not add `|| true` if linting should gate the change. Use `-q -ojson` to generate a JSON report only when errors are found.
 
 ## Suppress a document diagnostic
 
-Use the diagnostic code from `--verbose` text output or the `ruleId` in a JSON or YAML report. A line marker applies to the same line as the diagnostic. A file marker applies anywhere in that file.
+Use the diagnostic code from `--verbose` text output or the `ruleId` in a JSON or YAML report. A line marker applies to the same line as the diagnostic. A file marker applies anywhere in that file. `riti lint` currently uses the legacy `occ:ignore` and `occ:ignore-file` comment markers shown below.
 
 ```yaml
 metadata:
@@ -271,7 +271,7 @@ metadata:
 
 ```yaml
 # occ:ignore-file location-not-found
-apiVersion: openchoreo.dev/v1alpha1
+apiVersion: openriti.dev/v1alpha1
 kind: Component
 ```
 
@@ -287,7 +287,7 @@ These are suppression snippets, not complete resource definitions.
 
 Codes can be separated by commas, whitespace, or semicolons; `all` means all codes. Markers must be YAML comments, not text inside a quoted value. Suppressed typo diagnostics are also excluded from corresponding rename repairs.
 
-Suppression does not bypass authentication, file-read/YAML-parse failures, or the initial OpenChoreo-file check. Do not assume these document markers suppress separate bundle-level pre-render/post-render findings. Prefer specific codes over silencing every finding.
+Suppression does not bypass authentication, file-read/YAML-parse failures, or the initial OpenRiti-file check. Do not assume these document markers suppress separate bundle-level pre-render/post-render findings. Prefer specific codes over silencing every finding.
 
 ### Common diagnostic codes
 
@@ -306,27 +306,27 @@ Suppression does not bypass authentication, file-read/YAML-parse failures, or th
 | `cel-unknown-name`, `cel-unknown-function` | Unknown CEL identifier or function. |
 | `cel-schema-invalid`, `cel-env-error` | Problem preparing schema-aware CEL validation. |
 | `missing-<path>`, `empty-<path>`, `invalid-<path>` | Missing, empty, or invalid schema field; the code includes its path. |
-| `not-openchoreo` | Explicitly selected file lacks an OpenChoreo API declaration. |
+| `not-openchoreo` | Explicitly selected file lacks a supported OpenRiti or legacy OpenChoreo API declaration. |
 
 This table lists common codes. Schema paths and rendering codes depend on the resource and rule involved.
 
 ## Validation before applying resources
 
 ```sh
-occ apply -f ./directory/project.yaml
+riti apply -f ./directory/project.yaml
 ```
 
-`occ apply` validates the file before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
+`riti apply` validates the file before submitting resources to the control plane. It displays human-readable diagnostics. Validation errors exit with code 1 and block submission. Warnings allow apply to continue.
 
 ### Skip the local lint preflight
 
-Use `occ apply -f <file-path> --ignore-lint` to skip local lint checks for that apply.
+Use `riti apply -f <file-path> --ignore-lint` to skip local lint checks for that apply.
 
 ```sh
-occ apply -f ./directory/project.yaml --ignore-lint
+riti apply -f ./directory/project.yaml --ignore-lint
 ```
 
-Apply still requires authentication and parses the YAML before submission. The control plane can still reject the resource. To run pre-render and post-render checks separately, use `occ lint <folder>`.
+Apply still requires authentication and parses the YAML before submission. The control plane can still reject the resource. To run pre-render and post-render checks separately, use `riti lint <folder>`.
 
 ## Worked examples with `sample-gitops`
 
@@ -335,7 +335,7 @@ These commands were run from the root of a temporary copy of `sample-gitops`. Th
 ### Validate one file
 
 ```sh
-occ lint ./namespaces/default/projects/doclet/project.yaml
+riti lint ./namespaces/default/projects/doclet/project.yaml
 ```
 
 ```text
@@ -347,7 +347,7 @@ YAML VALIDATION
         Hint: Did you mean "spec"?
 
 Validation failed: 1 error(s), 3 warning(s)
-Hint: try 'occ lint -fix <folder path>'
+Hint: try 'riti lint -fix <folder path>'
 ```
 
 ### Identify and fix a misspelled field
@@ -355,7 +355,7 @@ Hint: try 'occ lint -fix <folder path>'
 In a separate copy of the Project file, change the top-level key from `metadata` to `metadxata`. The linter suggests the correct key. The missing-name error is a consequence of the typo because the name is nested under the misspelled key.
 
 ```sh
-occ lint ./namespaces/default/projects/doclet/project.yaml
+riti lint ./namespaces/default/projects/doclet/project.yaml
 ```
 
 ```text
@@ -367,13 +367,13 @@ YAML VALIDATION
         Hint: Did you mean "metadata"?
 
 Validation failed: 2 error(s), 2 warning(s)
-Hint: try 'occ lint -fix <folder path>'
+Hint: try 'riti lint -fix <folder path>'
 ```
 
 Run `--fix` to apply the suggested rename and normalize the blank lines. The next validation pass confirms the Project is valid.
 
 ```sh
-occ lint --fix ./namespaces/default/projects/doclet/project.yaml
+riti lint --fix ./namespaces/default/projects/doclet/project.yaml
 ```
 
 ```text
@@ -389,7 +389,7 @@ Validation passed: 0 warning(s) (1 file(s) rewritten)
 Scan `namespaces/default` so the validation includes both project resources and platform definitions. This excerpt shows selected findings, the validation summary, and the timing breakdown. The invalid service port appears once under pre-render validation. The NATS replica limit is checked against the generated `Deployment/nats` under post-render validation. The summary is written to stdout and timing is written to stderr. File counts depend on the checkout, and timings vary by run.
 
 ```sh
-occ lint --recursive ./namespaces/default
+riti lint --recursive ./namespaces/default
 ```
 
 ```text
@@ -428,7 +428,7 @@ Total validation time: 179ms (8 workers)
 Pre-render checks still run. Quiet mode suppresses warnings, progress, the summary, and timing output.
 
 ```sh
-occ lint -q --run-render-validation=skip ./namespaces/default
+riti lint -q --run-render-validation=skip ./namespaces/default
 ```
 
 ```text
@@ -451,7 +451,7 @@ PRE-RENDER VALIDATION
 ### Read a JSON report
 
 ```sh
-occ lint ./namespaces/default/projects/doclet/project.yaml -ojson
+riti lint ./namespaces/default/projects/doclet/project.yaml -ojson
 ```
 
 One result from the captured report:
@@ -500,7 +500,7 @@ One result from the captured report:
 The typo causes local preflight to exit with code 1 before submitting the Project. The output includes the diagnostic code, line, and column.
 
 ```sh
-occ apply -f ./namespaces/default/projects/doclet/project.yaml
+riti apply -f ./namespaces/default/projects/doclet/project.yaml
 ```
 
 ```text
@@ -512,19 +512,19 @@ YAML VALIDATION
         Hint: Did you mean "spec"?
 
 Validation failed: 1 error(s), 3 warning(s)
-Hint: try 'occ lint -fix ./namespaces/default/projects/doclet/project.yaml'
+Hint: try 'riti lint -fix ./namespaces/default/projects/doclet/project.yaml'
 ```
 
 ## Troubleshooting
 
 | Problem | What to do |
 | --- | --- |
-| `occ` is not found | Add its directory to `PATH` or use the executable's absolute path. |
-| Authentication is required | Run `occ login` with the same executable and intended context. |
+| `riti` is not found | Add its directory to `PATH` or use the executable's absolute path. |
+| Authentication is required | Run `riti login` with the same executable and intended context. |
 | Folder needs `-b` or `-recursive` | Use `--batch` for one directory or `--recursive` for a tree. |
-| No YAML files were found | Check the path, file extensions, and OpenChoreo `apiVersion` declarations. |
+| No YAML files were found | Check the path, file extensions, and OpenRiti `apiVersion` declarations. |
 | A reference exists but is reported missing | Include its local definition in the lookup scope; CLI linting does not consume the extension's cluster feeds. |
 | Rendering cannot find a Workload or type | Scan a common parent containing the Component and its definitions/dependencies. |
-| A template version is unavailable | Use a matching `occ` binary or remove the explicit `--template-version` flag to use the configured/default version. |
+| A template version is unavailable | Use a matching `riti` binary or remove the explicit `--template-version` flag to use the configured/default version. |
 | JSON report is empty | Check stderr and the exit status for a failure before validation started. |
 | Results differ from VS Code | Save files and compare template versions, dependency scope, cluster feeds, and whether rendering checks were enabled. |
