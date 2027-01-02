@@ -4,11 +4,13 @@
 package main
 
 import (
+	"encoding/json"
 	"io"
 	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -104,6 +106,7 @@ func TestReleaseIntegration(t *testing.T) {
 		}
 		binary = executable
 	}
+	checkReleaseLinterInventory(t, demo, snapshotPath, binary)
 	smokeReleaseBinary(t, binary, generatedKind)
 	after, err := inventory(filepath.Join(c.root, "tools", "language-server", "templates"))
 	if err != nil || !maps.Equal(before, after) {
@@ -114,4 +117,31 @@ func TestReleaseIntegration(t *testing.T) {
 		t.Fatal("release demonstration changed the source VERSION file")
 	}
 	t.Logf("Verified riti %s with only its release templates; platforms: %s", version, strings.TrimSpace(platforms))
+}
+
+// Check the public inventory against the same snapshot checked through the
+// hidden compatibility interface by build, including for an upgraded release.
+func checkReleaseLinterInventory(t *testing.T, c *coordinator, snapshotPath, binary string) {
+	t.Helper()
+	home := t.TempDir()
+	data, err := c.run(home, map[string]string{"HOME": home, "USERPROFILE": home}, binary, "linter", "--version")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var actual binaryInventory
+	if err := json.Unmarshal(data, &actual); err != nil {
+		t.Fatal(err)
+	}
+	meta, err := c.validate(snapshotPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if actual.Version != meta.ReleaseVersion || actual.Latest != meta.TemplateVersion ||
+		!slices.Equal(actual.Versions, []string{meta.TemplateVersion}) || !maps.Equal(actual.Files, meta.Files) {
+		t.Fatal("linter inventory does not match the compiled release snapshot")
+	}
+	entries, err := os.ReadDir(home)
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("linter inventory changed the isolated home: %v, %v", entries, err)
+	}
 }
