@@ -65,6 +65,7 @@ func NewVersionCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&showTemplates, "templates", false, "Print the embedded template inventory as JSON without contacting a server")
+	_ = cmd.Flags().MarkHidden("templates")
 	return cmd
 }
 

@@ -9,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/openriti-platform/openriti/internal/riti/cmd/config"
 )
 
 func TestBuildRootCmd_Metadata(t *testing.T) {
@@ -75,6 +77,7 @@ func TestBuildRootCmd_Subcommands(t *testing.T) {
 		// The linter is a subtree of riti rather than a binary of its own, and it
 		// runs fully offline, so it needs no context bootstrap.
 		"lint",
+		"linter",
 		"lsp",
 	}
 
@@ -98,4 +101,22 @@ func TestBuildRootCmd_HelpDoesNotError(t *testing.T) {
 	err := cmd.Execute()
 	require.NoError(t, err)
 	assert.Contains(t, output.String(), "Validate OpenRiti resources")
+}
+
+func TestBuildRootCmd_ContextBootstrapPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		skip bool
+	}{
+		{[]string{"linter"}, true},
+		{[]string{"lint"}, true},
+		{[]string{"lint", "template"}, true},
+		{[]string{"version"}, false},
+		{[]string{"apply"}, false},
+		{[]string{"component"}, false},
+	} {
+		cmd, _, err := BuildRootCmd().Find(tc.args)
+		require.NoError(t, err)
+		require.Equal(t, tc.skip, config.ShouldSkipContextBootstrap(cmd), "%v", tc.args)
+	}
 }

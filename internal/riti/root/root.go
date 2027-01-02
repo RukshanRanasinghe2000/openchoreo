@@ -80,6 +80,7 @@ func BuildRootCmd() *cobra.Command {
 		logout.NewLogoutCmd(),
 		config.NewConfigCmd(),
 		lint.NewLintCmd(),
+		lint.NewLinterCmd(),
 		lsp.NewLSPCmd(),
 		version.NewVersionCmd(),
 		componentrelease.NewComponentReleaseCmd(f),

@@ -9,7 +9,9 @@ import (
 )
 
 func TestRequiresLogin(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	cmd := NewLSPCmd()
 	cmd.SetArgs([]string{"--stdio"})
 	err := cmd.Execute()

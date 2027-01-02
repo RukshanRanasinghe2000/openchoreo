@@ -42,9 +42,22 @@ Use `riti login --help` for login options; configure the control-plane endpoint 
 | `riti lint --recursive <folder>` | Validate YAML in a folder and all subfolders. |
 | `riti lint template [file\|folder]` | Render local Components as Kubernetes YAML. |
 | `riti lint --help` or `riti lint help` | Show validation options. |
+| `riti linter --version` | Show the binary version and its embedded YAML and CEL assets as JSON. |
 
 `riti lint --help`, `riti lint -h`, and `riti lint --h` also show the overview. Use `riti version` for the installed CLI version.
 There is no `riti lint config`, `riti lint render`, or `riti lint completion` command.
+
+### Inspect embedded assets
+
+```sh
+riti linter --version
+```
+
+This informational command lists the YAML templates/schemas and CEL environments embedded for the current binary's release. It requires no configuration, login, or cluster connection and does not read or change local configuration. Run `riti linter` without the flag to show help; use `riti lint` to validate files.
+
+The JSON `version` field is the actual binary version. The `latest` field identifies the selected embedded asset version, `versions` contains only that version, and `files` maps its YAML and CEL file paths plus `template-version.json` to their embedded SHA-256 digests. For example, binary version `1.4.0-m.4` selects assets for `v1.4.0`. Historical asset versions are excluded from this report. A release binary with missing matching YAML or CEL assets returns an error.
+
+Development builds reporting `not-set` select the latest version in the embedded manifest while retaining `not-set` in the JSON `version` field. Local template-version settings and files do not affect this inventory.
 
 ## Choose what to validate
 
