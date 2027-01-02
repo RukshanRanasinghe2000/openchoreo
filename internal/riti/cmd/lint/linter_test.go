@@ -44,7 +44,28 @@ func TestLinterCommand(t *testing.T) {
 	require.Equal(t, want, got)
 }
 
-func TestLinterInventoryWithoutConfiguration(t *testing.T) {
+func TestInventoryWithoutConfiguration(t *testing.T) {
+	current, err := templates.CurrentEmbeddedInventory("not-set")
+	require.NoError(t, err)
+	legacy, err := templates.EmbeddedInventory("not-set")
+	require.NoError(t, err)
+	for _, command := range []struct {
+		name string
+		args []string
+		want templates.Inventory
+	}{
+		{"linter", []string{"linter", "--version"}, current},
+		{"legacy", []string{"version", "--templates"}, legacy},
+		{"legacy explicit true", []string{"version", "--templates=true"}, legacy},
+	} {
+		t.Run(command.name, func(t *testing.T) {
+			testInventoryWithoutConfiguration(t, command.args, command.want)
+		})
+	}
+}
+
+func testInventoryWithoutConfiguration(t *testing.T, args []string, want templates.Inventory) {
+	t.Helper()
 	for _, scenario := range []string{"absent", "malformed", "unwritable home"} {
 		t.Run(scenario, func(t *testing.T) {
 			home, workspace := t.TempDir(), t.TempDir()
@@ -73,23 +94,27 @@ func TestLinterInventoryWithoutConfiguration(t *testing.T) {
 				}
 			}
 			before := homeFiles(t, home)
-			code, stdout, stderr := runCLIAt(t, workspace, home, "linter", "--version")
+			code, stdout, stderr := runCLIAt(t, workspace, home, args...)
 			require.Equal(t, 0, code, "stdout: %s\nstderr: %s", stdout, stderr)
 			require.Empty(t, stderr)
 			var got templates.Inventory
 			require.NoError(t, json.Unmarshal([]byte(stdout), &got))
-			want, err := templates.CurrentEmbeddedInventory("not-set")
-			require.NoError(t, err)
 			require.Equal(t, want, got)
 			require.Equal(t, before, homeFiles(t, home), "inventory must not change configuration")
 			data, err := os.ReadFile(toolkitConfig)
 			require.NoError(t, err)
 			require.Equal(t, "invalid JSON", string(data))
 
-			code, stdout, stderr = runCLIAt(t, workspace, home, "linter")
+			helpArgs := []string{"linter"}
+			if args[0] != "linter" {
+				helpArgs = []string{"version", "--help"}
+			}
+			code, stdout, stderr = runCLIAt(t, workspace, home, helpArgs...)
 			require.Zero(t, code, "stderr: %s", stderr)
 			require.Contains(t, stdout, "Usage:")
-			require.Contains(t, stdout, "--version")
+			if args[0] == "linter" {
+				require.Contains(t, stdout, "--version")
+			}
 			require.Empty(t, stderr)
 			require.Equal(t, before, homeFiles(t, home))
 		})
@@ -116,24 +141,28 @@ func homeFiles(t *testing.T, home string) map[string]string {
 }
 
 func TestLinterDoesNotChangeOtherContextInitialization(t *testing.T) {
-	t.Run("ordinary version still creates initial context", func(t *testing.T) {
-		home := t.TempDir()
-		t.Setenv("OPENRITI_API_ENDPOINT", "http://127.0.0.1:1")
-		code, stdout, stderr := runCLIAt(t, t.TempDir(), home, "version")
-		require.Zero(t, code, "stderr: %s", stderr)
-		require.Contains(t, stdout, "Client:")
-		require.Contains(t, stdout, "Server: <not connected>")
-		require.FileExists(t, filepath.Join(home, ".openriti", "config"))
-	})
-	t.Run("ordinary version still rejects malformed context", func(t *testing.T) {
-		home := t.TempDir()
-		require.NoError(t, os.Mkdir(filepath.Join(home, ".openriti"), 0o700))
-		require.NoError(t, os.WriteFile(filepath.Join(home, ".openriti", "config"), []byte("contexts: ["), 0o600))
-		before := homeFiles(t, home)
-		code, stdout, stderr := runCLIAt(t, t.TempDir(), home, "version")
-		require.Equal(t, 1, code)
-		require.Empty(t, stdout)
-		require.Contains(t, stderr, "failed to parse config")
-		require.Equal(t, before, homeFiles(t, home))
-	})
+	for _, args := range [][]string{{"version"}, {"version", "--templates=false"}} {
+		t.Run(fmt.Sprint(args), func(t *testing.T) {
+			t.Run("ordinary version still creates initial context", func(t *testing.T) {
+				home := t.TempDir()
+				t.Setenv("OPENRITI_API_ENDPOINT", "http://127.0.0.1:1")
+				code, stdout, stderr := runCLIAt(t, t.TempDir(), home, args...)
+				require.Zero(t, code, "stderr: %s", stderr)
+				require.Contains(t, stdout, "Client:")
+				require.Contains(t, stdout, "Server: <not connected>")
+				require.FileExists(t, filepath.Join(home, ".openriti", "config"))
+			})
+			t.Run("ordinary version still rejects malformed context", func(t *testing.T) {
+				home := t.TempDir()
+				require.NoError(t, os.Mkdir(filepath.Join(home, ".openriti"), 0o700))
+				require.NoError(t, os.WriteFile(filepath.Join(home, ".openriti", "config"), []byte("contexts: ["), 0o600))
+				before := homeFiles(t, home)
+				code, stdout, stderr := runCLIAt(t, t.TempDir(), home, args...)
+				require.Equal(t, 1, code)
+				require.Empty(t, stdout)
+				require.Contains(t, stderr, "failed to parse config")
+				require.Equal(t, before, homeFiles(t, home))
+			})
+		})
+	}
 }

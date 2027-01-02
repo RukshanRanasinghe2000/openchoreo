@@ -31,8 +31,9 @@ type serverVersionResponse struct {
 func NewVersionCmd() *cobra.Command {
 	var showTemplates bool
 	cmd := &cobra.Command{
-		Use:   "version",
-		Short: "Print the client and server version",
+		Use:         "version",
+		Short:       "Print the client and server version",
+		Annotations: map[string]string{config.SkipContextBootstrapAnnotation: "templates"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			v := version.Get()
 			if showTemplates {

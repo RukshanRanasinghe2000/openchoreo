@@ -109,14 +109,19 @@ func TestBuildRootCmd_ContextBootstrapPolicy(t *testing.T) {
 		skip bool
 	}{
 		{[]string{"linter"}, true},
+		{[]string{"linter", "--version"}, true},
 		{[]string{"lint"}, true},
 		{[]string{"lint", "template"}, true},
 		{[]string{"version"}, false},
+		{[]string{"version", "--templates"}, true},
+		{[]string{"version", "--templates=true"}, true},
+		{[]string{"version", "--templates=false"}, false},
 		{[]string{"apply"}, false},
 		{[]string{"component"}, false},
 	} {
-		cmd, _, err := BuildRootCmd().Find(tc.args)
+		cmd, remaining, err := BuildRootCmd().Find(tc.args)
 		require.NoError(t, err)
+		require.NoError(t, cmd.ParseFlags(remaining))
 		require.Equal(t, tc.skip, config.ShouldSkipContextBootstrap(cmd), "%v", tc.args)
 	}
 }
