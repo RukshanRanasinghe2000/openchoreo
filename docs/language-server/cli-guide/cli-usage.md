@@ -55,7 +55,7 @@ riti linter --version
 
 This informational command lists the YAML templates/schemas and CEL environments embedded for the current binary's release. It requires no configuration, login, or cluster connection and does not read or change local configuration. Run `riti linter` without the flag to show help; use `riti lint` to validate files.
 
-The JSON `version` field is the actual binary version. The `latest` field identifies the selected embedded asset version, `versions` contains only that version, and `files` maps its YAML and CEL file paths plus `template-version.json` to their embedded SHA-256 digests. For example, binary version `1.4.0-m.4` selects assets for `v1.4.0`. Historical asset versions are excluded from this report. A release binary with missing matching YAML or CEL assets returns an error.
+The JSON `version` field is the actual binary version. The `latest` field identifies the selected embedded asset version, `versions` contains only that version, and `files` maps its YAML and CEL file paths plus `template-version.json` to their embedded SHA-256 digests. For example, binary version `1.4.0-m.4` selects assets for `v1.4.0`. Historical asset versions are excluded from this report. The command requires at least one matching YAML file and at least one matching CEL JSON file for the selected version, returning an error if either type is absent. This check does not verify that the selected asset set is complete; individual missing files are not detected while another file of the same type remains.
 
 Development builds reporting `not-set` select the latest version in the embedded manifest while retaining `not-set` in the JSON `version` field. Local template-version settings and files do not affect this inventory.
 
