@@ -11,6 +11,13 @@ import (
 )
 
 func TestFindRepoRootFallback(t *testing.T) {
+	// Register restoration before unsetting: Git treats empty values as overrides.
+	for _, name := range []string{"GIT_DIR", "GIT_WORK_TREE"} {
+		t.Setenv(name, "")
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, mode := range []string{"outside Git", "Git unavailable"} {
 		t.Run(mode, func(t *testing.T) {
 			root := t.TempDir()
@@ -37,6 +44,12 @@ func TestFindRepoRootFallback(t *testing.T) {
 }
 
 func TestFindRepoRootPreservesRepositoryScope(t *testing.T) {
+	for _, name := range []string{"GIT_DIR", "GIT_WORK_TREE"} {
+		t.Setenv(name, "")
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	}
 	root := t.TempDir()
 	if output, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
 		t.Fatalf("initialize repository: %v\n%s", err, output)
