@@ -11,6 +11,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -614,10 +615,13 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	report := newValidationReport(path)
 	folder := &folderReport{started: time.Now(), workers: f.parallel, verbose: f.verbose}
 	report.folder = folder
-	files, err := parser.CollectYAMLFiles(path, f.recursive)
+	files, readErrors, err := parser.CollectYAMLFilesWithReadErrors(path, f.recursive)
 	if err != nil {
 		report.problem = failedFile(path, "directory-scan-error", err.Error()).problem
 		return report
+	}
+	for _, file := range slices.Sorted(maps.Keys(readErrors)) {
+		report.files = append(report.files, failedFile(file, "file-read-error", readErrors[file].Error()))
 	}
 	if len(files) == 0 {
 		return report
@@ -632,9 +636,11 @@ func collectFolderReport(path string, f validateFlags, cfg fixConfig) Validation
 	folder.resourceNames = len(names)
 	folder.timing.index = time.Since(start)
 	start = time.Now()
-	report.files = parallel.Run(files, f.parallel, func(path string) fileOutcome {
+	validated := parallel.Run(files, f.parallel, func(path string) fileOutcome {
 		return safeAnalyze(path, func() fileOutcome { return analyzeFile(path, names, cfg) })
 	})
+	report.files = append(report.files, validated...)
+	slices.SortFunc(report.files, func(a, b fileOutcome) int { return strings.Compare(a.path, b.path) })
 	report.collectRuntimeFindings(files, !f.skipRender)
 	folder.timing.validate = time.Since(start)
 	return report
