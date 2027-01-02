@@ -41,6 +41,13 @@ func TestCLIPathsWithSpacesUnicodeAndPercent(t *testing.T) {
 }
 
 func TestSingleFileReferenceIndexScope(t *testing.T) {
+	// Keep fixture initialization and CLI children independent of the caller's Git repository.
+	for _, name := range []string{"GIT_DIR", "GIT_WORK_TREE"} {
+		t.Setenv(name, "")
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, tc := range []struct {
 		name          string
 		repository    bool
